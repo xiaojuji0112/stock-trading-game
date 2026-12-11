@@ -3521,8 +3521,8 @@ function detectPatterns(bars, upto) {
   for (let i = 2; i <= upto; i++) {
     const b = bars[i], p1 = bars[i - 1], p2 = bars[i - 2];
     // 紅三兵 / 三隻烏鴉
-    if (isR(b) && isR(p1) && isR(p2) && b.c > p1.c && p1.c > p2.c && p1.o > p2.o && b.o > p1.o) out.push({ i, name: "紅三兵", bull: true });
-    else if (isG(b) && isG(p1) && isG(p2) && b.c < p1.c && p1.c < p2.c && p1.o < p2.o && b.o < p1.o) out.push({ i, name: "三隻烏鴉", bull: false });
+    if (isR(b) && isR(p1) && isR(p2) && body(b) >= avgBody(i) * 0.7 && body(p1) >= avgBody(i) * 0.7 && b.c > p1.c && p1.c > p2.c && p1.o > p2.o && b.o > p1.o) out.push({ i, name: "紅三兵", bull: true });
+    else if (isG(b) && isG(p1) && isG(p2) && body(b) >= avgBody(i) * 0.7 && body(p1) >= avgBody(i) * 0.7 && b.c < p1.c && p1.c < p2.c && p1.o < p2.o && b.o < p1.o) out.push({ i, name: "三隻烏鴉", bull: false });
     // 低檔長紅 / 高檔長黑
     else if (isR(b) && body(b) > avgBody(i) * 2 && zonePos(i) < 0.35) out.push({ i, name: "低檔長紅", bull: true });
     else if (isG(b) && body(b) > avgBody(i) * 2 && zonePos(i) > 0.65) out.push({ i, name: "高檔長黑", bull: false });
@@ -4281,8 +4281,10 @@ function bindEvents() {
     }
     pendingDaily = true; startSession("swing");
   });
-  segBind("speedSeg", "speed", v => {
-    playSpeed = parseInt(v, 10);
+  el("speedBtn").addEventListener("click", () => {
+    const order = [1, 2, 4];
+    playSpeed = order[(order.indexOf(playSpeed) + 1) % 3];
+    el("speedBtn").textContent = playSpeed + "x";
     if (playTimer) { stopPlay(); togglePlay(); }
   });
   el("playBtn").addEventListener("click", togglePlay);
