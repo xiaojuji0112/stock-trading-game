@@ -4220,21 +4220,6 @@ function bindEvents() {
   el("continueBtn").addEventListener("click", enterLobby);
   el("playerName").addEventListener("keydown", e => { if (e.key === "Enter") createProfile(); });
   let rebuildArmed = false, rebuildTimer = null;
-  el("resetBtn").addEventListener("click", () => {
-    if (!rebuildArmed) {
-      rebuildArmed = true;
-      el("resetBtn").textContent = "確定重建？再點一次";
-      rebuildTimer = setTimeout(() => { rebuildArmed = false; el("resetBtn").textContent = "重建角色"; }, 4000);
-      return;
-    }
-    clearTimeout(rebuildTimer); rebuildArmed = false;
-    el("resetBtn").textContent = "重建角色";
-    save = defaultSave();
-    persist();
-    show("createScreen");
-    el("continueBtn").classList.add("hidden");
-  });
-  el("helpBtn").addEventListener("click", () => el("helpModal").classList.remove("hidden"));
   el("tutorialNextBtn") && el("tutorialNextBtn").addEventListener("click", () => { if (tutorialIdx >= TUTORIAL_STEPS.length - 1) finishTutorial(); else { tutorialIdx++; showTutorialStep(); } });
   el("tutorialSkipBtn") && el("tutorialSkipBtn").addEventListener("click", finishTutorial);
   el("closeHelpBtn").addEventListener("click", () => el("helpModal").classList.add("hidden"));
