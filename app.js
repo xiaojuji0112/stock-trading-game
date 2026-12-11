@@ -3549,7 +3549,7 @@ function bindEvents() {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
     const text = "我在《木吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
-      "來挑戰同一段行情：https://yuum1bb.github.io/stock-trading-game/";
+      "來挑戰同一段行情：https://xiaojuji0112.github.io/stock-trading-game/";
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(() => { el("resultMsg").textContent = "戰績已複製，貼到 LINE 或社群就能分享。"; });
     } else el("resultMsg").textContent = text;

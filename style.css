@@ -1391,3 +1391,16 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   .bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
   #tradeScreen { overflow-x: hidden; }
 }
+
+/* ===== v19.7 手機創角一屏 ===== */
+@media (max-width: 767px) {
+  #createScreen .create-grid { overflow: hidden; }
+  #createScreen .create-grid > .card:last-child { display: none; }
+  #createScreen .card { padding: 10px 12px; }
+  #createScreen h2 { font-size: 18px; margin: 0 0 4px; }
+  #createScreen .muted { font-size: 12px; line-height: 1.45; }
+  #createScreen .avatar-grid button { font-size: 19px; padding: 3px 0; }
+  #createScreen input { padding: 7px 10px; }
+  #createScreen .primary-btn.big { padding: 9px; }
+  #createScreen .field-label { margin: 6px 0 3px; font-size: 12.5px; }
+}
