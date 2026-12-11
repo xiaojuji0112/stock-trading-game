@@ -3090,12 +3090,13 @@ function startSession(mode) {
   const list = currentStocks();
   let stock = list[Math.floor(Math.random() * list.length)];
   const pickT = el("pickStockToggle"), pickI = el("pickStockInput");
+  let picked = false;
   if (pickT && pickT.checked && pickI && pickI.value.trim()) {
     const q = pickI.value.trim();
-    const found = list.find(s => String(s.id) === q || s.name === q || (s.id + " " + s.name) === q);
-    if (found) stock = found;
+    const found = list.find(s => String(s.id) === q || s.name === q || (s.id + " " + s.name) === q || q.startsWith(String(s.id)));
+    if (found) { stock = found; picked = true; }
   }
-  if (list.length > 1 && stock.id === save.lastStockId) stock = list[(list.indexOf(stock) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length];
+  if (!picked && list.length > 1 && stock.id === save.lastStockId) stock = list[(list.indexOf(stock) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length];
   save.lastStockId = stock.id;
   persist();
   lobbyStockId = stock.id;
