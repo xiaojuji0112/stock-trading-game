@@ -1268,3 +1268,21 @@ main { width: 100%; box-sizing: border-box; }
   #lobbyScreen .lobby-page:not(.hidden) > .card { margin-bottom: 0; }
   #boardPage .card:last-child { height: 100%; }
 }
+
+/* ===== v20.4 桌面大廳：左資產右排行榜 ===== */
+@media (min-width: 1024px) {
+  #lobbyScreen:not(.hidden) { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto auto auto 1fr auto; gap: 10px 14px; }
+  #lobbyScreen .player-bar { grid-column: 1 / -1; }
+  #lobbyScreen .mode-tabs { grid-column: 1 / -1; }
+  #lobbyScreen .assign-note { grid-column: 1 / -1; }
+  #lobbyScreen .career-card { grid-column: 1; min-height: 0; }
+  #lobbyScreen .lobby-scroll { grid-column: 2; min-height: 0; }
+  #lobbyScreen #bottomNav { grid-column: 1 / -1; }
+  #lobbyScreen.page-challenge .career-card { display: none; }
+  #lobbyScreen.page-challenge .lobby-scroll { grid-column: 1 / -1; }
+  #lobbyScreen .lobby-page:not(.hidden) { display: flex !important; flex-direction: column; height: 100%; }
+  #boardPage .board-card { flex: 1 1 auto; min-height: 0; }
+  #challengePage { flex-direction: row !important; gap: 14px; }
+  #challengePage > .card { flex: 1 1 0; min-width: 0; }
+  #missionList { grid-template-columns: 1fr; }
+}
