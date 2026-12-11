@@ -3812,6 +3812,7 @@ function renderTrade() {
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
   el("pnlEquity").textContent = fmtWan(eq);
   el("pnlEquity").className = ret >= 0 ? "up" : "down";
+  if (S._flashSide) { const fs = S._flashSide; S._flashSide = null; flashEl("pnlEquity", fs === "buy" || fs === "cover" ? "flash-up" : "flash-down"); }
   const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
   const unrealEl = el("pnlUnreal");
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
