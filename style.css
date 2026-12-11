@@ -1569,3 +1569,12 @@ main { width: 100%; box-sizing: border-box; }
 #lobbyScreen > .lobby-scroll { flex: 1 1 auto !important; min-height: 0 !important; }
 #lobbyBoardPage { height: 100%; }
 .board-card { height: 100%; display: flex; flex-direction: column; }
+
+/* ===== v43 修復畫面切換與間距 ===== */
+#lobbyScreen.hidden, .screen.hidden { display: none !important; }
+main { display: flex !important; flex: 1 1 auto !important; min-height: 0 !important; }
+.screen { flex: 1 1 auto !important; min-height: 0 !important; }
+#lobbyScreen > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#lobbyScreen { gap: 6px !important; }
+.lobby-scroll { margin: 0 !important; padding: 0 !important; }
+.board-card { margin: 0 !important; }
