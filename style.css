@@ -1220,3 +1220,11 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #createScreen input[type="text"] { padding: 7px 10px; }
   #createScreen .primary-btn.big { padding: 8px; font-size: 15px; }
 }
+
+/* ===== v19.9 繼續角色按鈕位置 ===== */
+@media (max-width: 767px) {
+  #createScreen .card { display: flex; flex-direction: column; }
+  #continueBtn { order: 7; margin-top: 6px; }
+  #createScreen .auth-box { order: 8; }
+  #createError { order: 9; }
+}
