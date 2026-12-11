@@ -829,7 +829,7 @@ function setupCanvas(cv, h) {
 }
 function drawChart() {
   const cv = el("chart");
-  const { ctx, w, h } = setupCanvas(cv, Math.max(220, cv.clientHeight || 380));
+  const { ctx, w, h } = setupCanvas(cv, Math.max(120, cv.clientHeight || 380));
   const bars = visibleBars();
   const showVol = el("volToggle").checked;
   const showMa = el("maToggle").checked;
