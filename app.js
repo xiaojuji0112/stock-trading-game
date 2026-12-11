@@ -2895,7 +2895,7 @@ function rankMedal(i) { return i === 0 ? "👑 " : i === 1 ? "🥈 " : i === 2 ?
 function renderLeaderboard() {
   try { if (cloudRows && cloudRows.length) { const sorted = [...cloudRows].sort((x, y) => y.capital - x.capital); const myIdx = sorted.findIndex(r => r.id === cloudUser.id); if (myIdx >= 0 && myIdx < 10 && !(save.stats.top10)) { save.stats.top10 = 1; checkAchievements(); } } } catch (e) {}
   const note = document.querySelector(".board-note");
-  if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
+  if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
   if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
     const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day }));
@@ -2908,7 +2908,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmt(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -4404,7 +4404,7 @@ function bindEvents() {
     el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
       '<span class="board-cap">' + fmt(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
     el("boardModal").classList.remove("hidden");
   });
