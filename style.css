@@ -1376,3 +1376,7 @@ main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   #createScreen .avatar-grid button { font-size: 17px; padding: 2px 0; }
   #createScreen h2 { font-size: 18px; }
 }
+
+/* ===== v19.5 頁尾顯示 ===== */
+.footer { display: block !important; }
+body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
