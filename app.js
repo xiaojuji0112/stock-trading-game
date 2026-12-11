@@ -1320,9 +1320,9 @@ function updateEstimate() {
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmt(amt) + " · 費 " + fmt(tradeFee(amt)) +
-      (marginOn && S.me.qty >= 0 ? " · 自備 " + fmt(amt * 0.4) : "") +
-      " · 買上限 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " · 券上限 " + maxShortQty(S.me, price)
+    ? "約 " + fmtWan(amt) + " · 費 " + fmt(tradeFee(amt)) +
+      (marginOn && S.me.qty >= 0 ? " · 自備 " + fmtWan(amt * 0.4) : "") +
+      " · 買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " · 券 " + maxShortQty(S.me, price)
     : "輸入股數後顯示估算。";
 }
 
