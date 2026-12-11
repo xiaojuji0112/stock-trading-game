@@ -1467,4 +1467,18 @@ function init() {
   }
   show("createScreen");
 }
+/* 以實際可視高度為準，避免手機瀏覽器工具列遮住底部按鈕 */
+function fitAppHeight() {
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty("--app-h", h + "px");
+  if (S && !el("tradeScreen").classList.contains("hidden")) requestAnimationFrame(drawChart);
+}
+window.addEventListener("resize", fitAppHeight);
+window.addEventListener("orientationchange", () => setTimeout(fitAppHeight, 120));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", fitAppHeight);
+  window.visualViewport.addEventListener("scroll", fitAppHeight);
+}
+fitAppHeight();
+
 document.addEventListener("DOMContentLoaded", init);

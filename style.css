@@ -722,3 +722,11 @@ body { overflow-x: hidden; }
 #lobbyScreen .mode-tab { padding: 7px; }
 .lobby-tabs .tab { padding: 7px 6px; }
 .player-stats { gap: 12px; }
+
+/* ===== v7.2 手機可視高度：底部按鈕不被工具列遮住 ===== */
+body { height: var(--app-h, 100dvh); }
+main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.bottom-controls, .lobby-actions { flex: none; position: relative; z-index: 3; }
+.bottom-controls .primary-btn, .bottom-controls .ghost-btn { min-height: 44px; }
+.lobby-actions .huge { min-height: 48px; }
+.big-btn { min-height: 48px; }
