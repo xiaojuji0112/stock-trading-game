@@ -3243,17 +3243,48 @@ function limitState() {
   if (price <= roundTick(ref * 0.9)) return "down";
   return null;
 }
+
+/* ---------- 音效（WebAudio 合成，無外部音檔） ---------- */
+let audioCtx = null;
+function sndCtx() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, t0, dur, type, vol) {
+  const ctx = sndCtx(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  const t = ctx.currentTime + t0;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol || 0.12, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function playSound(kind) {
+  if (save.soundOn === false) return;
+  if (kind === "buy") { tone(1318, 0, 0.09, "square", 0.05); tone(1760, 0.07, 0.14, "square", 0.05); }
+  else if (kind === "sell") { tone(1760, 0, 0.09, "square", 0.05); tone(1318, 0.07, 0.14, "square", 0.05); }
+  else if (kind === "error") { tone(220, 0, 0.16, "sawtooth", 0.06); }
+  else if (kind === "tick") { tone(880, 0, 0.04, "sine", 0.03); }
+  else if (kind === "win") { tone(1046, 0, 0.12, "triangle", 0.1); tone(1318, 0.1, 0.12, "triangle", 0.1); tone(1568, 0.2, 0.2, "triangle", 0.1); }
+  else if (kind === "lose") { tone(392, 0, 0.15, "triangle", 0.09); tone(330, 0.13, 0.22, "triangle", 0.09); }
+  else if (kind === "click") { tone(660, 0, 0.05, "sine", 0.04); }
+}
 function myTrade(side) {
   if (!S || S.finished) return;
   const ls = limitState();
-  if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; return; }
-  if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; return; }
+  if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; playSound("error"); return; }
+  if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; playSound("error"); return; }
   const qty = parseInt(el("qtyInput").value, 10);
   const r = execute(S.me, side, qty, curPrice(), true);
   el("tradeMsg").textContent = r.ok
     ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。"
     : r.msg;
+  if (!r.ok) playSound("error");
   if (r.ok) {
+    playSound((side === "buy" || side === "marginBuy" || side === "cover") ? "buy" : "sell");
     logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
     checkMaintenance(S.me, true);
     // 成交後股數欄自動跳到目前倉位股數，方便直接平倉/減碼
@@ -3310,6 +3341,7 @@ function checkMaintenance(acc, isMe) {
   }
 }
 function advance(n) {
+  playSound("tick");
   if (!S || S.finished) return;
   for (let k = 0; k < n; k++) {
     if (S.idx >= S.total - 1) { finishSession(); return; }
@@ -3345,6 +3377,7 @@ function finishSession() {
   S.finished = true;
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   const meRet = equityOf(S.me, price) / S.startCash - 1;
+  playSound(meRet >= 0 ? "win" : "lose");
   // 獎勵
   let coins = 10 + Math.max(0, Math.round(meRet * 200));
   let xp = 20 + Math.max(0, Math.round(meRet * 300));
@@ -4160,6 +4193,16 @@ function bindEvents() {
     if (playTimer) { stopPlay(); togglePlay(); }
   });
   el("playBtn").addEventListener("click", togglePlay);
+  const sndBtn = el("soundBtn");
+  if (sndBtn) {
+    sndBtn.textContent = save.soundOn === false ? "🔇" : "🔊";
+    sndBtn.addEventListener("click", () => {
+      save.soundOn = save.soundOn === false ? true : false;
+      sndBtn.textContent = save.soundOn ? "🔊" : "🔇";
+      persist();
+      if (save.soundOn) playSound("click");
+    });
+  }
   el("stepBtn").addEventListener("click", () => advance(1));
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
 
