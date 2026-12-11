@@ -1100,3 +1100,10 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .trade-layout { flex: 1 1 auto; height: auto; min-height: 0; }
   .bottom-controls { flex: none; }
 }
+
+/* ===== v12.10 正確選擇器固定控制列 ===== */
+@media (max-width: 980px) {
+  #tradeScreen .trade-layout { flex: 1 1 auto; height: auto; min-height: 0; }
+  #tradeScreen .bottom-controls { flex: none; }
+  .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.44); }
+}
