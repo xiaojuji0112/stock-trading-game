@@ -519,3 +519,83 @@ body { overscroll-behavior: none; }
 .bottom-controls { padding: 6px 8px; margin-top: 6px; }
 .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 8px 11px; }
 .trend-info { margin: 6px 0; padding: 7px 11px; }
+
+/* ===== v6.3 零捲動：一屏塞下全部 ===== */
+main { padding: 8px; }
+.card { padding: 12px; }
+
+/* 交易畫面 */
+#tradeScreen .trade-head { padding: 6px 10px; margin-bottom: 6px; align-items: center; }
+#tradeScreen .trade-head h3 { font-size: 16px; margin: 0; }
+#tradeScreen .trade-head .muted { font-size: 12px; margin: 0; }
+#tradeScreen .big-price { font-size: 20px; }
+#tradeScreen .progress-wrap { margin-top: 4px; }
+.chart-card { flex: 1 1 40%; padding: 8px 10px; }
+.side-col { flex: 1 1 60%; padding: 10px; }
+.bar-info { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.chart-toggles { padding-top: 4px; font-size: 13px; }
+.trend-info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pnl-grid { grid-template-columns: repeat(4, auto); gap: 2px 12px; }
+.pnl-cell span { font-size: 10px; }
+.pnl-cell strong { font-size: 13px; }
+.pnl-equity { font-size: 21px; }
+.pnl-return { font-size: 13px; }
+#tradeEstimate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.margin-row { flex-wrap: nowrap; }
+.margin-row .muted { min-width: 0; }
+.order-hint { display: none; }
+.trade-msg { min-height: 0; margin: 4px 0 0; font-size: 13px; }
+.bottom-controls { flex-wrap: nowrap; }
+.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 8px 8px; font-size: 13px; white-space: nowrap; }
+.bottom-controls .seg button { padding: 6px 8px; font-size: 13px; }
+.side-col .tab-page { overflow: hidden; }
+#accountTab .kv { padding: 4px 0; font-size: 13px; }
+.log-list { font-size: 12px; line-height: 1.55; }
+.log-list div { padding: 2px 0; }
+
+/* 大廳 */
+#lobbyScreen .player-bar { padding: 8px 12px; margin-bottom: 8px; }
+#lobbyScreen .mode-tabs { margin-bottom: 8px; }
+#lobbyScreen .mode-tab { padding: 8px; font-size: 15px; }
+.lobby-tabs { margin-bottom: 8px; }
+.lobby-page .card { padding: 10px 12px; margin-bottom: 8px; }
+.lobby-page .card h3 { font-size: 15px; margin: 0 0 8px; }
+.stock-grid { gap: 7px; }
+.stock-card { padding: 8px 10px; }
+.stock-card .stock-name { font-size: 15px; }
+.stock-card .stock-desc { font-size: 11px; line-height: 1.35; }
+.stock-card .stock-price { font-size: 14px; }
+.seg button { padding: 6px 9px; font-size: 13px; }
+.check-row { font-size: 13px; }
+.run-info { padding: 7px 10px; font-size: 13px; margin-bottom: 8px; }
+.mission-row { padding: 6px 8px; font-size: 13px; }
+.lobby-actions { padding: 8px 12px; margin-top: 8px; }
+.lobby-actions .huge { padding: 11px; font-size: 17px; }
+.lobby-scroll { overflow: hidden; }
+
+/* 結算 */
+.result-card { padding: 14px; }
+.result-card .grade { font-size: 54px; }
+#equityChart { height: 130px; }
+
+@media (max-height: 760px) {
+  .bar-info { display: none; }
+  .stock-card .stock-desc { display: none; }
+  .pnl-equity { font-size: 19px; }
+  .big-btn { padding: 10px 6px; font-size: 17px; }
+  .chart-wrap { min-height: 110px; }
+  #equityChart { height: 100px; }
+  .result-card .grade { font-size: 42px; }
+}
+
+/* 創角與結算一屏 */
+.create-grid { gap: 10px; }
+.create-grid .card { padding: 12px 14px; }
+.create-grid h2 { font-size: 20px; margin: 0 0 6px; }
+.create-grid h3 { font-size: 15px; margin: 0 0 6px; }
+.howto li, .create-grid li { font-size: 12.5px; line-height: 1.5; }
+.result-card .kv { padding: 3px 0; font-size: 13px; }
+.result-actions .big { padding: 10px; font-size: 15px; }
+@media (max-height: 760px) {
+  .create-grid li { font-size: 11.5px; line-height: 1.4; }
+}

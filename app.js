@@ -511,7 +511,7 @@ function visibleBars() { return S.bars.slice(0, S.idx + 1); }
 function logLine(text) {
   S.log.unshift(text);
   const box = el("logList");
-  if (box) box.innerHTML = S.log.slice(0, 40).map(t => "<div>" + t + "</div>").join("");
+  if (box) box.innerHTML = S.log.slice(0, 12).map(t => "<div>" + t + "</div>").join("");
 }
 
 /* 成交：side = buy/marginBuy/sell/short（融券）/cover；qty 正數 */
