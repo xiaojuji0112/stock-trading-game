@@ -3478,6 +3478,7 @@ function checkAchievements() {
     if (!save.titleId) save.titleId = newly[newly.length - 1].id;
     const msg = "🏅 解鎖成就：" + newly.map(a => a.icon + a.name + "（稱號「" + a.title + "」+" + a.coins + "幣）").join("、");
     const lm = el("lobbyMsg"); if (lm) lm.textContent = msg;
+    if (S && S._extraNotes) S._extraNotes.push(msg);
     const tm = el("tradeMsg"); if (tm) tm.textContent = msg;
   }
 }
