@@ -782,8 +782,8 @@ function renderLeaderboard() {
   }
   rows.sort((a, b) => b.capital - a.capital);
   const meIdx = rows.findIndex(r => r.me);
-  const shown = rows.slice(0, 5);
-  if (meIdx >= 5) shown.push(rows[meIdx]);
+  let shown = rows.slice(0, 5);
+  if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
   el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
     '<div class="board-row' + (r.me ? " me" : "") + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
@@ -1541,6 +1541,8 @@ function renderTrade() {
   const done = S.idx - S.startIdx + 1;
   el("progressFill").style.width = (done / totalPlayable * 100) + "%";
   el("progressLabel").textContent = "進度 " + done + " / " + totalPlayable + " 根";
+  const cb = S.bars[S.idx];
+  el("barInfo").textContent = progressLabel() + "　開 " + fmtPrice(cb.o) + "　高 " + fmtPrice(cb.h) + "　低 " + fmtPrice(cb.l) + "　收 " + fmtPrice(cb.c) + "　量 " + cb.v.toLocaleString() + " 張";
 
   const eq = equityOf(S.me, price);
   el("accEquity").textContent = fmt(eq);
@@ -1854,6 +1856,8 @@ function bindEvents() {
   });
   el("flatBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
+    const q = parseInt(el("qtyInput").value, 10);
+    if (S.me.qty !== 0 && q > 0 && q < Math.abs(S.me.qty)) { myTrade(S.me.qty > 0 ? "sell" : "cover"); return; }
     const r = flatAll(S.me, curPrice(), true);
     el("tradeMsg").textContent = r.ok ? "已全部平倉。" : r.msg;
     if (r.ok) logLine(progressLabel() + " 全部平倉 @ " + fmtPrice(curPrice()));

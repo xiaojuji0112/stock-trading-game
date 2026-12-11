@@ -1265,3 +1265,9 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #tradeScreen .bottom-controls { margin-top: 12px !important; }
   #tradeScreen { justify-content: flex-start !important; }
 }
+
+/* ===== v15.7 桌面控制列貼齊雙欄列 ===== */
+@media (min-width: 1024px) {
+  #tradeScreen .trade-layout { flex: none !important; }
+  #tradeScreen .bottom-controls { margin-top: 12px !important; }
+}
