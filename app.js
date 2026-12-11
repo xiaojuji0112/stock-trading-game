@@ -2943,7 +2943,6 @@ function renderLobby() {
       + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
       + '<span class="ri-stat"><em>木吉幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
-  const rcb = el("resetCapitalBtn"); if (rcb) rcb.remove();
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
     (save.daily.date === ds.key && save.daily.ret !== null
@@ -2954,44 +2953,6 @@ function renderLobby() {
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
   renderMissions();
-}
-function renderStockGrid() {
-  const g = el("stockGrid");
-  if (!g) return;
-  g.innerHTML = "";
-  for (const s of currentStocks()) {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "stock-card" + (s.id === lobbyStockId ? " selected" : "");
-    card.innerHTML =
-      '<div class="s-name">' + s.name + '<span class="tag ' + s.tagClass + '">' + s.tag + "</span></div>" +
-      '<div class="s-meta">' + s.id + " · " + s.sector + " · 參考價 " + fmtPrice(s.base) + "</div>";
-    const cv = document.createElement("canvas");
-    card.appendChild(cv);
-    card.addEventListener("click", () => { lobbyStockId = s.id; renderStockGrid(); });
-    g.appendChild(card);
-    drawSparkline(cv, s);
-  }
-}
-function drawSparkline(cv, stock) {
-  const rng = mulberry32(hashSeed(stock.id + lobbyMode));
-  const pts = [];
-  let v = stock.base;
-  for (let i = 0; i < 40; i++) { v *= 1 + gauss(rng) * stock.vol; pts.push(v); }
-  const ctx = cv.getContext("2d");
-  const W = cv.clientWidth || 220, H = 26;
-  cv.width = W * 2; cv.height = H * 2;
-  ctx.scale(2, 2);
-  const min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
-  ctx.beginPath();
-  pts.forEach((p, i) => {
-    const x = (i / (pts.length - 1)) * (W - 4) + 2;
-    const y = H - 4 - ((p - min) / (max - min || 1)) * (H - 8);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.strokeStyle = pts[pts.length - 1] >= pts[0] ? "#ff5a5a" : "#2ecc71";
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
 }
 function missionDone(id) {
   const st = save.stats;
@@ -3418,7 +3379,6 @@ function finishSession() {
       dailyNote = "每日挑戰練習完成（今日正式成績 " + pct(save.daily.ret) + " 已記錄，不覆寫）。";
     }
   }
-  const rrb = el("resultResetBtn"); if (rrb) rrb.remove();
   save.stats.totalProfit = (save.stats.totalProfit || 0) + Math.round(equityOf(S.me, price) - S.startCash);
   if (meRet > 0) save.stats.wins = (save.stats.wins || 0) + 1;
   if (meRet >= 0.3) save.stats.sCount = (save.stats.sCount || 0) + 1;
@@ -3797,22 +3757,9 @@ function renderTrade() {
 
   const eq = equityOf(S.me, price);
   const ret = eq / S.startCash - 1;
-  const retEl = el("accReturn");
-  retEl.textContent = pct(ret);
-  retEl.className = ret >= 0 ? "up" : "down";
-  if (S.me.qty > 0) el("accPos").textContent = "多單 " + S.me.qty + " 股";
-  else if (S.me.qty < 0) el("accPos").textContent = "空單 " + (-S.me.qty) + " 股";
-  else el("accPos").textContent = "無持倉";
-  if (S.me.qty !== 0) {
-    const pnl = (price - S.me.avgCost) * S.me.qty;
-    const pnlEl = el("accPnl");
-    pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl).replace("$-", "-$");
-    pnlEl.className = pnl >= 0 ? "up" : "down";
-  } else el("accPnl").textContent = "-";
   const maint = maintenanceOf(S.me, price);
   const maintText = maint === Infinity ? "-" : maint.toFixed(1) + "%";
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
-  el("accMaint").className = maintCls;
   const pdEl = el("posDetail");
   if (pdEl) {
     const m = S.me;
