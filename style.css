@@ -1381,3 +1381,12 @@ main { width: 100%; box-sizing: border-box; }
 .chart-overlay { font-size: 10.5px; padding: 2px 7px; background: rgba(13, 20, 40, 0.62); }
 .trend-overlay { top: 4px; }
 .event-overlay { top: 30px; }
+
+/* ===== v22.7 桌面交易圖表修復 ===== */
+@media (min-width: 981px) {
+  #tradeScreen .trade-layout { grid-template-columns: 3fr 2fr !important; }
+  #tradeScreen .chart-card { min-height: 0; }
+  #tradeScreen .chart-wrap { flex: 1 1 auto; min-height: 240px; }
+  #missionList { overflow-y: auto; min-height: 0; }
+  #lobbyChallengePage > .card { min-height: 0; }
+}
