@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>芋圓股市大亨｜K線交易對決遊戲</title>
 <meta name="description" content="選一檔股票，用 6 個月日K線玩波段，或用一整天 5 分K線玩當沖，和電腦高手對決比報酬率。">
-<link rel="stylesheet" href="style.css?v=20261211-54">
+<link rel="stylesheet" href="style.css?v=20261211-60">
 </head>
 <body>
 <header class="topbar">
@@ -178,21 +178,15 @@
       <section class="card chart-card">
         <div id="barInfo" class="bar-info">把游標移到K線上可看該根的開高低收</div>
         <div class="chart-wrap"><canvas id="chart"></canvas></div>
-        <div class="chart-controls">
-          <button id="playBtn" class="primary-btn" type="button">▶ 播放</button>
-          <button id="stepBtn" class="ghost-btn" type="button">下一根</button>
-          <button id="step10Btn" class="ghost-btn" type="button">快轉 10 根</button>
-          <div class="seg small" id="speedSeg">
-            <button type="button" data-speed="1" class="active">1x</button>
-            <button type="button" data-speed="2">2x</button>
-            <button type="button" data-speed="4">4x</button>
-          </div>
+        <div class="chart-toggles">
           <label class="check-row"><input id="maToggle" type="checkbox" checked> 均線</label>
           <label class="check-row"><input id="volToggle" type="checkbox" checked> 成交量</label>
-          <button id="finishBtn" class="ghost-btn danger" type="button">結束並結算</button>
+          <label class="check-row"><input id="macdToggle" type="checkbox" checked> MACD</label>
         </div>
         <div id="eventBox" class="event-box hidden"></div>
       </section>
+
+      <div id="trendInfo" class="trend-info">趨勢線計算中…</div>
 
       <aside class="side-col card">
         <div class="tabs" id="tradeTabs">
@@ -203,39 +197,37 @@
         </div>
 
         <div id="orderTab" class="tab-page">
-          <div class="mini-grid">
-          <div class="kv"><span>總資產</span><strong id="accEquityMini">$1,000,000</strong></div>
-          <div class="kv"><span>報酬率</span><strong id="accReturnMini">0.00%</strong></div>
-          <div class="kv"><span>持倉</span><strong id="accPosMini">無持倉</strong></div>
-          <div class="kv"><span>維持率</span><strong id="accMaintMini">-</strong></div>
+          <div class="pnl-strip">
+            <div class="pnl-main">
+              <div id="pnlEquity" class="pnl-equity">$1,000,000</div>
+              <div id="pnlReturn" class="pnl-return">+0.00%</div>
+            </div>
+            <div class="pnl-grid">
+              <div class="pnl-cell"><span>未實現</span><strong id="pnlUnreal">$0</strong></div>
+              <div class="pnl-cell"><span>倉位</span><strong id="pnlPos">空手</strong></div>
+              <div class="pnl-cell"><span>可用</span><strong id="pnlCash">$1,000,000</strong></div>
+              <div class="pnl-cell"><span>維持率</span><strong id="pnlMaint">-</strong></div>
+            </div>
           </div>
-          <label class="field-label" for="qtyInput">股數（1 張 = 1000 股）</label>
-          <input id="qtyInput" type="number" min="1" step="1" value="1000">
-          <div class="quick-qty">
-            <button type="button" data-qty="100">100 股</button>
-            <button type="button" data-qty="1000">1 張</button>
-            <button type="button" data-qty="5000">5 張</button>
-            <button type="button" id="pct25Btn">資金 25%</button>
-            <button type="button" id="pct50Btn">50%</button>
-            <button type="button" id="maxBtn">買到滿</button>
+          <div class="qty-row">
+            <button id="qtyMinus" class="qty-btn" type="button">−</button>
+            <input id="qtyInput" type="number" min="1" step="1" value="1000">
+            <button id="qtyPlus" class="qty-btn" type="button">+</button>
+            <button id="pct25Btn" class="qty-pct" type="button">25%</button>
+            <button id="pct50Btn" class="qty-pct" type="button">50%</button>
+            <button id="maxBtn" class="qty-pct allin" type="button">全押</button>
           </div>
-          <div id="tradeEstimate" class="muted small"></div>
-          <div class="trade-actions">
-            <button id="buyBtn" class="buy-btn" type="button">現股買進</button>
-            <button id="marginBuyBtn" class="margin-btn" type="button">融資買進</button>
+          <div class="margin-row">
+            <button id="marginToggleBtn" class="margin-toggle" type="button">融資：關</button>
+            <button id="repayBtn" class="ghost-btn hidden" type="button">償還融資</button>
+            <span id="tradeEstimate" class="muted small"></span>
           </div>
-          <div class="trade-actions">
-            <button id="sellBtn" class="sell-btn" type="button">賣出</button>
-            <button id="repayBtn" class="ghost-btn" type="button">償還融資</button>
+          <div class="big-actions">
+            <button id="shortBtn" class="big-btn short-big" type="button">▼ 放空</button>
+            <button id="flatBtn" class="big-btn flat-big" type="button">平倉</button>
+            <button id="buyBtn" class="big-btn buy-big" type="button">▲ 買進</button>
           </div>
-          <div class="trade-actions" id="shortRow">
-            <button id="shortBtn" class="short-btn" type="button">融券放空</button>
-            <button id="coverBtn" class="cover-btn" type="button">回補</button>
-          </div>
-          <div class="trade-actions">
-            <button id="flatBtn" class="ghost-btn" type="button">全部平倉</button>
-          </div>
-          <p class="muted small">融資：自備 40%、融資 60%，年息約 6.5% 按日計息；融券：保證金 90%，波段按日收借券費、當沖收 0.1%。維持率低於 130% 追繳警告，低於 120% 強制平倉。</p>
+          <p class="muted small order-hint">買進：空手/多單時買進（融資開則融資買進），空單時回補。放空：多單時賣出，空手/空單時融券放空。維持率低於 130% 追繳、120% 強制平倉。</p>
           <p id="tradeMsg" class="trade-msg"></p>
         </div>
 
@@ -275,8 +267,21 @@
           <div id="logList" class="log-list"></div>
         </div>
       </aside>
+
+      <div class="bottom-controls">
+        <button id="playBtn" class="primary-btn" type="button">▶ 播放</button>
+        <button id="stepBtn" class="ghost-btn" type="button">下一根</button>
+        <button id="step10Btn" class="ghost-btn" type="button">快轉 10 根</button>
+        <div class="seg small" id="speedSeg">
+          <button type="button" data-speed="1" class="active">1x</button>
+          <button type="button" data-speed="2">2x</button>
+          <button type="button" data-speed="4">4x</button>
+        </div>
+        <button id="finishBtn" class="ghost-btn danger" type="button">結算本關</button>
+      </div>
     </div>
   </section>
+
 
   <!-- 結算畫面 -->
   <section id="resultScreen" class="screen hidden">
@@ -336,6 +341,6 @@
 </div>
 
 <footer class="footer">芋圓股市大亨 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-54"></script>
+<script src="app.js?v=20261211-60"></script>
 </body>
 </html>

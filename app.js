@@ -409,6 +409,7 @@ function renderMissions() {
 let S = null; // session
 let playTimer = null;
 let playSpeed = 1;
+let marginOn = false;
 
 const MARGIN_RATIO = 0.6;      // 融資成數 60%（自備 40%）
 const MARGIN_RATE_DAILY = 0.065 / 360; // 融資年息約 6.5%
@@ -492,7 +493,6 @@ function startSession() {
     S.oppRng = mulberry32(seed ^ 0x9e3779b9);
   }
   show("tradeScreen");
-  el("shortRow").classList.remove("hidden"); // 融券波段與當沖皆可
   el("duelCard").classList.toggle("hidden", !S.opp);
   el("duelEmpty").classList.toggle("hidden", !!S.opp);
   if (S.opp) {
@@ -838,8 +838,13 @@ function drawChart() {
   const showVol = el("volToggle").checked;
   const showMa = el("maToggle").checked;
   const padR = 56, padL = 6, padT = 8;
-  const volH = showVol ? Math.min(64, Math.round(h * 0.16)) : 0;
-  const priceH = h - padT - volH - (h < 220 ? 14 : 22);
+  const showMacd = el("macdToggle") && el("macdToggle").checked;
+  const volH = showVol ? Math.round(h * 0.13) : 0;
+  const macdH = showMacd ? Math.round(h * 0.17) : 0;
+  const bottomPad = h < 220 ? 12 : 20;
+  const priceH = h - padT - volH - macdH - bottomPad;
+  const volTop = padT + priceH + 4;
+  const macdTop = volTop + volH + 4;
   let hi = -Infinity, lo = Infinity, vmax = 0;
   for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); vmax = Math.max(vmax, b.v); }
   if (S.me.qty !== 0 && S.me.avgCost > 0) { hi = Math.max(hi, S.me.avgCost); lo = Math.min(lo, S.me.avgCost); }
@@ -917,17 +922,59 @@ function drawChart() {
     const top = y(Math.max(b.o, b.c)), bot = y(Math.min(b.o, b.c));
     ctx.fillRect(x(i) - bw / 2, top, bw, Math.max(1.5, bot - top));
     if (showVol) {
-      const vh = (b.v / (vmax || 1)) * (volH - 8);
+      const vh = (b.v / (vmax || 1)) * Math.max(2, volH - 6);
       ctx.globalAlpha = 0.55;
-      ctx.fillRect(x(i) - bw / 2, h - 22 - vh, bw, vh);
+      ctx.fillRect(x(i) - bw / 2, volTop + volH - vh, bw, vh);
       ctx.globalAlpha = 1;
     }
   });
+  // MACD 面板
+  if (showMacd && macdH > 24) {
+    const ema = (n) => {
+      const k = 2 / (n + 1);
+      const out = [];
+      let prev = bars[0].c;
+      bars.forEach((b, i) => { prev = i === 0 ? b.c : b.c * k + prev * (1 - k); out.push(prev); });
+      return out;
+    };
+    const e12 = ema(12), e26 = ema(26);
+    const dif = bars.map((b, i) => e12[i] - e26[i]);
+    const dea = [];
+    let prevDea = dif[0];
+    dif.forEach((d, i) => { prevDea = i === 0 ? d : d * (2 / 10) + prevDea * (1 - 2 / 10); dea.push(prevDea); });
+    const hist = dif.map((d, i) => (d - dea[i]) * 2);
+    let mMax = 0;
+    hist.forEach(v => { mMax = Math.max(mMax, Math.abs(v)); });
+    dif.forEach(v => { mMax = Math.max(mMax, Math.abs(v)); });
+    dea.forEach(v => { mMax = Math.max(mMax, Math.abs(v)); });
+    mMax = mMax || 1;
+    const midY = macdTop + macdH / 2;
+    const my2 = v => midY - (v / mMax) * (macdH / 2 - 3);
+    ctx.strokeStyle = "#1e2a4a";
+    ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY); ctx.stroke();
+    bars.forEach((b, i) => {
+      ctx.fillStyle = hist[i] >= 0 ? "#ff5a5a" : "#2ecc71";
+      ctx.globalAlpha = 0.75;
+      const y0 = my2(0), y1 = my2(hist[i]);
+      ctx.fillRect(x(i) - bw / 2, Math.min(y0, y1), bw, Math.max(1, Math.abs(y1 - y0)));
+      ctx.globalAlpha = 1;
+    });
+    const line = (arr, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.beginPath();
+      arr.forEach((v, i) => { if (i === 0) ctx.moveTo(x(i), my2(v)); else ctx.lineTo(x(i), my2(v)); });
+      ctx.stroke();
+    };
+    line(dif, "#ffd166");
+    line(dea, "#6ee7ff");
+    ctx.fillStyle = "#8fa0c9";
+    ctx.font = "11px sans-serif";
+    ctx.fillText("MACD", w - padR + 6, midY + 4);
+  }
   // 買賣標記
   for (const mk of S.markers) {
     if (mk.idx > S.idx) continue;
     const b = S.bars[mk.idx];
-    const buySide = mk.side === "buy" || mk.side === "cover";
+    const buySide = mk.side === "buy" || mk.side === "marginBuy" || mk.side === "cover";
     ctx.fillStyle = buySide ? "#ffd166" : "#6ee7ff";
     ctx.beginPath();
     const mx = x(mk.idx);
@@ -1017,13 +1064,20 @@ function renderTrade() {
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
   el("accMaint").textContent = maintText;
   el("accMaint").className = maintCls;
-  el("accEquityMini").textContent = fmt(eq);
-  const retMini = el("accReturnMini");
-  retMini.textContent = pct(ret);
-  retMini.className = ret >= 0 ? "up" : "down";
-  el("accPosMini").textContent = el("accPos").textContent;
-  el("accMaintMini").textContent = maintText;
-  el("accMaintMini").className = maintCls;
+  el("pnlEquity").textContent = fmt(eq);
+  const pnlRet = el("pnlReturn");
+  pnlRet.textContent = (ret >= 0 ? "+" : "") + pct(ret);
+  pnlRet.className = "pnl-return " + (ret >= 0 ? "up" : "down");
+  const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
+  const unrealEl = el("pnlUnreal");
+  unrealEl.textContent = (unreal > 0 ? "+" : "") + fmt(unreal).replace("$-", "-$");
+  unrealEl.className = unreal >= 0 ? "up" : "down";
+  el("pnlPos").textContent = S.me.qty > 0 ? "多單 " + S.me.qty + " 股" : S.me.qty < 0 ? "空單 " + (-S.me.qty) + " 股" : "空手";
+  el("pnlCash").textContent = fmt(S.me.cash);
+  el("pnlMaint").textContent = maintText;
+  el("pnlMaint").className = maintCls;
+  el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
+  renderTrendInfo();
 
   updateEstimate();
   if (S.opp) {
@@ -1038,14 +1092,44 @@ function renderTrade() {
   }
   drawChart();
 }
+function renderTrendInfo() {
+  if (!S) return;
+  const bars = visibleBars();
+  const unit = S.mode === "swing" ? "日" : "根";
+  const maNow = maOf(bars, 20, bars.length - 1);
+  let text;
+  if (maNow === null) {
+    text = "趨勢線（MA20）資料累積中，推進行情後顯示價格與趨勢線的相對位置。";
+  } else {
+    const price = curPrice();
+    const above = price >= maNow;
+    let streak = 0;
+    for (let i = bars.length - 1; i >= 0; i--) {
+      const m = maOf(bars, 20, i);
+      if (m === null) break;
+      if ((bars[i].c >= m) === above) streak++; else break;
+    }
+    const dist = (price / maNow - 1) * 100;
+    const maPrev = maOf(bars, 20, bars.length - 6);
+    let slope = "走平";
+    if (maPrev !== null) {
+      const d = (maNow / maPrev - 1) * 100;
+      if (d > 0.15) slope = "上揚"; else if (d < -0.15) slope = "下彎";
+    }
+    text = "價格在趨勢線" + (above ? "上方" : "下方") + "第 " + streak + " " + unit + "，距離 " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "%，趨勢線" + slope + "。";
+  }
+  if (save.stats.winStreak >= 2) text = "🔥 " + save.stats.winStreak + " 連勝中 · " + text;
+  el("trendInfo").textContent = text;
+}
 function updateEstimate() {
   if (!S) return;
   const qty = parseInt(el("qtyInput").value, 10) || 0;
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmt(amt) + "，手續費約 " + fmt(tradeFee(amt)) + "；賣出另加證交稅 " + (S.mode === "day" ? "0.15%" : "0.3%") +
-      "。現股最多 " + maxBuyQty(S.me, price) + " 股、融資最多 " + maxMarginQty(S.me, price) + " 股（自備 " + fmt(amt * 0.4) + "）、融券最多 " + maxShortQty(S.me, price) + " 股（保證金 " + fmt(amt * SHORT_MARGIN_RATIO) + "）。"
+    ? "約 " + fmt(amt) + "，手續費約 " + fmt(tradeFee(amt)) +
+      (marginOn && S.me.qty >= 0 ? "，融資自備 " + fmt(amt * 0.4) : "") +
+      "。買進上限 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股、融券上限 " + maxShortQty(S.me, price) + " 股。"
     : "輸入股數後顯示估算。";
 }
 
@@ -1207,10 +1291,29 @@ function bindEvents() {
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
   el("maToggle").addEventListener("change", drawChart);
   el("volToggle").addEventListener("change", drawChart);
+  el("macdToggle").addEventListener("change", drawChart);
 
-  el("buyBtn").addEventListener("click", () => myTrade("buy"));
-  el("marginBuyBtn").addEventListener("click", () => myTrade("marginBuy"));
-  el("sellBtn").addEventListener("click", () => myTrade("sell"));
+  el("marginToggleBtn").addEventListener("click", () => {
+    marginOn = !marginOn;
+    el("marginToggleBtn").textContent = marginOn ? "融資：開" : "融資：關";
+    el("marginToggleBtn").classList.toggle("on", marginOn);
+    updateEstimate();
+  });
+  el("qtyMinus").addEventListener("click", () => {
+    const q = parseInt(el("qtyInput").value, 10) || 1000;
+    el("qtyInput").value = Math.max(100, q - 100);
+    updateEstimate();
+  });
+  el("qtyPlus").addEventListener("click", () => {
+    const q = parseInt(el("qtyInput").value, 10) || 1000;
+    el("qtyInput").value = q + 100;
+    updateEstimate();
+  });
+  el("buyBtn").addEventListener("click", () => {
+    if (!S) return;
+    if (S.me.qty < 0) myTrade("cover");
+    else myTrade(marginOn ? "marginBuy" : "buy");
+  });
   el("repayBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
     const r = repayLoan(S.me);
@@ -1219,8 +1322,11 @@ function bindEvents() {
     logLine(progressLabel() + " 償還融資 " + fmt(r.qty) + "，融資金額剩 " + fmt(S.me.loan) + "。");
     renderTrade();
   });
-  el("shortBtn").addEventListener("click", () => myTrade("short"));
-  el("coverBtn").addEventListener("click", () => myTrade("cover"));
+  el("shortBtn").addEventListener("click", () => {
+    if (!S) return;
+    if (S.me.qty > 0) myTrade("sell");
+    else myTrade("short");
+  });
   el("flatBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
     const r = flatAll(S.me, curPrice(), true);
@@ -1264,7 +1370,10 @@ function bindEvents() {
 function setQtyByCash(frac) {
   if (!S) return;
   const price = curPrice();
-  let q = Math.floor(maxBuyQty(S.me, price) * frac);
+  let q;
+  if (S.me.qty < 0) q = Math.floor(-S.me.qty * frac);
+  else if (S.me.qty > 0) q = Math.floor(S.me.qty * frac);
+  else q = Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
   if (q < 1) q = 1;
   el("qtyInput").value = q;
   updateEstimate();
