@@ -3715,10 +3715,8 @@ function bindEvents() {
 function setQtyByCash(frac) {
   if (!S) return;
   const price = curPrice();
-  let q;
-  if (S.me.qty < 0) q = Math.floor(-S.me.qty * frac);
-  else if (S.me.qty > 0) q = Math.floor(S.me.qty * frac);
-  else q = Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
+  // 一律以「可用資金」可買股數為基準（融資開則以融資可買計）
+  let q = Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
   if (q < 1) q = 1;
   el("qtyInput").value = q;
   updateEstimate();
