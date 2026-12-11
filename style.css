@@ -1142,3 +1142,10 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .bottom-controls { margin-top: 6px; }
   .screen { gap: 6px; }
 }
+
+/* ===== v13.2 融資列防截斷 ===== */
+@media (max-width: 980px) {
+  .margin-row button { white-space: nowrap; }
+  .margin-row .estimate, #tradeEstimate { font-size: 10.5px; letter-spacing: -0.2px; }
+  #repayBtn { padding: 3px 6px; font-size: 11px; }
+}
