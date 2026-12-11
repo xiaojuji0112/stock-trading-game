@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261211-91">
+<link rel="stylesheet" href="style.css?v=20261211-92">
 </head>
 <body>
 <header class="topbar">
@@ -79,10 +79,6 @@
         <div class="stat"><span>當沖最佳</span><strong id="statBestDay">-</strong></div>
         <div class="stat"><span>目前關卡</span><strong id="statStage">第 1 關</strong></div>
       </div>
-      <div class="player-actions">
-        <button id="shopBtn" class="ghost-btn" type="button">商店</button>
-        <button id="recordsBtn" class="ghost-btn" type="button">戰績</button>
-      </div>
     </div>
 
     <div class="mode-tabs" role="tablist">
@@ -105,10 +101,6 @@
       </div>
     </div>
 
-    <div class="tabs lobby-tabs" id="lobbyTabs">
-      <button type="button" class="tab active" data-ltab="lobbyBoardPage">排行榜</button>
-      <button type="button" class="tab" data-ltab="lobbyChallengePage">挑戰與任務</button>
-    </div>
 
     <div class="lobby-scroll">
     <div id="lobbyBoardPage" class="lobby-page">
@@ -134,6 +126,12 @@
     </div>
 
     <p id="lobbyMsg" class="trade-msg lobby-msg"></p>
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" data-nav="board" class="active"><span>🏆</span>排行榜</button>
+      <button type="button" data-nav="challenge"><span>🎯</span>任務</button>
+      <button type="button" data-nav="shop"><span>🛒</span>商店</button>
+      <button type="button" data-nav="records"><span>📜</span>戰績</button>
+    </nav>
   </section>
 
   <!-- 交易畫面 -->
@@ -303,6 +301,6 @@
 </div>
 
 <footer class="footer">啾吉股海人生 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-91"></script>
+<script src="app.js?v=20261211-92"></script>
 </body>
 </html>

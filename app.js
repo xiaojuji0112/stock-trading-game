@@ -466,13 +466,15 @@ function renderLeaderboard() {
     if (!acc[d.name]) rows.push({ name: d.name, avatar: d.avatar, capital: d.capital, stage: d.stage, demo: true, me: false });
   }
   rows.sort((a, b) => b.capital - a.capital);
-  el("leaderboardList").innerHTML = rows.map((r, i) =>
+  const meIdx = rows.findIndex(r => r.me);
+  const shown = rows.slice(0, 5);
+  if (meIdx >= 5) shown.push(rows[meIdx]);
+  el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
     '<div class="board-row' + (r.me ? " me" : "") + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
     '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
     '<span class="board-stage">第 ' + (r.stage + 1) + ' 關</span>' +
-    '<span class="board-cap">' + fmt(r.capital) + '</span></div>'
-  ).join("");
+    '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
 }
 
 function renderLobby() {
@@ -1434,9 +1436,17 @@ function bindEvents() {
   });
   el("helpBtn").addEventListener("click", () => el("helpModal").classList.remove("hidden"));
   el("closeHelpBtn").addEventListener("click", () => el("helpModal").classList.add("hidden"));
-  el("shopBtn").addEventListener("click", () => { renderShop(); el("shopModal").classList.remove("hidden"); });
+  document.querySelectorAll("#bottomNav button").forEach(b => {
+    b.addEventListener("click", () => {
+      const nav = b.dataset.nav;
+      if (nav === "shop") { renderShop(); el("shopModal").classList.remove("hidden"); return; }
+      if (nav === "records") { renderRecords(); el("recordsModal").classList.remove("hidden"); return; }
+      document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
+      el("lobbyBoardPage").classList.toggle("hidden", nav !== "board");
+      el("lobbyChallengePage").classList.toggle("hidden", nav !== "challenge");
+    });
+  });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));
-  el("recordsBtn").addEventListener("click", () => { renderRecords(); el("recordsModal").classList.remove("hidden"); });
   el("closeRecordsBtn").addEventListener("click", () => el("recordsModal").classList.add("hidden"));
   el("adRewardBtn").addEventListener("click", () => {
     const today = new Date().toISOString().slice(0, 10);
@@ -1451,12 +1461,7 @@ function bindEvents() {
   el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
   el("modeDayBtn").addEventListener("click", () => startSession("day"));
   lobbyCash = 1000000; // 起始資金固定 100 萬
-  document.querySelectorAll("#lobbyTabs .tab").forEach(t => {
-    t.addEventListener("click", () => {
-      document.querySelectorAll("#lobbyTabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      ["lobbyModePage", "lobbyChallengePage"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ltab));
-    });
-  });
+
   document.querySelectorAll("#tradeTabs .tab").forEach(t => {
     t.addEventListener("click", () => {
       document.querySelectorAll("#tradeTabs .tab").forEach(x => x.classList.toggle("active", x === t));
