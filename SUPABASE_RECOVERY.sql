@@ -27,6 +27,8 @@ declare old_id uuid;
 begin
   select user_id into old_id from public.recovery where code = p_code;
   if old_id is not null and old_id <> p_new_id then
+    delete from public.profiles where id = p_new_id;
+    delete from public.saves where user_id = p_new_id;
     update public.profiles set id = p_new_id where id = old_id;
     update public.saves set user_id = p_new_id where user_id = old_id;
     update public.recovery set user_id = p_new_id where code = p_code;
