@@ -3308,6 +3308,8 @@ function myTrade(side) {
   if (!r.ok) playSound("error");
   if (r.ok) {
     playSound((side === "buy" || side === "marginBuy" || side === "cover") ? "buy" : "sell");
+    buzz(12);
+    S._flashSide = side;
     logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
     checkMaintenance(S.me, true);
     // 成交後股數欄自動跳到目前倉位股數，方便直接平倉/減碼
@@ -3812,7 +3814,7 @@ function renderTrade() {
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
   el("pnlEquity").textContent = fmtWan(eq);
   el("pnlEquity").className = ret >= 0 ? "up" : "down";
-  if (S._flashSide) { const fs = S._flashSide; S._flashSide = null; flashEl("pnlEquity", fs === "buy" || fs === "cover" ? "flash-up" : "flash-down"); }
+  if (S._flashSide) { const fs = S._flashSide; S._flashSide = null; flashEl("pnlEquity", fs === "buy" || fs === "marginBuy" || fs === "cover" ? "flash-up" : "flash-down"); }
   const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
   const unrealEl = el("pnlUnreal");
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
