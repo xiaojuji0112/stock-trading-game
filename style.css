@@ -1399,3 +1399,23 @@ main { width: 100%; box-sizing: border-box; }
   #tradeScreen .side-col { min-height: 0; overflow-y: auto; }
   #tradeScreen .bottom-controls { grid-column: 1 / -1; }
 }
+
+/* ===== v23.1 結算畫面按鈕防裁切 ===== */
+#resultScreen .result-card { display: flex; flex-direction: column; max-height: 100%; }
+#resultScreen .result-actions { flex: none; }
+@media (min-width: 981px) and (max-height: 920px) {
+  .result-card canvas { height: 110px; margin: 8px 0; }
+  .result-card .grade { font-size: 36px; }
+  .result-card .kv { padding: 2px 0; font-size: 12.5px; }
+  .result-card h2 { font-size: 17px; margin: 0 0 4px; }
+}
+@media (max-height: 720px) {
+  .result-card canvas { height: 84px; }
+  .result-card .grade { font-size: 30px; }
+}
+
+/* ===== v23.2 結算按鈕列固定可見 ===== */
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.result-actions .big { padding: 10px; font-size: 15px; }
+#resultSummary { overflow-y: auto; min-height: 0; }
+#resultScreen .result-card > canvas { flex: none; }
