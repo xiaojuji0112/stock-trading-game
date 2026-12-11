@@ -1520,3 +1520,8 @@ main { width: 100%; box-sizing: border-box; }
 .ach-main small { color: #8fa0c9; font-size: 11px; }
 .ach-title { color: #ffe9a8 !important; }
 @media (max-width: 767px) { .ach-list { grid-template-columns: 1fr; } }
+
+/* ===== v38 排行榜分頁 ===== */
+.board-tabs { display: flex; justify-content: center; gap: 6px; margin: 6px 0 8px; }
+.board-tab { background: #16203a; color: #aebadd; border: 1px solid #2a3a63; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.board-tab.active { background: linear-gradient(90deg,#f5c542,#ffd970); color: #1a1405; border-color: #f5c542; }

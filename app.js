@@ -2413,7 +2413,7 @@ async function cloudSync() {
 }
 async function cloudFetchBoard() {
   if (!sb) return;
-  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge").order("capital", { ascending: false }).limit(500);
+  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day").order("capital", { ascending: false }).limit(500);
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
 async function cloudAuth(mode) {
@@ -2462,8 +2462,10 @@ function renderLeaderboard() {
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
   if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
-    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || "") }));
-    rows.sort((a, b) => b.capital - a.capital);
+    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day }));
+    const bm = window.__boardMode || "capital";
+    const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : r.capital;
+    rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows;
     window.__boardRows = rows;
@@ -2471,7 +2473,7 @@ function renderLeaderboard() {
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
       '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
-      '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
+      '<span class="board-cap">' + (bm === "capital" ? fmt(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
   const acc = loadAccounts();
@@ -3791,6 +3793,11 @@ function bindEvents() {
   el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
+  document.querySelectorAll(".board-tab").forEach(b => b.addEventListener("click", () => {
+    window.__boardMode = b.dataset.board;
+    document.querySelectorAll(".board-tab").forEach(x => x.classList.toggle("active", x === b));
+    renderLeaderboard();
+  }));
   el("boardMoreBtn") && el("boardMoreBtn").addEventListener("click", () => {
     const rows = window.__boardRows || [];
     el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
