@@ -2455,6 +2455,8 @@ function syncAccount() {
   try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); } catch (e) {}
   cloudSync();
 }
+function rankFrame(i) { return i === 0 ? " rank-1" : i === 1 ? " rank-2" : i === 2 ? " rank-3" : ""; }
+function rankMedal(i) { return i === 0 ? "👑 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : ""; }
 function renderLeaderboard() {
   const note = document.querySelector(".board-note");
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
@@ -2466,9 +2468,9 @@ function renderLeaderboard() {
     let shown = rows.slice(0, 5);
     if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
-      '<div class="board-row' + (r.me ? " me" : "") + '">' +
+      '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
       '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
     return;
   }
@@ -2482,9 +2484,9 @@ function renderLeaderboard() {
   let shown = rows.slice(0, 5);
   if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
   el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
-    '<div class="board-row' + (r.me ? " me" : "") + '">' +
+    '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
-    '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+    '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
     '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
 }
 
