@@ -2779,6 +2779,17 @@ function restoreSessionSnap() {
     return true;
   } catch (e) { return false; }
 }
+let danmakuTimer = null;
+function showDanmaku(text) {
+  const d = el("danmaku"), t = el("danmakuText");
+  if (!d || !t) return;
+  t.textContent = "📢 " + text;
+  d.classList.remove("hidden", "run");
+  void d.offsetWidth;
+  d.classList.add("run");
+  clearTimeout(danmakuTimer);
+  danmakuTimer = setTimeout(() => d.classList.add("hidden"), 5000);
+}
 function enterLobby() {
   const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
   if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
@@ -2807,6 +2818,9 @@ function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase)
 function cloudInit() {
   if (!cloudReady() || sb) return;
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
+  try {
+    sb.channel("announcements").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, p => { if (p.new && p.new.text) showDanmaku(p.new.text); }).subscribe();
+  } catch (e) {}
   sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) { cloudSync(); cloudSavePull(); } });
 }
 async function cloudEnsureGuest() {
@@ -4516,6 +4530,18 @@ function bindEvents() {
     delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; const lm2 = el("lobbyMsg"); if (lm2 && lm2.textContent.startsWith("⚠")) lm2.textContent = ""; }, 4000);
   });
   el("avatarBtn").addEventListener("click", () => { renderAvatars2(); el("avatarModal").classList.remove("hidden"); });
+  el("announceBtn").addEventListener("click", () => { el("announceKey").value = localStorage.getItem("announceKey") || ""; el("announceMsg").textContent = ""; el("announceModal").classList.remove("hidden"); });
+  el("closeAnnounceBtn").addEventListener("click", () => el("announceModal").classList.add("hidden"));
+  el("sendAnnounceBtn").addEventListener("click", async () => {
+    const key = el("announceKey").value.trim(), text = el("announceText").value.trim();
+    if (!key || !text) { el("announceMsg").textContent = "請填金鑰與公告內容。"; return; }
+    if (!sb) { el("announceMsg").textContent = "雲端未連線。"; return; }
+    const { error } = await sb.rpc("send_announcement", { p_key: key, p_text: text });
+    if (error) { el("announceMsg").textContent = "發送失敗：金鑰錯誤或後端未設定。"; return; }
+    localStorage.setItem("announceKey", key);
+    el("announceText").value = "";
+    el("announceModal").classList.add("hidden");
+  });
   el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
   const pt = el("pickStockToggle");
   if (pt) {

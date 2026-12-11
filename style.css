@@ -1276,3 +1276,9 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .chart-head-main > div:first-child { min-width: 0; flex: 1 1 auto; }
 .chart-head-main h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .price-box { flex: none; text-align: right; }
+
+.danmaku { position: fixed; top: 8%; left: 0; right: 0; z-index: 999; pointer-events: none; overflow: hidden; white-space: nowrap; }
+.danmaku span { display: inline-block; font-size: 20px; font-weight: 800; color: #ffd166; text-shadow: 0 2px 8px rgba(0,0,0,.8); background: rgba(10,14,28,.55); padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255,209,102,.6); }
+.danmaku.run span { animation: danmakuMove 5s linear forwards; }
+@keyframes danmakuMove { from { transform: translateX(100vw); } to { transform: translateX(-110%); } }
+#announceModal input { width: 100%; margin: 6px 0; padding: 10px; border-radius: 10px; border: 1px solid var(--border, #334); background: rgba(255,255,255,.06); color: inherit; box-sizing: border-box; }

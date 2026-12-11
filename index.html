@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="韭菜逆襲">
-<link rel="stylesheet" href="style.css?v=20261211-305">
+<link rel="stylesheet" href="style.css?v=20261211-306">
 </head>
 <body>
 <header class="topbar">
@@ -71,7 +71,7 @@
       <div class="player-chip">
         <span id="playerAvatar" class="player-avatar">🐂</span>
         <div>
-          <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span> <span id="titleBadge" class="title-badge hidden"></span> <button id="soundBtn" class="ghost-btn small-btn" type="button" title="音效開關">🔊</button> <button id="backupBtn" class="ghost-btn small-btn" type="button">備用碼</button> <button id="avatarBtn" class="ghost-btn small-btn" type="button">更換頭像</button> <button id="deleteAcctBtn" class="ghost-btn small-btn danger-btn" type="button">刪除帳號</button></div>
+          <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span> <span id="titleBadge" class="title-badge hidden"></span> <button id="soundBtn" class="ghost-btn small-btn" type="button" title="音效開關">🔊</button> <button id="backupBtn" class="ghost-btn small-btn" type="button">備用碼</button> <button id="announceBtn" class="ghost-btn small-btn" type="button">📢 公告</button> <button id="avatarBtn" class="ghost-btn small-btn" type="button">更換頭像</button> <button id="deleteAcctBtn" class="ghost-btn small-btn danger-btn" type="button">刪除帳號</button></div>
           <div class="tier-row"><div id="playerTier" class="player-tier">青銅交易員 · Lv 1</div></div>
           <div class="xp-bar-wrap"><div class="xp-bar"><div id="xpFill"></div></div><span id="xpPct" class="xp-pct">0%</span></div>
         </div>
@@ -264,6 +264,16 @@
       <p id="backupMsg" class="muted small"></p>
     </div>
   </div>
+<div id="danmaku" class="danmaku hidden"><span id="danmakuText"></span></div>
+<div id="announceModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>📢 發送全體公告</h3><button id="closeAnnounceBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
+      <input id="announceKey" type="password" placeholder="管理員金鑰" autocomplete="off">
+      <input id="announceText" type="text" placeholder="公告內容（所有在線玩家都會看到）" maxlength="60">
+      <button id="sendAnnounceBtn" class="primary-btn" type="button">發送彈幕公告</button>
+      <p id="announceMsg" class="muted small"></p>
+    </div>
+  </div>
 <div id="avatarModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head"><h3>🖼️ 更換頭像</h3><button id="closeAvatarBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
@@ -308,8 +318,8 @@
 
 <footer class="footer">韭菜的逆襲 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="avatars-data.js?v=20261211-305"></script>
-<script src="mascots-data.js?v=20261211-305"></script>
-<script src="app.js?v=20261211-305"></script>
+  <script src="avatars-data.js?v=20261211-306"></script>
+<script src="mascots-data.js?v=20261211-306"></script>
+<script src="app.js?v=20261211-306"></script>
 </body>
 </html>

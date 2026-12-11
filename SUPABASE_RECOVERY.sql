@@ -52,3 +52,26 @@ drop policy if exists "own profile delete" on public.profiles;
 create policy "own profile delete" on public.profiles for delete using (auth.uid() = id);
 drop policy if exists "own save delete" on public.saves;
 create policy "own save delete" on public.saves for delete using (auth.uid() = user_id);
+
+-- 全體彈幕公告
+create table if not exists public.announcements (
+  id bigint generated always as identity primary key,
+  text text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.announcements enable row level security;
+drop policy if exists "announcements readable" on public.announcements;
+create policy "announcements readable" on public.announcements for select using (true);
+create table if not exists public.admin_keys (key text primary key);
+alter table public.admin_keys enable row level security;
+create or replace function public.send_announcement(p_key text, p_text text)
+returns void language plpgsql security definer as $$
+begin
+  if not exists (select 1 from public.admin_keys where key = p_key) then
+    raise exception 'bad key';
+  end if;
+  insert into public.announcements (text) values (left(p_text, 60));
+end; $$;
+grant execute on function public.send_announcement(text, text) to anon, authenticated;
+-- ↓ 把 YOUR_KEY_HERE 換成你自己的管理員金鑰再執行
+insert into public.admin_keys (key) values ('YOUR_KEY_HERE') on conflict do nothing;
