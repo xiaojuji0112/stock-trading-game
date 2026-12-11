@@ -2788,7 +2788,7 @@ function showDanmaku(text) {
   void d.offsetWidth;
   d.classList.add("run");
   clearTimeout(danmakuTimer);
-  danmakuTimer = setTimeout(() => d.classList.add("hidden"), 5000);
+  danmakuTimer = setTimeout(() => d.classList.add("hidden"), 10000);
 }
 function enterLobby() {
   const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
