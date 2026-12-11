@@ -1356,3 +1356,23 @@ body { display: flex; flex-direction: column; }
 /* ===== v19.3 頁尾高度修正 ===== */
 body { height: var(--app-h, 100dvh); }
 .screen { height: auto !important; }
+
+/* ===== v19.4 桌面創角畫面修復 ===== */
+main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.screen { flex: 1 1 auto; min-height: 0; }
+@media (min-width: 981px) {
+  #createScreen .create-grid { height: 100%; min-height: 0; align-items: stretch; }
+  #createScreen .card { overflow: hidden; display: flex; flex-direction: column; }
+  #createScreen .plain-list li { font-size: 12px; line-height: 1.45; margin-bottom: 3px; }
+  #createScreen h3 { margin: 8px 0 4px; }
+  #createScreen .avatar-grid { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #createScreen .avatar-grid button { font-size: 20px; padding: 4px 0; }
+  #createScreen input[type="text"], #createScreen input[type="email"], #createScreen input[type="password"] { padding: 8px 10px; }
+  #createScreen .primary-btn.big { padding: 10px; }
+  #createScreen .muted { font-size: 12.5px; line-height: 1.5; }
+}
+@media (min-width: 981px) and (max-height: 760px) {
+  #createScreen .plain-list li { font-size: 11px; line-height: 1.35; }
+  #createScreen .avatar-grid button { font-size: 17px; padding: 2px 0; }
+  #createScreen h2 { font-size: 18px; }
+}
