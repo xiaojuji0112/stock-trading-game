@@ -837,9 +837,9 @@ function drawChart() {
   const bars = visibleBars();
   const showVol = el("volToggle").checked;
   const showMa = el("maToggle").checked;
-  const padR = 56, padL = 6, padT = 10;
-  const volH = showVol ? 64 : 0;
-  const priceH = h - padT - volH - 22;
+  const padR = 56, padL = 6, padT = 8;
+  const volH = showVol ? Math.min(64, Math.round(h * 0.16)) : 0;
+  const priceH = h - padT - volH - (h < 220 ? 14 : 22);
   let hi = -Infinity, lo = Infinity, vmax = 0;
   for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); vmax = Math.max(vmax, b.v); }
   if (S.me.qty !== 0 && S.me.avgCost > 0) { hi = Math.max(hi, S.me.avgCost); lo = Math.min(lo, S.me.avgCost); }
@@ -857,8 +857,9 @@ function drawChart() {
   ctx.fillStyle = "#8fa0c9";
   ctx.font = "11px sans-serif";
   ctx.lineWidth = 1;
-  for (let g = 0; g <= 4; g++) {
-    const p = lo + (hi - lo) * g / 4;
+  const gridN = h < 200 ? 2 : 4;
+  for (let g = 0; g <= gridN; g++) {
+    const p = lo + (hi - lo) * g / gridN;
     const yy = y(p);
     ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
     ctx.fillText(fmtPrice(p), w - padR + 6, yy + 4);

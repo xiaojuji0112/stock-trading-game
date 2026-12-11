@@ -406,3 +406,9 @@ body { overscroll-behavior: none; }
   .side-col { flex: 1 1 56%; min-height: 0; }
   #orderTab .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 }
+
+/* ===== v5.4 圖表比例 ===== */
+@media (max-width: 980px) {
+  .chart-card { flex: 1 1 47%; }
+  .side-col { flex: 1 1 53%; }
+}
