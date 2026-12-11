@@ -1480,3 +1480,9 @@ main { width: 100%; box-sizing: border-box; }
 .trade-msg:empty { display: none; }
 .trade-msg { min-height: 0 !important; height: auto !important; padding: 0 !important; }
 .pnl-strip { margin: 0 !important; }
+
+/* ===== v27.2 列內距清零＋訊息列預留 ===== */
+.margin-row { padding: 0 !important; min-height: 0 !important; align-items: center; }
+.margin-row .margin-toggle { height: 28px; padding: 0 10px; }
+.qty-row { padding: 0 !important; }
+.trade-msg { display: block !important; height: 16px !important; min-height: 16px !important; line-height: 16px; overflow: hidden; }
