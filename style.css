@@ -1507,3 +1507,16 @@ main { width: 100%; box-sizing: border-box; }
 .board-list { overflow-y: auto !important; flex: 1 1 auto; min-height: 0; max-height: 100%; scrollbar-width: thin; }
 #boardMoreBtn { display: none; }
 #lobbyBoardPage, .board-card { display: flex; flex-direction: column; min-height: 0; }
+
+/* ===== v37 成就與稱號 ===== */
+.title-badge { background: linear-gradient(90deg, rgba(245,197,66,.35), rgba(255,230,150,.15)); border: 1px solid #f5c542; color: #ffe9a8; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.board-badge { font-size: 10.5px; color: #ffe9a8; border: 1px solid rgba(245,197,66,.6); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.ach-list { overflow-y: auto; max-height: 62vh; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ach-item { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: #121a2e; border: 1px solid #24304f; border-radius: 10px; padding: 8px; color: #dbe4f5; }
+.ach-item.locked { opacity: .45; }
+.ach-item.sel { border-color: #f5c542; box-shadow: 0 0 8px rgba(245,197,66,.35); }
+.ach-icon { font-size: 20px; }
+.ach-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ach-main small { color: #8fa0c9; font-size: 11px; }
+.ach-title { color: #ffe9a8 !important; }
+@media (max-width: 767px) { .ach-list { grid-template-columns: 1fr; } }

@@ -2279,7 +2279,7 @@ function defaultSave() {
     xp: 0,
     entitlements: {},
     missionsClaimed: {},
-    stats: { swingPlayed: 0, dayPlayed: 0, bestSwing: null, bestDay: null, winStreak: 0, profit10: false, swing20: false },
+    stats: { swingPlayed: 0, dayPlayed: 0, bestSwing: null, bestDay: null, winStreak: 0, profit10: false, swing20: false, trades: 0, wins: 0, sCount: 0, aCount: 0, marginTrades: 0, shortTrades: 0, limitTrades: 0, dailyPlays: 0, dailyWins: 0, foresightUses: 0, lifesaveUsed: 0, totalProfit: 0, bestStreak: 0, bankrupt: 0, bigWin: 0, fullClose: 0 },
     run: { stage: 0, capital: 1000000, best: 1000000, bestStage: 0, finished: false },
     daily: { date: "", ret: null },
     records: [],
@@ -2413,7 +2413,7 @@ async function cloudSync() {
 }
 async function cloudFetchBoard() {
   if (!sb) return;
-  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest").order("capital", { ascending: false }).limit(500);
+  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge").order("capital", { ascending: false }).limit(500);
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
 async function cloudAuth(mode) {
@@ -2462,7 +2462,7 @@ function renderLeaderboard() {
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
   if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
-    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
+    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || "") }));
     rows.sort((a, b) => b.capital - a.capital);
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows;
@@ -2470,7 +2470,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
       '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
     return;
   }
@@ -2519,8 +2519,9 @@ function renderLobby() {
   ensureMarket();
   const p = save.profile;
   el("playerAvatar").textContent = p.avatar;
+  const tb = el("titleBadge"); if (tb) { const t = achTitle(); tb.textContent = t; tb.classList.toggle("hidden", !t); }
   el("playerNameLabel").textContent = p.name;
-  el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
+  el("playerTier").textContent = (achTitle() ? achTitle() + " · " : "") + tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
   syncAccount();
@@ -2889,6 +2890,10 @@ function myTrade(side) {
     checkMaintenance(S.me, true);
     // 成交後股數欄自動跳到目前倉位股數，方便直接平倉/減碼
     if (S.me.qty !== 0) el("qtyInput").value = Math.abs(S.me.qty);
+    save.stats.trades = (save.stats.trades || 0) + 1;
+    if (side === "marginBuy") save.stats.marginTrades = (save.stats.marginTrades || 0) + 1;
+    if (side === "short") save.stats.shortTrades = (save.stats.shortTrades || 0) + 1;
+    if (limitState()) save.stats.limitTrades = (save.stats.limitTrades || 0) + 1;
   }
   renderTrade();
 }
@@ -2981,7 +2986,7 @@ function finishSession() {
     if (save.run.capital > save.run.best) save.run.best = save.run.capital;
     if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
     if (save.run.capital < 10000 && (save.entitlements.lifesave || 0) > 0) {
-      save.entitlements.lifesave--;
+      save.entitlements.lifesave--; save.stats.lifesaveUsed = (save.stats.lifesaveUsed || 0) + 1;
       save.run.capital = Math.round(S.startCash);
       runNote = "免死金牌發動！本場破產結算作廢，資產回溯到本場開始前的 " + fmt(save.run.capital) + "，下一場以此資產開始。（免死金牌剩 " + save.entitlements.lifesave + "）";
     } else if (save.run.capital < 10000) {
@@ -3004,6 +3009,14 @@ function finishSession() {
     }
   }
   const rrb = el("resultResetBtn"); if (rrb) rrb.remove();
+  save.stats.totalProfit = (save.stats.totalProfit || 0) + Math.round(equityOf(S.me, price) - S.startCash);
+  if (meRet > 0) save.stats.wins = (save.stats.wins || 0) + 1;
+  if (meRet >= 0.3) save.stats.sCount = (save.stats.sCount || 0) + 1;
+  if (meRet >= 0.15) save.stats.aCount = (save.stats.aCount || 0) + 1;
+  if (meRet >= 1) save.stats.bigWin = (save.stats.bigWin || 0) + 1;
+  if (S.isDaily) { save.stats.dailyPlays = (save.stats.dailyPlays || 0) + 1; if (meRet > 0) save.stats.dailyWins = (save.stats.dailyWins || 0) + 1; }
+  if ((save.stats.winStreak || 0) > (save.stats.bestStreak || 0)) save.stats.bestStreak = save.stats.winStreak;
+  checkAchievements();
   S._extraNotes = [runNote, dailyNote, S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; }
   save.coins += coins;
@@ -3394,6 +3407,95 @@ function updateEstimate() {
 }
 
 /* ---------- 結算 ---------- */
+
+/* ---------- 成就系統（50 個） ---------- */
+const ACHIEVEMENTS = [
+  { id:"first_trade", icon:"🌱", name:"初入股海", title:"股海新鮮人", desc:"完成第一筆交易", coins:20, test:s=>s.trades>=1 },
+  { id:"trade10", icon:"📈", name:"小試身手", title:"交易新手", desc:"累計交易 10 次", coins:30, test:s=>s.trades>=10 },
+  { id:"trade50", icon:"🔁", name:"熟能生巧", title:"盤面熟手", desc:"累計交易 50 次", coins:60, test:s=>s.trades>=50 },
+  { id:"trade100", icon:"⚙️", name:"百次操盤", title:"百戰操盤手", desc:"累計交易 100 次", coins:100, test:s=>s.trades>=100 },
+  { id:"trade300", icon:"🏭", name:"交易機器", title:"交易機器", desc:"累計交易 300 次", coins:200, test:s=>s.trades>=300 },
+  { id:"first_win", icon:"🎉", name:"首勝", title:"初嚐勝果", desc:"完成一場獲利結算", coins:20, test:s=>s.wins>=1 },
+  { id:"win10", icon:"🏅", name:"常勝軍", title:"常勝將軍", desc:"累計 10 場獲利", coins:60, test:s=>s.wins>=10 },
+  { id:"win30", icon:"👑", name:"股海王者", title:"股海王者", desc:"累計 30 場獲利", coins:150, test:s=>s.wins>=30 },
+  { id:"streak3", icon:"🔥", name:"三連勝", title:"火熱手感", desc:"達成 3 連勝", coins:40, test:s=>s.bestStreak>=3 },
+  { id:"streak5", icon:"🔥", name:"五連勝", title:"勢不可擋", desc:"達成 5 連勝", coins:80, test:s=>s.bestStreak>=5 },
+  { id:"streak10", icon:"🌋", name:"十連勝", title:"傳說連勝", desc:"達成 10 連勝", coins:200, test:s=>s.bestStreak>=10 },
+  { id:"gradeS", icon:"⭐", name:"S 級操盤", title:"S級操盤手", desc:"單場報酬 +30% 拿 S 評級", coins:80, test:s=>s.sCount>=1 },
+  { id:"gradeS5", icon:"🌟", name:"S 級常客", title:"S級常客", desc:"累計 5 次 S 評級", coins:200, test:s=>s.sCount>=5 },
+  { id:"gradeA5", icon:"💎", name:"A 級好手", title:"A級好手", desc:"累計 5 次 A 以上評級", coins:100, test:s=>s.aCount>=5 },
+  { id:"double", icon:"🚀", name:"翻倍傳奇", title:"翻倍傳奇", desc:"單場報酬 +100%", coins:300, test:s=>s.bigWin>=1 },
+  { id:"cap200", icon:"💰", name:"資產翻倍", title:"百萬富翁", desc:"個人資產達 200 萬", coins:80, test:(s,sv)=>sv.run.best>=2000000 },
+  { id:"cap500", icon:"💸", name:"五百萬俱樂部", title:"五百萬大戶", desc:"個人資產達 500 萬", coins:150, test:(s,sv)=>sv.run.best>=5000000 },
+  { id:"cap1000", icon:"🏦", name:"千萬身家", title:"千萬富豪", desc:"個人資產達 1000 萬", coins:300, test:(s,sv)=>sv.run.best>=10000000 },
+  { id:"cap5000", icon:"🌐", name:"半億操盤手", title:"半億操盤手", desc:"個人資產達 5000 萬", coins:500, test:(s,sv)=>sv.run.best>=50000000 },
+  { id:"cap1e8", icon:"🛸", name:"億元傳奇", title:"億元傳奇", desc:"個人資產達 1 億", coins:1000, test:(s,sv)=>sv.run.best>=100000000 },
+  { id:"swing10", icon:"🌊", name:"波段玩家", title:"波段獵手", desc:"完成 10 場波段", coins:50, test:s=>s.swingPlayed>=10 },
+  { id:"swing30", icon:"🏄", name:"波段達人", title:"波段達人", desc:"完成 30 場波段", coins:120, test:s=>s.swingPlayed>=30 },
+  { id:"day10", icon:"⚡", name:"當沖玩家", title:"當沖快手", desc:"完成 10 場當沖", coins:50, test:s=>s.dayPlayed>=10 },
+  { id:"day30", icon:"🌪️", name:"當沖達人", title:"當沖達人", desc:"完成 30 場當沖", coins:120, test:s=>s.dayPlayed>=30 },
+  { id:"bestSwing30", icon:"🎯", name:"波段神準", title:"波段神準", desc:"波段單場最佳 +30%", coins:100, test:s=>(s.bestSwing||0)>=0.3 },
+  { id:"bestDay20", icon:"🎯", name:"當沖神準", title:"當沖神準", desc:"當沖單場最佳 +20%", coins:100, test:s=>(s.bestDay||0)>=0.2 },
+  { id:"margin1", icon:"🏦", name:"槓桿初體驗", title:"槓桿玩家", desc:"使用融資買進 1 次", coins:30, test:s=>s.marginTrades>=1 },
+  { id:"margin20", icon:"🎢", name:"槓桿老手", title:"槓桿老手", desc:"融資買進 20 次", coins:100, test:s=>s.marginTrades>=20 },
+  { id:"short1", icon:"🐻", name:"空軍出擊", title:"空軍飛行員", desc:"融券放空 1 次", coins:30, test:s=>s.shortTrades>=1 },
+  { id:"short20", icon:"🦅", name:"放空高手", title:"放空高手", desc:"融券放空 20 次", coins:100, test:s=>s.shortTrades>=20 },
+  { id:"limit1", icon:"🔒", name:"漲跌停交易員", title:"漲跌停獵人", desc:"在漲停或跌停時成交 1 次", coins:50, test:s=>s.limitTrades>=1 },
+  { id:"limit10", icon:"🧲", name:"鎖死專家", title:"鎖死專家", desc:"漲跌停成交 10 次", coins:150, test:s=>s.limitTrades>=10 },
+  { id:"daily1", icon:"📅", name:"每日挑戰者", title:"每日挑戰者", desc:"完成 1 次每日挑戰", coins:30, test:s=>s.dailyPlays>=1 },
+  { id:"daily7", icon:"🗓️", name:"週週挑戰", title:"挑戰常客", desc:"完成 7 次每日挑戰", coins:80, test:s=>s.dailyPlays>=7 },
+  { id:"dailyWin5", icon:"🏆", name:"每日贏家", title:"每日贏家", desc:"每日挑戰獲利 5 次", coins:120, test:s=>s.dailyWins>=5 },
+  { id:"level5", icon:"⬆️", name:"升級之路", title:"進階交易員", desc:"達到 Lv 5", coins:50, test:(s,sv)=>levelOf(sv.xp)>=5 },
+  { id:"level10", icon:"🎓", name:"資深交易員", title:"資深交易員", desc:"達到 Lv 10", coins:120, test:(s,sv)=>levelOf(sv.xp)>=10 },
+  { id:"level20", icon:"🧙", name:"股海大師", title:"股海大師", desc:"達到 Lv 20", coins:300, test:(s,sv)=>levelOf(sv.xp)>=20 },
+  { id:"foresight1", icon:"🔮", name:"預知未來", title:"預言家", desc:"使用遮天蔽日 1 次", coins:40, test:s=>s.foresightUses>=1 },
+  { id:"foresight10", icon:"👁️", name:"天眼通", title:"天眼通", desc:"使用遮天蔽日 10 次", coins:150, test:s=>s.foresightUses>=10 },
+  { id:"lifesave1", icon:"🛡️", name:"絕處逢生", title:"不死鳥", desc:"免死金牌發動 1 次", coins:80, test:s=>s.lifesaveUsed>=1 },
+  { id:"bankrupt1", icon:"💀", name:"破產重生", title:"浴火重生", desc:"破產後自動補足 100 萬 1 次", coins:50, test:(s,sv)=>(sv.run.bankrupt||0)>=1 },
+  { id:"profit100", icon:"🧮", name:"百萬獲利", title:"獲利機器", desc:"累計獲利達 100 萬", coins:100, test:s=>s.totalProfit>=1000000 },
+  { id:"profit1000", icon:"🏧", name:"千萬獲利", title:"印鈔機", desc:"累計獲利達 1000 萬", coins:300, test:s=>s.totalProfit>=10000000 },
+  { id:"play50", icon:"🎮", name:"股海常客", title:"股海常客", desc:"完成 50 場對局", coins:100, test:s=>(s.swingPlayed+s.dayPlayed)>=50 },
+  { id:"play100", icon:"🕹️", name:"百場老將", title:"百場老將", desc:"完成 100 場對局", coins:200, test:s=>(s.swingPlayed+s.dayPlayed)>=100 },
+  { id:"play300", icon:"🏛️", name:"股海元老", title:"股海元老", desc:"完成 300 場對局", coins:500, test:s=>(s.swingPlayed+s.dayPlayed)>=300 },
+  { id:"rich_coins", icon:"🪙", name:"木吉富翁", title:"木吉富翁", desc:"持有木吉幣 1000 枚", coins:0, test:(s,sv)=>sv.coins>=1000 },
+  { id:"allround", icon:"🌈", name:"全能操盤手", title:"全能操盤手", desc:"波段與當沖各完成 20 場", coins:200, test:s=>s.swingPlayed>=20&&s.dayPlayed>=20 },
+  { id:"legend", icon:"👑", name:"木吉傳奇", title:"木吉傳奇", desc:"解鎖其他 30 個成就", coins:1000, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=30 }
+];
+function achTitle() {
+  if (!save || !save.titleId) return "";
+  const a = ACHIEVEMENTS.find(x => x.id === save.titleId);
+  return a && save.achievements && save.achievements[a.id] ? a.icon + a.title : "";
+}
+function checkAchievements() {
+  if (!save) return;
+  if (!save.achievements) save.achievements = {};
+  const s = save.stats || {};
+  let newly = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!save.achievements[a.id] && a.test(s, save)) { save.achievements[a.id] = Date.now(); save.coins += a.coins; newly.push(a); }
+  }
+  if (newly.length) {
+    if (!save.titleId) save.titleId = newly[newly.length - 1].id;
+    const msg = "🏅 解鎖成就：" + newly.map(a => a.icon + a.name + "（稱號「" + a.title + "」+" + a.coins + "幣）").join("、");
+    const lm = el("lobbyMsg"); if (lm) lm.textContent = msg;
+    const tm = el("tradeMsg"); if (tm) tm.textContent = msg;
+  }
+}
+function renderAchievements() {
+  const box = el("achList"); if (!box) return;
+  const un = save.achievements || {};
+  el("achCount").textContent = "已解鎖 " + Object.keys(un).length + " / " + ACHIEVEMENTS.length + "（點已解鎖成就可設為名字旁稱號）";
+  box.innerHTML = ACHIEVEMENTS.map(a => {
+    const got = !!un[a.id];
+    const sel = save.titleId === a.id;
+    return '<button type="button" class="ach-item' + (got ? " got" : " locked") + (sel ? " sel" : "") + '" data-ach="' + a.id + '">' +
+      '<span class="ach-icon">' + (got ? a.icon : "🔒") + '</span><span class="ach-main"><b>' + a.name + '</b><small>' + a.desc + '</small><small class="ach-title">稱號：' + a.title + (got ? "（+" + a.coins + "幣）" : "") + (sel ? " · 使用中" : "") + '</small></span></button>';
+  }).join("");
+  box.querySelectorAll("[data-ach]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.ach;
+    if (save.achievements && save.achievements[id]) { save.titleId = id; persist(); renderAchievements(); renderLobby(); }
+  }));
+}
 function gradeOf(ret) {
   if (ret >= 0.3) return "S";
   if (ret >= 0.15) return "A";
@@ -3440,7 +3542,7 @@ function useForesight() {
   if ((save.entitlements.foresight || 0) <= 0) { el("tradeMsg").textContent = "沒有遮天蔽日，先到商店購買。"; return; }
   if (S.idx >= S.bars.length - 1) { el("tradeMsg").textContent = "已是最後一根，無法預知。"; return; }
   save.entitlements.foresight--;
-  S.foresightUntil = Math.min(S.bars.length - 1, S.idx + 10);
+  S.foresightUntil = Math.min(S.bars.length - 1, S.idx + 10); save.stats.foresightUses = (save.stats.foresightUses || 0) + 1;
   persist();
   el("tradeMsg").textContent = "遮天蔽日發動：預知後 " + (S.foresightUntil - S.idx) + " 根K線（剩 " + save.entitlements.foresight + "）";
   updateForesightBtn();
@@ -3538,6 +3640,7 @@ function bindEvents() {
       const nav = b.dataset.nav;
       if (nav === "shop") { renderShop(); el("shopModal").classList.remove("hidden"); return; }
       if (nav === "records") { renderRecords(); el("recordsModal").classList.remove("hidden"); return; }
+      if (nav === "ach") { checkAchievements(); renderAchievements(); el("achModal").classList.remove("hidden"); return; }
       document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
       el("lobbyBoardPage").classList.toggle("hidden", nav !== "board");
       el("lobbyChallengePage").classList.toggle("hidden", nav !== "challenge");
@@ -3686,6 +3789,7 @@ function bindEvents() {
   el("zoomOutBtn") && el("zoomOutBtn").addEventListener("click", () => zoomView(1.4));
   el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
 
+  el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("boardMoreBtn") && el("boardMoreBtn").addEventListener("click", () => {
     const rows = window.__boardRows || [];
     el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
