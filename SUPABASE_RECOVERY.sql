@@ -38,3 +38,12 @@ end; $$;
 grant execute on function public.save_recovery(text, uuid, jsonb) to anon, authenticated;
 grant execute on function public.load_recovery(text) to anon, authenticated;
 grant execute on function public.claim_profile(text, uuid) to anon, authenticated;
+
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer as $$
+begin
+  delete from public.recovery where user_id = auth.uid();
+  delete from public.saves where user_id = auth.uid();
+  delete from public.profiles where id = auth.uid();
+end; $$;
+grant execute on function public.delete_my_account() to authenticated;

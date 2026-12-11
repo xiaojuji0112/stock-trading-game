@@ -2701,6 +2701,18 @@ function show(id) {
 
 /* ---------- 創角 ---------- */
 let selectedAvatar = AVATARS[0];
+function renderAvatars2() {
+  const g = el("avatarGrid2"); if (!g) return;
+  g.innerHTML = "";
+  for (const av of AVATARS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = avatarHtml(av);
+    if (save && save.profile && av === save.profile.avatar) b.classList.add("selected");
+    b.addEventListener("click", () => { save.profile.avatar = av; selectedAvatar = av; persist(); syncAccount(); renderLobby(); el("avatarModal").classList.add("hidden"); });
+    g.appendChild(b);
+  }
+}
 function renderAvatars() {
   const g = el("avatarGrid");
   g.innerHTML = "";
@@ -4471,13 +4483,26 @@ function bindEvents() {
   el("closeBackupBtn").addEventListener("click", () => el("backupModal").classList.add("hidden"));
   el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
   el("restoreBackupBtn").addEventListener("click", restoreByCode);
-  el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", async () => {
-    stopPlay();
-    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
-    save = defaultSave();
-    if (sb) { try { await sb.auth.signOut(); } catch (e) {} cloudUser = null; }
-    show("createScreen");
+  let delArmed = 0, delTimer = null;
+  el("deleteAcctBtn").addEventListener("click", async () => {
+    const btn = el("deleteAcctBtn");
+    delArmed++;
+    clearTimeout(delTimer);
+    if (delArmed === 1) { btn.textContent = "確定刪除？再按兩下"; el("lobbyMsg").textContent = "⚠ 刪除後資產、進度與排行榜紀錄都會消失（備用碼也會失效）。再按兩下確認。"; }
+    else if (delArmed === 2) { btn.textContent = "最後確認！再按一下刪除"; el("lobbyMsg").textContent = "⚠ 真的要刪除嗎？再按一下就刪除了。"; }
+    else {
+      btn.textContent = "刪除中…";
+      try { if (sb && cloudUser) await sb.rpc("delete_my_account"); } catch (e) {}
+      try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      if (sb) { try { await sb.auth.signOut(); } catch (e) {} cloudUser = null; }
+      save = defaultSave(); delArmed = 0; btn.textContent = "刪除帳號";
+      stopPlay(); show("createScreen");
+      return;
+    }
+    delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; }, 4000);
   });
+  el("avatarBtn").addEventListener("click", () => { renderAvatars2(); el("avatarModal").classList.remove("hidden"); });
+  el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
   const pt = el("pickStockToggle");
   if (pt) {
     const dl = el("stockList");
