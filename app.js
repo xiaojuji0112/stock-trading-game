@@ -2475,7 +2475,6 @@ function ensureMarket() {
 
 
 const SHOP_ITEMS = [
-  { id: "noads", name: "去廣告", priceTwd: 79, coins: 250, desc: "永久移除廣告，獎勵改為每日直接領取" },
   { id: "lifesave", name: "免死金牌", priceTwd: 149, coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
   { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
   { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
@@ -4240,15 +4239,6 @@ function bindEvents() {
   });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));
   el("closeRecordsBtn").addEventListener("click", () => el("recordsModal").classList.add("hidden"));
-  el("adRewardBtn").addEventListener("click", () => {
-    const today = new Date().toISOString().slice(0, 10);
-    if (save.lastAdDate === today) { el("shopMsg").textContent = "今天的獎勵已領過了，明天再來。"; return; }
-    save.lastAdDate = today;
-    save.coins += 20;
-    persist();
-    el("shopMsg").textContent = "已領取 20 韭菜幣（模擬廣告）。";
-    renderLobby();
-  });
 
   el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
   el("modeDayBtn").addEventListener("click", () => startSession("day"));
