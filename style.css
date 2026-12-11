@@ -1585,3 +1585,8 @@ main { display: flex !important; flex: 1 1 auto !important; min-height: 0 !impor
 #lobbyBoardPage.hidden { display: none !important; }
 .board-card { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; }
 .bottom-nav { margin-top: 0 !important; }
+
+/* ===== v45 高度鏈修正 ===== */
+.screen { padding-bottom: 6px !important; box-sizing: border-box !important; }
+#lobbyScreen { height: auto !important; flex: 1 1 auto !important; }
+main { height: auto !important; }
