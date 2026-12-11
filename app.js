@@ -3453,6 +3453,7 @@ function finishSession() {
   checkAchievements();
   S._extraNotes = [runNote, dailyNote, S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; }
+  if ((save.xpBoostLeft || 0) <= 0 && (save.entitlements.xpboost || 0) > 0) { save.entitlements.xpboost--; save.xpBoostLeft = 3; }
   if ((save.xpBoostLeft || 0) > 0) { xp *= 2; save.xpBoostLeft--; S._extraNotes.push("經驗加倍卡生效（剩 " + save.xpBoostLeft + " 場）。"); }
   save.coins += coins;
   save.xp += xp;
@@ -4235,7 +4236,7 @@ function buyItem(item) {
   }
   save.coins -= item.coins;
   save.stats.shopBuys = (save.stats.shopBuys || 0) + 1;
-  if (item.id === "xpBoost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
+  if (item.id === "xpboost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
   checkAchievements();
   if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
