@@ -2339,6 +2339,7 @@ function createProfile() {
   save.profile = { name, avatar: selectedAvatar };
   persist();
   enterLobby();
+  maybeShowTutorial();
 }
 
 /* ---------- 大廳 ---------- */
@@ -2485,6 +2486,32 @@ function renderLeaderboard() {
     '<span class="board-rank">' + (i + 1) + '</span>' +
     '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
     '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
+}
+
+const TUTORIAL_STEPS = [
+  { title: "歡迎來到木吉股海人生", text: "你有 100 萬虛擬資金。點「波段場」或「當沖場」就會隨機拿到一檔台股，目標是靠看 K 線低買高賣，把資產滾大。" },
+  { title: "看 K 線做決定", text: "紅色蠟燭是上漲、綠色是下跌，下方有成交量與 MACD。趨勢向上時買進、轉弱時賣出；也可以放空賺下跌的錢。" },
+  { title: "下單與推進", text: "選好股數按「買進」或「放空」，再按播放或下一根推進行情。融資可以放大部位，但維持率太低會被強制平倉，小心使用。" },
+  { title: "結算與排行榜", text: "按「結算本關」結束這一場，資產會滾存到下一場並同步到真人排行榜。完成任務可以賺木吉幣，去商店換道具。祝你股海順風！" }
+];
+let tutorialIdx = 0;
+function showTutorialStep() {
+  const st = TUTORIAL_STEPS[tutorialIdx];
+  el("tutorialStep").textContent = "新手教學 " + (tutorialIdx + 1) + " / " + TUTORIAL_STEPS.length;
+  el("tutorialTitle").textContent = st.title;
+  el("tutorialText").textContent = st.text;
+  el("tutorialNextBtn").textContent = tutorialIdx === TUTORIAL_STEPS.length - 1 ? "開始遊玩" : "下一步";
+}
+function maybeShowTutorial() {
+  if (!save || !save.profile || save.tutorialDone || !el("tutorialModal")) return;
+  tutorialIdx = 0;
+  showTutorialStep();
+  el("tutorialModal").classList.remove("hidden");
+}
+function finishTutorial() {
+  save.tutorialDone = true;
+  persist();
+  el("tutorialModal").classList.add("hidden");
 }
 
 function renderLobby() {
@@ -3436,6 +3463,8 @@ function bindEvents() {
     el("continueBtn").classList.add("hidden");
   });
   el("helpBtn").addEventListener("click", () => el("helpModal").classList.remove("hidden"));
+  el("tutorialNextBtn") && el("tutorialNextBtn").addEventListener("click", () => { if (tutorialIdx >= TUTORIAL_STEPS.length - 1) finishTutorial(); else { tutorialIdx++; showTutorialStep(); } });
+  el("tutorialSkipBtn") && el("tutorialSkipBtn").addEventListener("click", finishTutorial);
   el("closeHelpBtn").addEventListener("click", () => el("helpModal").classList.add("hidden"));
   document.querySelectorAll("#bottomNav button").forEach(b => {
     b.addEventListener("click", () => {

@@ -1310,3 +1310,29 @@ main { width: 100%; box-sizing: border-box; }
   #lobbyChallengePage > .card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
   #missionList { flex: 1 1 auto; }
 }
+
+/* ===== v22 新手教學 ===== */
+.tutorial-card { text-align: left; }
+.tutorial-step { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+.tutorial-card h3 { margin: 0 0 8px; font-size: 19px; }
+.tutorial-card p { color: var(--muted); line-height: 1.7; margin: 0 0 16px; }
+.tutorial-btns { display: flex; justify-content: space-between; gap: 10px; }
+.tutorial-btns .primary-btn { flex: 1; }
+
+/* ===== v22.1 手機創角防裁切 ===== */
+@media (max-width: 767px) {
+  #createScreen .create-grid { overflow-y: auto; }
+  #createScreen .card { max-height: 100%; overflow-y: auto; }
+  #createScreen .avatar-grid button { max-height: 44px; font-size: 16px; }
+  #createScreen .auth-box input { padding: 5px 9px; margin-bottom: 4px; }
+  #createScreen .auth-btns button { padding: 6px; }
+  #createScreen label { margin: 4px 0 2px; font-size: 12px; }
+  #createScreen .primary-btn.big { padding: 7px; }
+}
+@media (max-width: 767px) and (max-height: 720px) {
+  #createScreen h2 { font-size: 15px; margin: 0 0 4px; }
+  #createScreen .avatar-grid { gap: 2px; }
+  #createScreen .avatar-grid button { max-height: 36px; font-size: 14px; }
+  .footer { padding: 4px; font-size: 10px; }
+  .topbar { height: 44px; }
+}
