@@ -3295,7 +3295,8 @@ function myTrade(side) {
     qty = cap >= 1000 ? Math.floor(cap / 1000) * 1000 : cap;
     adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）";
   }
-  const r = execute(S.me, side, qty, curPrice(), true);
+  let r = execute(S.me, side, qty, curPrice(), true);
+  if (!r.ok && cap !== null && cap > 0 && qty > cap) { qty = cap; r = execute(S.me, side, qty, curPrice(), true); if (r.ok) adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）"; }
   el("tradeMsg").textContent = r.ok
     ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。" + adjNote
     : r.msg;
@@ -3462,7 +3463,7 @@ function finishSession() {
   if (meRet >= 0.1) save.stats.profit10 = true;
   save.stats.winStreak = meRet > 0 ? save.stats.winStreak + 1 : 0;
   save.records.unshift({
-    date: new Date().toISOString().slice(0, 10),
+    date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }),
     mode: S.mode,
     stock: S.stock.name,
     ret: meRet,
@@ -3730,9 +3731,12 @@ function drawChart() {
     seenNames.add(pt.name);
     drawPats.unshift(pt);
   }
+  let lastPatX = -999;
   for (const pt of drawPats) {
     const vi = pt.i - vStart;
     if (vi < 0 || vi >= bars.length) continue;
+    if (Math.abs(x(vi) - lastPatX) < 38) continue;
+    lastPatX = x(vi);
     const b = S.bars[pt.i];
     const lx = x(vi);
     const ly = Math.min(y(b.l) + 16, padT + priceH - 2);
@@ -4043,7 +4047,9 @@ function drawReview() {
   let hi = -Infinity, lo = Infinity;
   for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); }
   const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
-  const X = i => 6 + (w - 12) * (bars.length <= 40 ? (i + 0.5) / 40 : i / (bars.length - 1));
+  const slots = Math.max(bars.length, 40);
+  const xOff = bars.length <= 40 ? (w - 12) * (40 - bars.length) / 80 : 0;
+  const X = i => 6 + xOff + (w - 12) * (bars.length <= 40 ? (i + 0.5) / 40 : i / (bars.length - 1));
   const Y = p => 8 + (h - 22) * (1 - (p - lo) / (hi - lo));
   // 理論最佳買賣點
   const cs = bars.map(b => b.c);

@@ -1263,3 +1263,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .brand h1 { font-size: 16px; white-space: nowrap; }
   .brand-note { font-size: 9.5px; margin-left: 6px; }
 }
+
+.modal-card::-webkit-scrollbar, .ach-list::-webkit-scrollbar, .board-list::-webkit-scrollbar { width: 6px; }
+.modal-card::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .board-list::-webkit-scrollbar-thumb { background: #2c3d5f; border-radius: 3px; }
+.modal-card, .ach-list, .board-list { scrollbar-width: thin; scrollbar-color: #2c3d5f transparent; }
+.board-loading { white-space: normal; }
