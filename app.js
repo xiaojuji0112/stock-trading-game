@@ -4092,6 +4092,7 @@ function renderResult(meRet, coins, xp) {
   const eq = equityOf(S.me, curPrice());
   el("resultTitle").textContent = (S.mode === "swing" ? "波段場" : "當沖場") + "結算 · " + S.stock.name;
   el("resultGrade").textContent = gradeOf(meRet);
+  el("resultMascot").src = meRet >= 0 ? MASCOTS.win : MASCOTS.lose;
   const winRate = S.me.closedTrades ? Math.round(S.me.wins / S.me.closedTrades * 100) : 0;
   el("resultSummary").innerHTML =
     "<p>最終資產 <strong>" + fmt(eq) + "</strong>，報酬率 <strong class=\"" + (meRet >= 0 ? "up" : "down") + "\">" + pct(meRet) + "</strong></p>" +
@@ -4251,6 +4252,7 @@ function bindEvents() {
     if (playTimer) { stopPlay(); togglePlay(); }
   });
   el("playBtn").addEventListener("click", togglePlay);
+  const bm = el("brandMascot"); if (bm && typeof MASCOTS !== "undefined") bm.src = MASCOTS.hero;
   const sndBtn = el("soundBtn");
   if (sndBtn) {
     sndBtn.textContent = save.soundOn === false ? "🔇" : "🔊";
