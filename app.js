@@ -3254,6 +3254,7 @@ function sndCtx() {
 }
 function tone(freq, t0, dur, type, vol) {
   const ctx = sndCtx(); if (!ctx) return;
+  if (ctx.state !== "running") { ctx.resume(); }
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type || "sine"; o.frequency.value = freq;
   const t = ctx.currentTime + t0;
@@ -3263,6 +3264,7 @@ function tone(freq, t0, dur, type, vol) {
   o.connect(g); g.connect(ctx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
+document.addEventListener("pointerdown", () => { const c = sndCtx(); if (c && c.state !== "running") c.resume(); }, { passive: true });
 function playSound(kind) {
   if (save.soundOn === false) return;
   if (kind === "buy") { tone(1318, 0, 0.09, "square", 0.05); tone(1760, 0.07, 0.14, "square", 0.05); }
