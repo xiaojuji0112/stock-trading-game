@@ -3987,9 +3987,9 @@ function checkAchievements() {
   if (newly.length) {
     if (!save.titleId) save.titleId = newly[newly.length - 1].id;
     const msg = "🏅 解鎖成就：" + newly.map(a => a.icon + a.name + "（稱號「" + a.title + "」+" + a.coins + "幣）").join("、");
-    const lm = el("lobbyMsg"); if (lm) lm.textContent = msg;
+    const lm = el("lobbyMsg"); if (lm) { lm.textContent = msg; setTimeout(() => { if (lm.textContent === msg) lm.textContent = ""; }, 4500); }
     if (S && S._extraNotes) S._extraNotes.push(msg);
-    const tm = el("tradeMsg"); if (tm) tm.textContent = msg;
+    const tm = el("tradeMsg"); if (tm) { tm.textContent = msg; setTimeout(() => { if (tm.textContent === msg) tm.textContent = ""; }, 4500); }
   }
 }
 function renderAchievements() {
