@@ -3261,7 +3261,7 @@ function makeWav(notes) {
       else if (n.type === "saw") s = 2 * ((n.f * tt) % 1) - 1;
       else s = Math.sin(2 * Math.PI * n.f * tt);
       const env = Math.min(1, i / (sr * 0.008)) * Math.exp(-3 * tt / n.d);
-      buf[start + i] += Math.max(-1, Math.min(1, s * env * (n.v || 0.5))) * 32767;
+      buf[start + i] += Math.max(-1, Math.min(1, s * env * (n.v || 0.5) * 2.2)) * 32767;
     }
   }
   const bytes = new Uint8Array(44 + len * 2);
