@@ -1352,3 +1352,7 @@ body { display: flex; flex-direction: column; }
 .screen { flex: 1 1 auto; min-height: 0; }
 .footer { flex: none; text-align: center; font-size: 11px; color: var(--muted); padding: 4px 8px 6px; }
 @media (min-width: 981px) { .screen { height: auto !important; } }
+
+/* ===== v19.3 頁尾高度修正 ===== */
+body { height: var(--app-h, 100dvh); }
+.screen { height: auto !important; }
