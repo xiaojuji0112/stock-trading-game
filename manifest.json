@@ -1,0 +1,16 @@
+{
+  "name": "木吉股海人生",
+  "short_name": "木吉股海",
+  "description": "台股 K 線交易遊戲：波段場與當沖場、資產滾存、真人排行榜",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "icons": [
+    { "src": "favicon-64.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

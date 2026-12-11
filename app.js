@@ -2396,7 +2396,7 @@ function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase)
 function cloudInit() {
   if (!cloudReady() || sb) return;
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
-  sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) cloudSync(); });
+  sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) { cloudSync(); cloudSavePull(); } });
 }
 async function cloudEnsureGuest() {
   if (!sb) return;
