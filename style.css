@@ -1346,3 +1346,9 @@ button, input, select, a, label { touch-action: manipulation; }
   .mode-tab { padding: 8px !important; }
   .pos-detail { display: none; }
 }
+
+/* ===== v19.1 頁尾常駐 ===== */
+body { display: flex; flex-direction: column; }
+.screen { flex: 1 1 auto; min-height: 0; }
+.footer { flex: none; text-align: center; font-size: 11px; color: var(--muted); padding: 4px 8px 6px; }
+@media (min-width: 981px) { .screen { height: auto !important; } }
