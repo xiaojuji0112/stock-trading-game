@@ -4499,7 +4499,7 @@ function bindEvents() {
       stopPlay(); show("createScreen");
       return;
     }
-    delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; }, 4000);
+    delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; const lm2 = el("lobbyMsg"); if (lm2 && lm2.textContent.startsWith("⚠")) lm2.textContent = ""; }, 4000);
   });
   el("avatarBtn").addEventListener("click", () => { renderAvatars2(); el("avatarModal").classList.remove("hidden"); });
   el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
