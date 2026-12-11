@@ -4234,6 +4234,9 @@ function buyItem(item) {
     return;
   }
   save.coins -= item.coins;
+  save.stats.shopBuys = (save.stats.shopBuys || 0) + 1;
+  if (item.id === "xpBoost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
+  checkAchievements();
   if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
   persist();
