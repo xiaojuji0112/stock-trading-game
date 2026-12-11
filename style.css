@@ -1260,3 +1260,11 @@ main { width: 100%; box-sizing: border-box; }
 .big-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .qty-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto !important; }
 .chart-wrap canvas { max-width: 100%; }
+
+/* ===== v20.3 桌面大廳全寬雙欄 ===== */
+@media (min-width: 1024px) {
+  .screen { width: 100%; }
+  #lobbyScreen .lobby-page:not(.hidden) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+  #lobbyScreen .lobby-page:not(.hidden) > .card { margin-bottom: 0; }
+  #boardPage .card:last-child { height: 100%; }
+}
