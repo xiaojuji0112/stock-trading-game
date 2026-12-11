@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261211-107">
+<link rel="stylesheet" href="style.css?v=20261211-108">
 </head>
 <body>
 <header class="topbar">
@@ -69,7 +69,7 @@
         <span id="playerAvatar" class="player-avatar">🐂</span>
         <div>
           <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span></div>
-          <div id="playerTier" class="player-tier">青銅交易員 · Lv 1</div>
+          <div class="tier-row"><div id="playerTier" class="player-tier">青銅交易員 · Lv 1</div><button id="resetCapitalBtn" class="ghost-btn small-btn" type="button">重置資產</button></div>
         </div>
       </div>
       <div class="player-stats">
@@ -77,7 +77,6 @@
         <div class="stat"><span>個人資產</span><strong id="statCapital">$100.0萬</strong></div>
         <div class="stat"><span>波段最佳</span><strong id="statBestSwing">-</strong></div>
         <div class="stat"><span>當沖最佳</span><strong id="statBestDay">-</strong></div>
-        <div class="stat"><span>目前關卡</span><strong id="statStage">第 1 關</strong></div>
       </div>
     </div>
 
@@ -85,20 +84,10 @@
       <button id="modeSwingBtn" class="mode-tab active" type="button">波段場<span>6 個月日K · 隨機股票</span></button>
       <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K · 隨機股票</span></button>
     </div>
-    <p class="assign-note">點場次直接開始，股票由系統從 240 檔股票庫隨機指派；盲測模式結算才揭曉。</p>
+    <p class="assign-note">點場次直接開始，股票由系統從台股股票庫隨機指派。</p>
 
     <div class="card career-card">
-      <div class="run-head">
-        <span class="field-label">個人資產 · 關卡滾存</span>
-        <button id="resetCapitalBtn" class="ghost-btn small-btn" type="button">重置資產</button>
-      </div>
       <div id="runInfo" class="run-info"></div>
-      <div class="settings-row">
-        <label class="check-row"><input id="blindToggle" type="checkbox"> 盲測</label>
-        <label class="check-row">情境代碼 <input id="seedInput" type="text" placeholder="留空隨機" size="10"></label>
-        <span class="muted small">股票庫 <strong id="marketSeedLabel">#-</strong></span>
-        <button id="regenMarketBtn" class="ghost-btn small-btn" type="button">換一批股票</button>
-      </div>
     </div>
 
 
@@ -297,6 +286,6 @@
 </div>
 
 <footer class="footer">啾吉股海人生 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-107"></script>
+<script src="app.js?v=20261211-108"></script>
 </body>
 </html>

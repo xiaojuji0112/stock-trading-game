@@ -78,23 +78,338 @@ function patternPhase(stock, t) {
   return { drift: last[1], vol: last[2], anchorMult: last[3] ?? null, anchorK: last[4] ?? 0 };
 }
 
+const TW_STOCKS = [
+  { id: "2330", name: "台積電", sector: "半導體", base: 1050 },
+  { id: "2317", name: "鴻海", sector: "電子", base: 210 },
+  { id: "2454", name: "聯發科", sector: "半導體", base: 1350 },
+  { id: "2308", name: "台達電", sector: "電子", base: 380 },
+  { id: "2382", name: "廣達", sector: "電腦", base: 280 },
+  { id: "2303", name: "聯電", sector: "半導體", base: 55 },
+  { id: "2412", name: "中華電", sector: "電信", base: 125 },
+  { id: "2881", name: "富邦金", sector: "金融", base: 90 },
+  { id: "2882", name: "國泰金", sector: "金融", base: 65 },
+  { id: "2891", name: "中信金", sector: "金融", base: 38 },
+  { id: "2886", name: "兆豐金", sector: "金融", base: 42 },
+  { id: "2884", name: "玉山金", sector: "金融", base: 30 },
+  { id: "2892", name: "第一金", sector: "金融", base: 28 },
+  { id: "5880", name: "合庫金", sector: "金融", base: 26 },
+  { id: "2885", name: "元大金", sector: "金融", base: 32 },
+  { id: "2883", name: "開發金", sector: "金融", base: 16 },
+  { id: "2887", name: "台新金", sector: "金融", base: 18 },
+  { id: "2880", name: "華南金", sector: "金融", base: 26 },
+  { id: "2890", name: "永豐金", sector: "金融", base: 24 },
+  { id: "5871", name: "中租-KY", sector: "金融", base: 150 },
+  { id: "2603", name: "長榮", sector: "航運", base: 210 },
+  { id: "2609", name: "陽明", sector: "航運", base: 70 },
+  { id: "2615", name: "萬海", sector: "航運", base: 85 },
+  { id: "2618", name: "長榮航", sector: "航運", base: 38 },
+  { id: "2610", name: "華航", sector: "航運", base: 22 },
+  { id: "2002", name: "中鋼", sector: "鋼鐵", base: 24 },
+  { id: "1301", name: "台塑", sector: "塑化", base: 45 },
+  { id: "1303", name: "南亞", sector: "塑化", base: 45 },
+  { id: "1326", name: "台化", sector: "塑化", base: 35 },
+  { id: "6505", name: "台塑化", sector: "塑化", base: 50 },
+  { id: "1101", name: "台泥", sector: "建材", base: 35 },
+  { id: "1216", name: "統一", sector: "食品", base: 85 },
+  { id: "2912", name: "統一超", sector: "百貨", base: 280 },
+  { id: "2207", name: "和泰車", sector: "汽車", base: 500 },
+  { id: "2105", name: "正新", sector: "橡膠", base: 40 },
+  { id: "1402", name: "遠東新", sector: "紡織", base: 32 },
+  { id: "9904", name: "寶成", sector: "其他", base: 35 },
+  { id: "9910", name: "豐泰", sector: "其他", base: 160 },
+  { id: "9921", name: "巨大", sector: "其他", base: 220 },
+  { id: "9933", name: "中鼎", sector: "其他", base: 45 },
+  { id: "9945", name: "潤泰全", sector: "其他", base: 85 },
+  { id: "1102", name: "亞泥", sector: "建材", base: 40 },
+  { id: "1907", name: "永豐餘", sector: "其他", base: 35 },
+  { id: "2014", name: "中鴻", sector: "鋼鐵", base: 22 },
+  { id: "2027", name: "大成鋼", sector: "鋼鐵", base: 35 },
+  { id: "2031", name: "新光鋼", sector: "鋼鐵", base: 30 },
+  { id: "2049", name: "上銀", sector: "電機", base: 240 },
+  { id: "2059", name: "川湖", sector: "電子", base: 1100 },
+  { id: "2072", name: "世紀鋼", sector: "鋼鐵", base: 160 },
+  { id: "2101", name: "南港", sector: "橡膠", base: 45 },
+  { id: "2103", name: "台橡", sector: "橡膠", base: 25 },
+  { id: "2104", name: "國際中橡", sector: "化學", base: 30 },
+  { id: "2106", name: "建大", sector: "橡膠", base: 32 },
+  { id: "2107", name: "厚生", sector: "化學", base: 35 },
+  { id: "2108", name: "南帝", sector: "化學", base: 30 },
+  { id: "2201", name: "裕隆", sector: "汽車", base: 55 },
+  { id: "2204", name: "中華", sector: "汽車", base: 90 },
+  { id: "2206", name: "三陽工業", sector: "汽車", base: 65 },
+  { id: "2208", name: "台船", sector: "航運", base: 25 },
+  { id: "2227", name: "裕日車", sector: "汽車", base: 180 },
+  { id: "2231", name: "為升", sector: "汽車", base: 120 },
+  { id: "2247", name: "汎德永業", sector: "汽車", base: 220 },
+  { id: "2278", name: "宏佳騰", sector: "汽車", base: 60 },
+  { id: "2301", name: "光寶科", sector: "電子", base: 110 },
+  { id: "2302", name: "麗正", sector: "電子", base: 18 },
+  { id: "2305", name: "全友", sector: "電腦", base: 12 },
+  { id: "2312", name: "金寶", sector: "電腦", base: 28 },
+  { id: "2313", name: "華通", sector: "電子", base: 65 },
+  { id: "2314", name: "台揚", sector: "通信", base: 35 },
+  { id: "2315", name: "神達", sector: "電腦", base: 55 },
+  { id: "2316", name: "楠梓電", sector: "電子", base: 45 },
+  { id: "2321", name: "東訊", sector: "通信", base: 20 },
+  { id: "2323", name: "中環", sector: "光電", base: 12 },
+  { id: "2324", name: "仁寶", sector: "電腦", base: 35 },
+  { id: "2327", name: "國巨", sector: "電子", base: 600 },
+  { id: "2328", name: "廣宇", sector: "電子", base: 40 },
+  { id: "2329", name: "華泰", sector: "半導體", base: 55 },
+  { id: "2331", name: "精英", sector: "電腦", base: 25 },
+  { id: "2332", name: "友訊", sector: "通信", base: 22 },
+  { id: "2337", name: "旺宏", sector: "半導體", base: 30 },
+  { id: "2338", name: "光罩", sector: "半導體", base: 90 },
+  { id: "2340", name: "光磊", sector: "光電", base: 18 },
+  { id: "2342", name: "茂矽", sector: "半導體", base: 25 },
+  { id: "2344", name: "華邦電", sector: "半導體", base: 22 },
+  { id: "2345", name: "智邦", sector: "通信", base: 550 },
+  { id: "2347", name: "聯強", sector: "電子", base: 70 },
+  { id: "2349", name: "錸德", sector: "光電", base: 12 },
+  { id: "2351", name: "順德", sector: "電子", base: 110 },
+  { id: "2352", name: "佳世達", sector: "電腦", base: 35 },
+  { id: "2353", name: "宏碁", sector: "電腦", base: 38 },
+  { id: "2354", name: "鴻準", sector: "電子", base: 65 },
+  { id: "2355", name: "敬鵬", sector: "電子", base: 35 },
+  { id: "2356", name: "英業達", sector: "電腦", base: 50 },
+  { id: "2357", name: "華碩", sector: "電腦", base: 550 },
+  { id: "2359", name: "所羅門", sector: "電機", base: 160 },
+  { id: "2360", name: "致茂", sector: "電子", base: 1100 },
+  { id: "2362", name: "藍天", sector: "電腦", base: 55 },
+  { id: "2363", name: "矽統", sector: "半導體", base: 18 },
+  { id: "2365", name: "昆盈", sector: "電腦", base: 25 },
+  { id: "2367", name: "燿華", sector: "電子", base: 30 },
+  { id: "2368", name: "金像電", sector: "電子", base: 180 },
+  { id: "2369", name: "菱生", sector: "半導體", base: 18 },
+  { id: "2371", name: "大同", sector: "電機", base: 32 },
+  { id: "2373", name: "震旦行", sector: "其他", base: 90 },
+  { id: "2374", name: "佳能", sector: "光電", base: 45 },
+  { id: "2375", name: "智寶", sector: "電子", base: 30 },
+  { id: "2376", name: "技嘉", sector: "電腦", base: 280 },
+  { id: "2377", name: "微星", sector: "電腦", base: 180 },
+  { id: "2379", name: "瑞昱", sector: "半導體", base: 550 },
+  { id: "2380", name: "虹光", sector: "電腦", base: 15 },
+  { id: "2383", name: "台光電", sector: "電子", base: 700 },
+  { id: "2385", name: "群光", sector: "電腦", base: 110 },
+  { id: "2387", name: "精元", sector: "電腦", base: 25 },
+  { id: "2388", name: "威盛", sector: "半導體", base: 55 },
+  { id: "2390", name: "云辰", sector: "電子", base: 25 },
+  { id: "2392", name: "正崴", sector: "電子", base: 55 },
+  { id: "2393", name: "億光", sector: "光電", base: 55 },
+  { id: "2395", name: "研華", sector: "電腦", base: 350 },
+  { id: "2397", name: "友通", sector: "電腦", base: 55 },
+  { id: "2399", name: "映泰", sector: "電腦", base: 15 },
+  { id: "2401", name: "凌陽", sector: "半導體", base: 25 },
+  { id: "2402", name: "毅嘉", sector: "電子", base: 35 },
+  { id: "2404", name: "漢唐", sector: "其他", base: 450 },
+  { id: "2405", name: "浩鑫", sector: "電腦", base: 20 },
+  { id: "2406", name: "國碩", sector: "光電", base: 18 },
+  { id: "2408", name: "南亞科", sector: "半導體", base: 55 },
+  { id: "2409", name: "友達", sector: "光電", base: 15 },
+  { id: "2413", name: "環科", sector: "通信", base: 25 },
+  { id: "2414", name: "精技", sector: "電腦", base: 25 },
+  { id: "2415", name: "錩新", sector: "電子", base: 30 },
+  { id: "2417", name: "圓剛", sector: "電腦", base: 35 },
+  { id: "2419", name: "仲琦", sector: "通信", base: 35 },
+  { id: "2420", name: "新盛力", sector: "電子", base: 60 },
+  { id: "2421", name: "建準", sector: "電子", base: 90 },
+  { id: "2423", name: "固緯", sector: "電子", base: 25 },
+  { id: "2424", name: "隴華", sector: "通信", base: 20 },
+  { id: "2425", name: "承啟", sector: "電腦", base: 30 },
+  { id: "2426", name: "鼎元", sector: "光電", base: 35 },
+  { id: "2427", name: "三商電", sector: "電腦", base: 25 },
+  { id: "2428", name: "興勤", sector: "電子", base: 90 },
+  { id: "2429", name: "銘旺科", sector: "光電", base: 15 },
+  { id: "2430", name: "燦坤", sector: "百貨", base: 45 },
+  { id: "2431", name: "聯昌", sector: "電子", base: 20 },
+  { id: "2432", name: "倚天酷碁", sector: "電腦", base: 25 },
+  { id: "2433", name: "互盛", sector: "其他", base: 35 },
+  { id: "2434", name: "統懋", sector: "半導體", base: 20 },
+  { id: "2435", name: "偉詮電", sector: "半導體", base: 35 },
+  { id: "2436", name: "偉訓", sector: "電腦", base: 40 },
+  { id: "2437", name: "美律", sector: "電子", base: 110 },
+  { id: "2438", name: "翔耀", sector: "電子", base: 20 },
+  { id: "2439", name: "美齊", sector: "電子", base: 25 },
+  { id: "2440", name: "太空梭", sector: "電子", base: 15 },
+  { id: "2441", name: "超豐", sector: "半導體", base: 45 },
+  { id: "2442", name: "新美齊", sector: "建材", base: 25 },
+  { id: "2443", name: "昶虹", sector: "電子", base: 20 },
+  { id: "2444", name: "友旺", sector: "通信", base: 18 },
+  { id: "2448", name: "晶電", sector: "光電", base: 40 },
+  { id: "2449", name: "京元電子", sector: "半導體", base: 110 },
+  { id: "2450", name: "神腦", sector: "通信", base: 65 },
+  { id: "2451", name: "創見", sector: "電腦", base: 110 },
+  { id: "2453", name: "凌群", sector: "電腦", base: 35 },
+  { id: "2455", name: "全新", sector: "光電", base: 110 },
+  { id: "2456", name: "奇力新", sector: "電子", base: 110 },
+  { id: "2457", name: "飛宏", sector: "電子", base: 35 },
+  { id: "2458", name: "義隆", sector: "半導體", base: 180 },
+  { id: "2459", name: "敦吉", sector: "電子", base: 35 },
+  { id: "2460", name: "建通", sector: "電子", base: 20 },
+  { id: "2461", name: "光群雷", sector: "光電", base: 15 },
+  { id: "2462", name: "良得電", sector: "電子", base: 35 },
+  { id: "2464", name: "盟立", sector: "電機", base: 55 },
+  { id: "2465", name: "麗臺", sector: "電腦", base: 45 },
+  { id: "2466", name: "冠西電", sector: "電子", base: 25 },
+  { id: "2467", name: "志聖", sector: "電子", base: 180 },
+  { id: "2468", name: "華經", sector: "電腦", base: 20 },
+  { id: "2471", name: "資通", sector: "電腦", base: 30 },
+  { id: "2472", name: "立隆電", sector: "電子", base: 35 },
+  { id: "2473", name: "思源", sector: "電腦", base: 25 },
+  { id: "2474", name: "可成", sector: "電子", base: 180 },
+  { id: "2475", name: "華映", sector: "光電", base: 5 },
+  { id: "2476", name: "鉅祥", sector: "電子", base: 90 },
+  { id: "2477", name: "美隆電", sector: "電子", base: 15 },
+  { id: "2478", name: "大毅", sector: "電子", base: 35 },
+  { id: "2480", name: "敦陽科", sector: "電腦", base: 45 },
+  { id: "2481", name: "強茂", sector: "半導體", base: 55 },
+  { id: "2482", name: "連宇", sector: "通信", base: 25 },
+  { id: "2483", name: "百容", sector: "電子", base: 30 },
+  { id: "2484", name: "希華", sector: "電子", base: 25 },
+  { id: "2485", name: "兆赫", sector: "通信", base: 35 },
+  { id: "2486", name: "一詮", sector: "電子", base: 55 },
+  { id: "2488", name: "漢平", sector: "電子", base: 25 },
+  { id: "2489", name: "瑞軒", sector: "光電", base: 18 },
+  { id: "2491", name: "吉祥全", sector: "電子", base: 20 },
+  { id: "2492", name: "華新科", sector: "電子", base: 110 },
+  { id: "2493", name: "揚博", sector: "電子", base: 35 },
+  { id: "2495", name: "普安", sector: "電腦", base: 20 },
+  { id: "2496", name: "卓越", sector: "電子", base: 25 },
+  { id: "2497", name: "怡利電", sector: "電子", base: 35 },
+  { id: "2498", name: "宏達電", sector: "電子", base: 55 },
+  { id: "2501", name: "國建", sector: "建材", base: 18 },
+  { id: "2504", name: "國產", sector: "建材", base: 25 },
+  { id: "2505", name: "國揚", sector: "建材", base: 20 },
+  { id: "2506", name: "太設", sector: "建材", base: 15 },
+  { id: "2509", name: "全坤建", sector: "建材", base: 20 },
+  { id: "2511", name: "太子", sector: "建材", base: 12 },
+  { id: "2514", name: "龍邦", sector: "建材", base: 18 },
+  { id: "2515", name: "中工", sector: "建材", base: 12 },
+  { id: "2516", name: "新建", sector: "建材", base: 12 },
+  { id: "2520", name: "冠德", sector: "建材", base: 35 },
+  { id: "2524", name: "京城", sector: "建材", base: 35 },
+  { id: "2527", name: "宏璟", sector: "建材", base: 20 },
+  { id: "2528", name: "皇普", sector: "建材", base: 18 },
+  { id: "2530", name: "華建", sector: "建材", base: 20 },
+  { id: "2534", name: "宏盛", sector: "建材", base: 18 },
+  { id: "2535", name: "達欣工", sector: "建材", base: 35 },
+  { id: "2536", name: "宏普", sector: "建材", base: 20 },
+  { id: "2537", name: "聯上發", sector: "建材", base: 18 },
+  { id: "2538", name: "基泰", sector: "建材", base: 15 },
+  { id: "2539", name: "櫻花建", sector: "建材", base: 35 },
+  { id: "2540", name: "金尚昌", sector: "建材", base: 18 },
+  { id: "2542", name: "興富發", sector: "建材", base: 45 },
+  { id: "2543", name: "皇昌", sector: "建材", base: 18 },
+  { id: "2545", name: "皇翔", sector: "建材", base: 35 },
+  { id: "2546", name: "根基", sector: "建材", base: 35 },
+  { id: "2547", name: "日勝生", sector: "建材", base: 12 },
+  { id: "2548", name: "華固", sector: "建材", base: 90 },
+  { id: "2596", name: "綠意", sector: "建材", base: 35 },
+  { id: "2597", name: "潤弘", sector: "建材", base: 90 },
+  { id: "2601", name: "益航", sector: "航運", base: 15 },
+  { id: "2605", name: "新興", sector: "航運", base: 20 },
+  { id: "2606", name: "裕民", sector: "航運", base: 55 },
+  { id: "2607", name: "榮運", sector: "航運", base: 25 },
+  { id: "2608", name: "嘉里大榮", sector: "航運", base: 35 },
+  { id: "2611", name: "志信", sector: "航運", base: 15 },
+  { id: "2612", name: "中航", sector: "航運", base: 25 },
+  { id: "2613", name: "中櫃", sector: "航運", base: 25 },
+  { id: "2614", name: "東森", sector: "百貨", base: 20 },
+  { id: "2616", name: "山隆", sector: "航運", base: 18 },
+  { id: "2617", name: "台航", sector: "航運", base: 25 },
+  { id: "2620", name: "合騏", sector: "航運", base: 20 },
+  { id: "2621", name: "環球晶", sector: "半導體", base: 450 },
+  { id: "2625", name: "昱泉", sector: "電腦", base: 20 },
+  { id: "2627", name: "光隆", sector: "紡織", base: 25 },
+  { id: "2630", name: "亞航", sector: "航運", base: 35 },
+  { id: "2633", name: "高鐵", sector: "航運", base: 35 },
+  { id: "2634", name: "漢翔", sector: "航運", base: 55 },
+  { id: "2636", name: "台驊", sector: "航運", base: 55 },
+  { id: "2637", name: "慧洋-KY", sector: "航運", base: 55 },
+  { id: "2640", name: "大車隊", sector: "航運", base: 55 },
+  { id: "2641", name: "正德", sector: "航運", base: 18 },
+  { id: "2642", name: "宅配通", sector: "航運", base: 35 },
+  { id: "2643", name: "捷迅", sector: "航運", base: 35 },
+  { id: "2645", name: "長榮航太", sector: "航運", base: 110 },
+  { id: "2646", name: "星宇航空", sector: "航運", base: 25 },
+  { id: "2701", name: "萬企", sector: "觀光", base: 20 },
+  { id: "2702", name: "華園", sector: "觀光", base: 20 },
+  { id: "2704", name: "國賓", sector: "觀光", base: 25 },
+  { id: "2705", name: "六福", sector: "觀光", base: 12 },
+  { id: "2706", name: "第一店", sector: "觀光", base: 20 },
+  { id: "2707", name: "晶華", sector: "觀光", base: 180 },
+  { id: "2718", name: "全心投控", sector: "觀光", base: 20 },
+  { id: "2719", name: "燦星旅", sector: "觀光", base: 15 },
+  { id: "2722", name: "夏都", sector: "觀光", base: 20 },
+  { id: "2723", name: "美食-KY", sector: "觀光", base: 160 },
+  { id: "2724", name: "富野", sector: "觀光", base: 25 },
+  { id: "2726", name: "雅茗-KY", sector: "觀光", base: 20 },
+  { id: "2727", name: "王品", sector: "觀光", base: 220 },
+  { id: "2729", name: "瓦城", sector: "觀光", base: 220 },
+  { id: "2731", name: "雄獅", sector: "觀光", base: 110 },
+  { id: "2732", name: "六角", sector: "觀光", base: 45 },
+  { id: "2734", name: "易飛網", sector: "觀光", base: 20 },
+  { id: "2736", name: "富豪", sector: "觀光", base: 20 },
+  { id: "2739", name: "寒舍", sector: "觀光", base: 20 },
+  { id: "2743", name: "山富", sector: "觀光", base: 35 },
+  { id: "2745", name: "五福", sector: "觀光", base: 35 },
+  { id: "2748", name: "雲品", sector: "觀光", base: 45 },
+  { id: "2751", name: "王座", sector: "觀光", base: 35 },
+  { id: "2752", name: "豆府", sector: "觀光", base: 180 },
+  { id: "2753", name: "八方雲集", sector: "觀光", base: 160 },
+  { id: "2754", name: "亞洲藏壽司", sector: "觀光", base: 110 },
+  { id: "2755", name: "揚秦", sector: "觀光", base: 90 },
+  { id: "2762", name: "世界健身", sector: "觀光", base: 110 },
+  { id: "2801", name: "彰銀", sector: "金融", base: 18 },
+  { id: "2809", name: "京城銀", sector: "金融", base: 45 },
+  { id: "2812", name: "台中銀", sector: "金融", base: 16 },
+  { id: "2816", name: "旺旺保", sector: "金融", base: 25 },
+  { id: "2820", name: "華票", sector: "金融", base: 12 },
+  { id: "2823", name: "中壽", sector: "金融", base: 30 },
+  { id: "2832", name: "台產", sector: "金融", base: 25 },
+  { id: "2834", name: "臺企銀", sector: "金融", base: 14 },
+  { id: "2836", name: "高雄銀", sector: "金融", base: 12 },
+  { id: "2838", name: "聯邦銀", sector: "金融", base: 14 },
+  { id: "2839", name: "宏遠證", sector: "金融", base: 12 },
+  { id: "2845", name: "遠東銀", sector: "金融", base: 12 },
+  { id: "2849", name: "安泰銀", sector: "金融", base: 16 },
+  { id: "2850", name: "新產", sector: "金融", base: 45 },
+  { id: "2851", name: "中再保", sector: "金融", base: 30 },
+  { id: "2852", name: "第一保", sector: "金融", base: 25 },
+  { id: "2855", name: "統一證", sector: "金融", base: 20 },
+  { id: "2856", name: "元富證", sector: "金融", base: 14 },
+  { id: "2867", name: "三商壽", sector: "金融", base: 8 },
+  { id: "2888", name: "新光金", sector: "金融", base: 12 },
+  { id: "2889", name: "國票金", sector: "金融", base: 12 },
+  { id: "2897", name: "王道銀行", sector: "金融", base: 8 },
+  { id: "2901", name: "欣欣", sector: "百貨", base: 20 },
+  { id: "2903", name: "遠百", sector: "百貨", base: 25 },
+  { id: "2904", name: "匯僑", sector: "百貨", base: 20 },
+  { id: "2905", name: "三商", sector: "百貨", base: 12 },
+  { id: "2906", name: "高林", sector: "百貨", base: 18 },
+  { id: "2907", name: "特力", sector: "百貨", base: 12 },
+  { id: "2908", name: "欣泰", sector: "百貨", base: 35 },
+  { id: "2910", name: "統領", sector: "百貨", base: 20 },
+  { id: "2911", name: "麗嬰房", sector: "百貨", base: 12 },
+  { id: "2913", name: "農林", sector: "百貨", base: 20 },
+  { id: "2916", name: "潤泰新", sector: "百貨", base: 35 },
+  { id: "2917", name: "集雅社", sector: "百貨", base: 35 },
+  { id: "2923", name: "鼎固-KY", sector: "百貨", base: 35 },
+  { id: "2924", name: "宏太", sector: "百貨", base: 18 },
+  { id: "2926", name: "誠品生活", sector: "百貨", base: 45 },
+  { id: "2927", name: "悠旅生活", sector: "百貨", base: 35 },
+  { id: "2929", name: "淘帝-KY", sector: "百貨", base: 15 },
+  { id: "2930", name: "來億-KY", sector: "百貨", base: 110 },
+  { id: "2936", name: "艾美特-KY", sector: "百貨", base: 35 }
+];
 function generateStock(rng, usedNames, usedIds) {
-  const sec = SECTOR_POOL[Math.floor(rng() * SECTOR_POOL.length)];
-  let name = "";
-  for (let t = 0; t < 60; t++) {
-    name = NAME_A[Math.floor(rng() * NAME_A.length)] + NAME_B[Math.floor(rng() * NAME_B.length)] + sec.suffix;
-    if (!usedNames.has(name)) break;
+  let tw = null;
+  for (let t = 0; t < 80; t++) {
+    tw = TW_STOCKS[Math.floor(rng() * TW_STOCKS.length)];
+    if (!usedIds.has(tw.id)) break;
   }
-  usedNames.add(name);
-  let id = "";
-  for (let t = 0; t < 60; t++) {
-    const len = rng() < 0.5 ? 3 : 4;
-    id = "";
-    for (let i = 0; i < len; i++) id += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(rng() * 26)];
-    if (!usedIds.has(id)) break;
-  }
-  usedIds.add(id);
-  const base = Math.max(12, Math.round(Math.exp(Math.log(18) + rng() * (Math.log(2400) - Math.log(18))) * 2) / 2);
+  usedIds.add(tw.id); usedNames.add(tw.name);
+  const base = Math.max(5, Math.round(tw.base * (0.85 + rng() * 0.3) * 2) / 2);
   const vol = 0.008 + Math.pow(rng(), 1.4) * 0.045;
   const drift = (rng() - 0.42) * 0.0022;
   const bullBias = rng();
@@ -107,20 +422,20 @@ function generateStock(rng, usedNames, usedIds) {
   else { tag = "景氣循環"; tagClass = ""; }
   const pattern = Math.floor(rng() * PATTERNS.length);
   const trendStrength = Math.round((0.6 + rng() * 0.9) * 100) / 100;
-  return { id, name, sector: sec.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, pattern, trendStrength, tag, tagClass };
+  return { id: tw.id, name: tw.name, sector: tw.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, pattern, trendStrength, tag, tagClass };
 }
 function generateMarket(seed) {
   const rng = mulberry32(seed >>> 0);
   const usedNames = new Set(), usedIds = new Set();
   const out = [];
-  for (let i = 0; i < 240; i++) out.push(generateStock(rng, usedNames, usedIds));
+  for (let i = 0; i < TW_STOCKS.length; i++) out.push(generateStock(rng, usedNames, usedIds));
   return out;
 }
 function currentStocks() {
   return (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
 }
 function ensureMarket() {
-  if (save.market && save.market.length && save.market.length < 240 && save.marketSeed) {
+  if (save.market && save.market.length && save.marketSeed && (save.market.length < TW_STOCKS.length || !/^\d+$/.test(save.market[0].id))) {
     save.market = generateMarket(save.marketSeed);
     persist();
   }
@@ -150,7 +465,7 @@ const MISSIONS = [
   { id: "m_swing1", text: "完成 1 場波段場", reward: 30 },
   { id: "m_day1", text: "完成 1 場當沖場", reward: 30 },
   { id: "m_profit10", text: "任一場報酬率達 +10%", reward: 60 },
-  { id: "m_stage3", text: "資產滾存到第 3 關", reward: 60 },
+  { id: "m_stage3", text: "資產滾存完成 3 場", reward: 60 },
   { id: "m_streak3", text: "連續 3 場獲利結算", reward: 100 },
   { id: "m_swing20", text: "波段場單場報酬率達 +20%", reward: 120 }
 ];
@@ -473,7 +788,6 @@ function renderLeaderboard() {
     '<div class="board-row' + (r.me ? " me" : "") + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
     '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
-    '<span class="board-stage">第 ' + (r.stage + 1) + ' 關</span>' +
     '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
 }
 
@@ -485,15 +799,13 @@ function renderLobby() {
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
-  el("marketSeedLabel").textContent = "#" + (save.marketSeed % 100000);
   syncAccount();
   renderLeaderboard();
   el("statCapital").textContent = fmtWan(save.run.capital);
-  el("statStage").textContent = "第 " + (save.run.stage + 1) + " 關";
   const run = save.run;
   el("runInfo").innerHTML = run.finished
-    ? "已破產（第 " + run.stage + " 關 · 最高 " + fmt(run.best) + "），點「重置資產」回到 100 萬。"
-    : "第 " + (run.stage + 1) + " 關 · 個人資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 最高 " + fmt(run.best);
+    ? "已破產（最高 " + fmt(run.best) + "），點「重置資產」回到 100 萬。"
+    : "個人資產 <strong>" + fmt(run.capital) + "</strong> · 最高 " + fmt(run.best);
   el("resetCapitalBtn").classList.toggle("reset-alert", run.finished);
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
@@ -620,9 +932,9 @@ function startSession(mode) {
   save.lastStockId = stock.id;
   persist();
   lobbyStockId = stock.id;
-  const seedText = el("seedInput").value.trim();
+  const seedText = "";
   let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
-  let blind = el("blindToggle").checked;
+  let blind = false;
   let sessionCash = lobbyCash;
   const isDaily = pendingDaily;
   pendingDaily = false;
@@ -964,9 +1276,9 @@ function finishSession() {
     if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
     if (save.run.capital < 10000) {
       save.run.finished = true;
-      runNote = "破產：第 " + save.run.stage + " 關結算資產 " + fmt(save.run.capital) + "，低於 1 萬。可重置 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
+      runNote = "破產：結算資產 " + fmt(save.run.capital) + "，低於 1 萬。可重置 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
     } else {
-      runNote = "第 " + save.run.stage + " 關完成，個人資產滾存為 " + fmt(save.run.capital) + "（" + milestoneOf(save.run.capital) + "），下一關以此資產開始。";
+      runNote = "結算完成，個人資產滾存為 " + fmt(save.run.capital) + "，下一場以此資產開始。";
     }
   }
   // 每日挑戰記錄
@@ -1477,7 +1789,7 @@ function bindEvents() {
     resetArmed = false;
     el("resetCapitalBtn").textContent = "重置資產";
     renderLobby();
-    el("lobbyMsg").textContent = "資產已重置為 100 萬，從第 1 關重新開始。";
+    el("lobbyMsg").textContent = "資產已重置為 100 萬。";
   }
   el("resetCapitalBtn").addEventListener("click", () => {
     if (save.run.finished || resetArmed) { resetCapital(); return; }
@@ -1487,14 +1799,6 @@ function bindEvents() {
   });
   el("resultResetBtn").addEventListener("click", () => { resetCapital(); enterLobby(); });
   el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession("swing"); });
-  el("regenMarketBtn").addEventListener("click", () => {
-    save.marketSeed = Math.floor(Math.random() * 2147483647) >>> 0;
-    save.market = generateMarket(save.marketSeed);
-    lobbyStockId = save.market[0].id;
-    persist();
-    renderLobby();
-    el("lobbyMsg").textContent = "已重新產生你的專屬市場（8 檔新股票），下一場隨機指派。";
-  });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
     if (playTimer) { stopPlay(); togglePlay(); }
@@ -1567,7 +1871,7 @@ function bindEvents() {
     el("barInfo").textContent = label + "　開 " + fmtPrice(b.o) + "　高 " + fmtPrice(b.h) + "　低 " + fmtPrice(b.l) + "　收 " + fmtPrice(b.c) + "　量 " + b.v.toLocaleString() + " 張";
   });
 
-  el("againBtn").addEventListener("click", () => { el("seedInput").value = ""; startSession(); });
+  el("againBtn").addEventListener("click", () => { startSession(); });
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
