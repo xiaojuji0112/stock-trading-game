@@ -1150,7 +1150,9 @@ function renderTrade() {
   const unrealEl = el("pnlUnreal");
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
   unrealEl.className = unreal >= 0 ? "up" : "down";
-  el("pnlPos").textContent = S.me.qty > 0 ? "多 " + S.me.qty.toLocaleString() + "股" : S.me.qty < 0 ? "空 " + (-S.me.qty).toLocaleString() + "股" : "空手";
+  el("pnlPos").textContent = S.me.qty !== 0
+    ? (S.me.qty > 0 ? "多 " : "空 ") + (Math.abs(S.me.qty) >= 10000 ? (Math.abs(S.me.qty) / 10000).toFixed(1) + "萬股" : Math.abs(S.me.qty).toLocaleString() + "股")
+    : "空手";
   el("pnlCash").textContent = fmtWan(S.me.cash);
   el("pnlMaint").textContent = maintText;
   el("pnlMaint").className = maintCls;
