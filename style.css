@@ -1486,3 +1486,9 @@ main { width: 100%; box-sizing: border-box; }
 .margin-row .margin-toggle { height: 28px; padding: 0 10px; }
 .qty-row { padding: 0 !important; }
 .trade-msg { display: block !important; height: 16px !important; min-height: 16px !important; line-height: 16px; overflow: hidden; }
+
+/* ===== v27.3 列高固定 ===== */
+.qty-row { height: 34px !important; }
+.qty-row > * { height: 34px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.margin-row { height: 28px !important; }
+#tradeEstimate { line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
