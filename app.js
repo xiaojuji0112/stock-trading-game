@@ -3128,6 +3128,19 @@ function drawChart() {
       ctx.globalAlpha = 1;
     }
   });
+  // VOL 標示與量均線
+  if (showVol && bars.length) {
+    const vma = (n) => bars.map((b, i) => { const s = bars.slice(Math.max(0, i - n + 1), i + 1); return s.reduce((t, q) => t + q.v, 0) / s.length; });
+    const v5 = vma(5), v10 = vma(10);
+    const vy = v => volTop + volH - (v / (vmax || 1)) * Math.max(2, volH - 6);
+    const drawVMA = (arr, color) => { ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); arr.forEach((v, i) => { i ? ctx.lineTo(x(i), vy(v)) : ctx.moveTo(x(i), vy(v)); }); ctx.stroke(); };
+    drawVMA(v5, "#f5c542"); drawVMA(v10, "#7aa2ff");
+    const cur = bars[bars.length - 1];
+    ctx.font = "bold 10px sans-serif"; ctx.fillStyle = "#8fa0c9";
+    ctx.fillText("VOL " + cur.v.toLocaleString() + " 張", padL + 2, volTop + 10);
+    ctx.fillStyle = "#f5c542"; ctx.fillText("MA5 " + Math.round(v5[v5.length - 1]).toLocaleString(), padL + 92, volTop + 10);
+    ctx.fillStyle = "#7aa2ff"; ctx.fillText("MA10 " + Math.round(v10[v10.length - 1]).toLocaleString(), padL + 152, volTop + 10);
+  }
   // 遮天蔽日：未來K線（半透明）
   if (ghost.length) {
     ctx.save();
