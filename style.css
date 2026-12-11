@@ -483,3 +483,20 @@ body { overscroll-behavior: none; }
   .big-btn { padding: 15px 6px; font-size: 19px; }
   .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 9px 10px; font-size: 14px; }
 }
+
+/* ===== v6.1 MACD 顯示與面板緊湊化 ===== */
+.chart-card { flex: 1 1 50%; width: 100%; }
+.side-col { flex: 1 1 50%; }
+.chart-wrap { min-height: 150px; }
+.pnl-strip { padding: 8px 12px; margin-bottom: 8px; }
+.qty-row { margin-bottom: 7px; }
+.qty-row input { padding: 7px 4px; font-size: 18px; }
+.qty-btn, .qty-pct { padding: 7px 11px; }
+.margin-row { margin-bottom: 8px; }
+.big-btn { padding: 13px 6px; }
+.side-col .tab-page { padding-top: 2px; }
+@media (max-height: 720px) {
+  .order-hint { display: none; }
+  .pnl-equity { font-size: 20px; }
+  .trend-info { padding: 6px 10px; font-size: 13px; }
+}

@@ -839,8 +839,8 @@ function drawChart() {
   const showMa = el("maToggle").checked;
   const padR = 56, padL = 6, padT = 8;
   const showMacd = el("macdToggle") && el("macdToggle").checked;
-  const volH = showVol ? Math.round(h * 0.13) : 0;
-  const macdH = showMacd ? Math.round(h * 0.17) : 0;
+  const volH = showVol ? Math.max(14, Math.round(h * 0.12)) : 0;
+  const macdH = showMacd ? Math.max(30, Math.round(h * 0.19)) : 0;
   const bottomPad = h < 220 ? 12 : 20;
   const priceH = h - padT - volH - macdH - bottomPad;
   const volTop = padT + priceH + 4;
@@ -929,7 +929,7 @@ function drawChart() {
     }
   });
   // MACD 面板
-  if (showMacd && macdH > 24) {
+  if (showMacd && macdH > 16) {
     const ema = (n) => {
       const k = 2 / (n + 1);
       const out = [];
@@ -1066,7 +1066,7 @@ function renderTrade() {
   el("accMaint").className = maintCls;
   el("pnlEquity").textContent = fmt(eq);
   const pnlRet = el("pnlReturn");
-  pnlRet.textContent = (ret >= 0 ? "+" : "") + pct(ret);
+  pnlRet.textContent = pct(ret);
   pnlRet.className = "pnl-return " + (ret >= 0 ? "up" : "down");
   const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
   const unrealEl = el("pnlUnreal");
