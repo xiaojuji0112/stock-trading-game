@@ -1123,3 +1123,11 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .margin-row { flex-wrap: nowrap; }
   .margin-row .estimate, #tradeEstimate { flex: 1 1 auto; flex-basis: auto; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== v13 移除交易分頁、進度列加粗 ===== */
+#accountTab, #logTab { display: none !important; }
+.progress-bar { height: 8px; }
+#progressLabel { font-size: 12px; font-weight: 600; }
+@media (max-width: 980px) {
+  .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.40); }
+}
