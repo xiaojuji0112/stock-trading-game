@@ -1131,7 +1131,9 @@ function renderRecords() {
 
 /* ---------- 事件綁定 ---------- */
 function segBind(id, attr, cb) {
-  el(id).addEventListener("click", e => {
+  const root = el(id);
+  if (!root) return;
+  root.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
     for (const x of el(id).querySelectorAll("button")) x.classList.remove("active");
@@ -1170,6 +1172,12 @@ function bindEvents() {
   el("modeSwingBtn").addEventListener("click", () => { lobbyMode = "swing"; renderLobby(); });
   el("modeDayBtn").addEventListener("click", () => { lobbyMode = "day"; renderLobby(); });
   lobbyCash = 1000000; // 起始資金固定 100 萬
+  document.querySelectorAll("#lobbyTabs .tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll("#lobbyTabs .tab").forEach(x => x.classList.toggle("active", x === t));
+      ["lobbyStockPage", "lobbyModePage", "lobbyChallengePage"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ltab));
+    });
+  });
   document.querySelectorAll("#tradeTabs .tab").forEach(t => {
     t.addEventListener("click", () => {
       document.querySelectorAll("#tradeTabs .tab").forEach(x => x.classList.toggle("active", x === t));

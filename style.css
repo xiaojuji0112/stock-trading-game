@@ -360,3 +360,17 @@ main {
   .stat strong { font-size: 14px; }
   .big-price { font-size: 22px; }
 }
+
+/* ===== v5.1 版面修正 ===== */
+body { display: flex; flex-direction: column; height: 100dvh; }
+.topbar { flex: none; position: relative; z-index: 20; }
+.top-actions button { white-space: nowrap; }
+main { flex: 1; min-height: 0; height: auto; }
+.footer { display: none; }
+.lobby-tabs { flex: none; margin-bottom: 10px; }
+.lobby-page .card { margin-bottom: 10px; }
+.stock-grid { grid-template-columns: repeat(2, 1fr); }
+.stock-card { padding: 10px; }
+@media (min-width: 981px) {
+  .stock-grid { grid-template-columns: repeat(4, 1fr); }
+}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>芋圓股市大亨｜K線交易對決遊戲</title>
 <meta name="description" content="選一檔股票，用 6 個月日K線玩波段，或用一整天 5 分K線玩當沖，和電腦高手對決比報酬率。">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261211-51">
 </head>
 <body>
 <header class="topbar">
@@ -87,12 +87,21 @@
       <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K線</span></button>
     </div>
 
+    <div class="tabs lobby-tabs" id="lobbyTabs">
+      <button type="button" class="tab active" data-ltab="lobbyStockPage">選股</button>
+      <button type="button" class="tab" data-ltab="lobbyModePage">模式設定</button>
+      <button type="button" class="tab" data-ltab="lobbyChallengePage">挑戰與任務</button>
+    </div>
+
     <div class="lobby-scroll">
+    <div id="lobbyStockPage" class="lobby-page">
     <div class="card">
       <h3>選擇要操作的股票</h3>
       <div id="stockGrid" class="stock-grid"></div>
     </div>
+    </div>
 
+    <div id="lobbyModePage" class="lobby-page hidden">
     <div class="card options-card">
       <div class="option-row">
         <div>
@@ -125,7 +134,9 @@
         <button type="button" data-run="on">闖關模式</button>
       </div>
     </div>
+    </div>
 
+    <div id="lobbyChallengePage" class="lobby-page hidden">
     <div class="card">
       <h3>每日挑戰</h3>
       <p class="muted">每天一檔盲測波段題（全體玩家同一天同一行情，中午 12 點換題），只比報酬率，不影響闖關資產。每日第一次成績會被記錄，之後可重玩練習。</p>
@@ -136,6 +147,7 @@
     <div class="card">
       <h3>任務</h3>
       <div id="missionList"></div>
+    </div>
     </div>
     </div>
 
@@ -322,6 +334,6 @@
 </div>
 
 <footer class="footer">芋圓股市大亨 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js"></script>
+<script src="app.js?v=20261211-51"></script>
 </body>
 </html>
