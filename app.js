@@ -2592,8 +2592,10 @@ function genSwingBars(stock, seed) {
     const close = roundTick(prevClose * (1 + ret));
     const hiBase = Math.max(open, close);
     const loBase = Math.min(open, close);
-    const high = roundTick(hiBase * (1 + Math.abs(gauss(rng)) * stock.vol * 0.45));
-    const low = roundTick(loBase * (1 - Math.abs(gauss(rng)) * stock.vol * 0.45));
+    const limUp = stock.emerging ? prevClose * 1.5 : roundTick(prevClose * 1.099);
+    const limDn = stock.emerging ? prevClose * 0.5 : roundTick(prevClose * 0.901);
+    const high = clamp(roundTick(hiBase * (1 + Math.abs(gauss(rng)) * stock.vol * 0.45)), hiBase, limUp);
+    const low = clamp(roundTick(loBase * (1 - Math.abs(gauss(rng)) * stock.vol * 0.45)), limDn, loBase);
     const volume = Math.round((800 + rng() * 2400) * (1 + Math.abs(ret) * 14) * volMul);
     bars.push({ o: open, h: Math.max(high, hiBase), l: Math.min(low, loBase), c: close, v: volume });
     if (event) events[i] = event;
