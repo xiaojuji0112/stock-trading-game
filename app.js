@@ -2672,7 +2672,9 @@ function loadSave() {
   return defaultSave();
 }
 function persist() {
+  if (save) save.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  cloudSavePush();
 }
 function tierOf(xp) {
   let t = TIERS[0];
@@ -2764,6 +2766,7 @@ function enterLobby() {
   stopPlay();
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   show("lobbyScreen");
+  ensureBackupCode();
   dailyVipBonus();
   renderLobby();
 }
@@ -2794,6 +2797,62 @@ async function cloudEnsureGuest() {
   const r = await sb.auth.signInAnonymously();
   if (!r.error) cloudUser = r.data.user;
 }
+
+let cloudSaveTimer = null;
+function cloudSavePush() {
+  if (!sb || !cloudUser || !save) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      await sb.from("saves").upsert({ user_id: cloudUser.id, data: save, updated_at: new Date().toISOString() });
+      if (save.backupCode) await sb.rpc("save_recovery", { p_code: save.backupCode, p_user_id: cloudUser.id, p_data: save });
+    } catch (e) {}
+  }, 1500);
+}
+async function cloudSavePull() {
+  if (!sb || !cloudUser) return;
+  try {
+    const { data } = await sb.from("saves").select("data,updated_at").eq("user_id", cloudUser.id).maybeSingle();
+    if (data && data.data && data.data.profile && (!save || !save.profile || (data.data.savedAt || 0) > (save.savedAt || 0))) {
+      save = data.data;
+      persist();
+      if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); }
+    }
+  } catch (e) {}
+}
+function genBackupCode() {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 12; i++) { s += chars[Math.floor(Math.random() * chars.length)]; if (i === 3 || i === 7) s += "-"; }
+  return s;
+}
+function ensureBackupCode() {
+  if (!save) return;
+  if (!save.backupCode) { save.backupCode = genBackupCode(); persist(); cloudSavePush(); }
+}
+async function restoreByCode() {
+  const msg = el("backupMsg");
+  const code = el("restoreCodeInput").value.trim().toUpperCase();
+  if (!code) { msg.textContent = "請先輸入備用碼。"; return; }
+  if (!cloudReady()) { msg.textContent = "雲端尚未啟用，無法載入。"; return; }
+  cloudInit();
+  msg.textContent = "載入中…";
+  try {
+    await cloudEnsureGuest();
+    const { data, error } = await sb.rpc("load_recovery", { p_code: code });
+    if (error || !data || !data.profile) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; return; }
+    if (!confirm("將載入帳號「" + data.profile.name + "」（資產 " + fmtWan(data.run.capital) + "），目前裝置的進度會被覆蓋，確定嗎？")) { msg.textContent = "已取消。"; return; }
+    save = data;
+    save.backupCode = code;
+    persist();
+    try { await sb.rpc("claim_profile", { p_code: code, p_new_id: cloudUser.id }); } catch (e) {}
+    cloudSync();
+    cloudSavePush();
+    el("backupModal").classList.add("hidden");
+    enterLobby();
+    const lm = el("lobbyMsg"); if (lm) lm.textContent = "✅ 已載入帳號「" + save.profile.name + "」。";
+  } catch (e) { msg.textContent = "載入失敗，請稍後再試。"; }
+}
 async function cloudSync() {
   if (!sb || !cloudUser || !save || !save.profile) return;
   await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() });
@@ -2803,19 +2862,6 @@ async function cloudFetchBoard() {
   if (!sb) return;
   const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day").order("capital", { ascending: false }).limit(500);
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
-}
-async function cloudAuth(mode) {
-  const msg = el("authMsg");
-  if (!cloudReady()) { msg.textContent = "雲端尚未啟用，請先以遊客登入。"; return; }
-  cloudInit();
-  const email = el("authEmail").value.trim(), password = el("authPassword").value;
-  if (!email || password.length < 6) { msg.textContent = "請輸入 Email 與至少 6 碼密碼。"; return; }
-  msg.textContent = "處理中…";
-  const r = mode === "register" ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
-  if (r.error) { msg.textContent = "失敗：" + r.error.message; return; }
-  cloudUser = r.data.user || (r.data.session && r.data.session.user);
-  msg.textContent = mode === "register" ? "註冊成功！創建角色後將同步到雲端排行榜。" : "登入成功！";
-  if (save && save.profile) { cloudSync(); }
 }
 
 const ACCOUNTS_KEY = "taro-stock-tycoon-accounts-v1";
@@ -4254,8 +4300,6 @@ function renderRecords() {
 
 /* ---------- 事件綁定 ---------- */
 function bindEvents() {
-  el("registerBtn").addEventListener("click", () => cloudAuth("register"));
-  el("loginBtn").addEventListener("click", () => cloudAuth("login"));
   cloudInit();
   el("startGameBtn").addEventListener("click", () => { cloudEnsureGuest(); createProfile(); });
   el("continueBtn").addEventListener("click", enterLobby);
@@ -4416,6 +4460,10 @@ function bindEvents() {
   chartEl.addEventListener("dblclick", () => { if (S) { S.view = null; drawChart(); } });
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
+  el("backupBtn").addEventListener("click", () => { ensureBackupCode(); el("backupCodeText").textContent = save.backupCode || "----"; el("backupMsg").textContent = ""; el("backupModal").classList.remove("hidden"); cloudSavePush(); });
+  el("closeBackupBtn").addEventListener("click", () => el("backupModal").classList.add("hidden"));
+  el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
+  el("restoreBackupBtn").addEventListener("click", restoreByCode);
   el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", () => { stopPlay(); show("createScreen"); });
   const pt = el("pickStockToggle");
   if (pt) {

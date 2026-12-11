@@ -1268,3 +1268,5 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .modal-card::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .board-list::-webkit-scrollbar-thumb { background: #2c3d5f; border-radius: 3px; }
 .modal-card, .ach-list, .board-list { scrollbar-width: thin; scrollbar-color: #2c3d5f transparent; }
 .board-loading { white-space: normal; }
+
+.backup-code { font-size: 24px; font-weight: 800; letter-spacing: 2px; text-align: center; color: #ffd166; background: #16213a; border: 1px dashed #3d5a8f; border-radius: 10px; padding: 12px 8px; margin: 10px 0; }
