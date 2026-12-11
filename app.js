@@ -3388,7 +3388,7 @@ function updateEstimate() {
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmtWan(amt) + " · 費 " + fmt(tradeFee(amt)) +
+    ? "約 " + fmtWan(amt) + (qty >= 1000 ? "（" + (qty / 1000) + " 張）" : "（零股）") + " · 費 " + fmt(tradeFee(amt)) +
       (marginOn && S.me.qty >= 0 ? " · 自備 " + fmtWan(amt * 0.4) : "") +
       " · 可買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 可放空 " + maxShortQty(S.me, price) + " 股"
     : "輸入股數後顯示估算。";
@@ -3589,12 +3589,12 @@ function bindEvents() {
   });
   el("qtyMinus").addEventListener("click", () => {
     const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = Math.max(100, q - 100);
+    el("qtyInput").value = Math.max(1000, q - 1000);
     updateEstimate();
   });
   el("qtyPlus").addEventListener("click", () => {
     const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = q + 100;
+    el("qtyInput").value = q + 1000;
     updateEstimate();
   });
   const fb = el("foresightBtn"); if (fb) fb.addEventListener("click", useForesight);
@@ -3703,10 +3703,12 @@ function bindEvents() {
 function setQtyByCash(frac) {
   if (!S) return;
   const price = curPrice();
-  // 有倉位時以倉位股數為基準（方便平倉/減碼）；空手時以可用資金可買股數為基準
-  let q = S.me.qty !== 0
-    ? Math.floor(Math.abs(S.me.qty) * frac)
-    : Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
+  // 判斷迴圈：可用資金還買得起 1 張 → 以資產可買股數為基準；滿倉（買不起 1 張）→ 以現有倉位股數為基準
+  const buyCap = marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price);
+  const base = (S.me.qty !== 0 && buyCap < 1000) ? Math.abs(S.me.qty) : buyCap;
+  let q = Math.floor(base * frac);
+  // 整張制：結果 ≥1000 股時向下取整到整張（1000 股）；不足 1 張時以股計算（零股）
+  if (q >= 1000) q = Math.floor(q / 1000) * 1000;
   if (q < 1) q = 1;
   el("qtyInput").value = q;
   updateEstimate();
