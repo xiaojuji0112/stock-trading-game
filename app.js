@@ -3608,8 +3608,9 @@ function bindEvents() {
     const maxS = maxShortQty(S.me, price);
     const q = parseInt(el("qtyInput").value, 10) || 0;
     if (maxS <= 0) { el("tradeMsg").textContent = "可用資金不足，無法放空。"; return; }
-    if (q > maxS) { el("qtyInput").value = maxS; el("tradeMsg").textContent = "已自動調整為目前可放空上限 " + maxS.toLocaleString() + " 股。"; updateEstimate(); }
+    if (q > maxS) { el("qtyInput").value = maxS; updateEstimate(); }
     myTrade("short");
+    if (q > maxS && S.me.qty < 0) el("tradeMsg").textContent = "已自動調整為可放空上限 " + maxS.toLocaleString() + " 股並成交。";
   });
   el("flatBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
