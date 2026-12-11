@@ -410,10 +410,30 @@ let S = null; // session
 let playTimer = null;
 let playSpeed = 1;
 
+const MARGIN_RATIO = 0.6;      // 融資成數 60%（自備 40%）
+const MARGIN_RATE_DAILY = 0.065 / 360; // 融資年息約 6.5%
+const SHORT_MARGIN_RATIO = 0.9; // 融券保證金 90%
+const BORROW_FEE_DAILY = 0.0003; // 波段融券借券費（每日）
+const BORROW_FEE_DAY = 0.001;    // 當沖融券借券費（每場）
+const MAINT_CALL = 130;
+const MAINT_FORCE = 120;
+
 function newAccount(cash) {
-  return { cash, qty: 0, avgCost: 0, realized: 0, trades: 0, wins: 0, closedTrades: 0, equityCurve: [cash], peak: cash, maxDD: 0 };
+  return {
+    cash, qty: 0, avgCost: 0, realized: 0, trades: 0, wins: 0, closedTrades: 0,
+    loan: 0, shortMargin: 0, shortProceeds: 0, interestPaid: 0,
+    equityCurve: [cash], peak: cash, maxDD: 0
+  };
 }
-function equityOf(acc, price) { return acc.cash + acc.qty * price; }
+function equityOf(acc, price) {
+  return acc.cash + acc.qty * price - acc.loan + acc.shortMargin + acc.shortProceeds;
+}
+function maintenanceOf(acc, price) {
+  let m = Infinity;
+  if (acc.qty > 0 && acc.loan > 0) m = Math.min(m, acc.qty * price / acc.loan * 100);
+  if (acc.qty < 0) m = Math.min(m, (acc.shortMargin + acc.shortProceeds) / (-acc.qty * price) * 100);
+  return m;
+}
 
 function startSession() {
   let stock = STOCKS.find(s => s.id === lobbyStockId);
@@ -472,8 +492,9 @@ function startSession() {
     S.oppRng = mulberry32(seed ^ 0x9e3779b9);
   }
   show("tradeScreen");
-  el("shortRow").classList.toggle("hidden", S.mode !== "day");
+  el("shortRow").classList.remove("hidden"); // 融券波段與當沖皆可
   el("duelCard").classList.toggle("hidden", !S.opp);
+  el("duelEmpty").classList.toggle("hidden", !!S.opp);
   if (S.opp) {
     el("duelMeName").textContent = save.profile.name;
     el("duelOppName").textContent = S.oppCfg.avatar + " " + S.oppCfg.name;
@@ -492,49 +513,67 @@ function logLine(text) {
   if (box) box.innerHTML = S.log.slice(0, 40).map(t => "<div>" + t + "</div>").join("");
 }
 
-/* 成交：side = buy/sell/short/cover；qty 正數 */
+/* 成交：side = buy/marginBuy/sell/short（融券）/cover；qty 正數 */
 function execute(acc, side, qty, price, isMe) {
   qty = Math.floor(qty);
   if (qty <= 0) return { ok: false, msg: "股數要大於 0。" };
   const amount = qty * price;
   const fee = tradeFee(amount);
   if (side === "buy") {
-    if (acc.qty < 0) return { ok: false, msg: "你有空單，請先回補。" };
-    if (amount + fee > acc.cash) return { ok: false, msg: "現金不足，最多可買 " + maxBuyQty(acc, price) + " 股。" };
+    if (acc.qty < 0) return { ok: false, msg: "你有融券空單，請先回補。" };
+    if (amount + fee > acc.cash) return { ok: false, msg: "現金不足，最多可買 " + maxBuyQty(acc, price) + " 股（或改用融資買進）。" };
     acc.avgCost = acc.qty > 0 ? (acc.avgCost * acc.qty + amount) / (acc.qty + qty) : price;
     acc.qty += qty;
     acc.cash -= amount + fee;
+  } else if (side === "marginBuy") {
+    if (acc.qty < 0) return { ok: false, msg: "你有融券空單，請先回補。" };
+    const selfPay = amount * (1 - MARGIN_RATIO) + fee;
+    if (selfPay > acc.cash) return { ok: false, msg: "自備款不足，融資最多可買 " + maxMarginQty(acc, price) + " 股。" };
+    acc.avgCost = acc.qty > 0 ? (acc.avgCost * acc.qty + amount) / (acc.qty + qty) : price;
+    acc.qty += qty;
+    acc.cash -= selfPay;
+    acc.loan += amount * MARGIN_RATIO;
   } else if (side === "sell") {
     if (acc.qty <= 0) return { ok: false, msg: "沒有多單可賣。" };
     qty = Math.min(qty, acc.qty);
     const amt = qty * price;
     const tax = sellTax(amt, S.mode);
+    const repay = acc.loan > 0 ? acc.loan * (qty / acc.qty) : 0;
     acc.realized += (price - acc.avgCost) * qty - tradeFee(amt) - tax;
     if (price > acc.avgCost) acc.wins++;
     acc.closedTrades++;
     acc.qty -= qty;
-    acc.cash += amt - tradeFee(amt) - tax;
-    if (acc.qty === 0) acc.avgCost = 0;
+    acc.loan -= repay;
+    acc.cash += amt - tradeFee(amt) - tax - repay;
+    if (acc.qty === 0) { acc.avgCost = 0; acc.loan = 0; }
   } else if (side === "short") {
-    if (S.mode !== "day") return { ok: false, msg: "波段場不開放放空。" };
-    if (acc.qty > 0) return { ok: false, msg: "你有多單，請先賣出。" };
-    const eq = equityOf(acc, price);
-    const maxShort = Math.floor(eq / price);
-    if (qty > maxShort) return { ok: false, msg: "放空額度不足，最多 " + maxShort + " 股。" };
+    if (acc.qty > 0) return { ok: false, msg: "你有多單，請先賣出再融券。" };
     const tax = sellTax(amount, S.mode);
+    const borrowFee = S.mode === "day" ? Math.round(amount * BORROW_FEE_DAY) : 0;
+    const marginNeed = amount * SHORT_MARGIN_RATIO;
+    if (marginNeed + fee + tax + borrowFee > acc.cash) {
+      return { ok: false, msg: "融券保證金不足，最多可放空 " + maxShortQty(acc, price) + " 股。" };
+    }
     acc.avgCost = acc.qty < 0 ? (acc.avgCost * -acc.qty + amount) / (-acc.qty + qty) : price;
     acc.qty -= qty;
-    acc.cash += amount - fee - tax;
+    acc.cash -= marginNeed + fee + tax + borrowFee;
+    acc.shortMargin += marginNeed;
+    acc.shortProceeds += amount;
+    acc.interestPaid += borrowFee;
   } else if (side === "cover") {
-    if (acc.qty >= 0) return { ok: false, msg: "沒有空單可回補。" };
+    if (acc.qty >= 0) return { ok: false, msg: "沒有融券空單可回補。" };
     qty = Math.min(qty, -acc.qty);
     const amt = qty * price;
+    const frac = qty / -acc.qty;
+    const release = (acc.shortMargin + acc.shortProceeds) * frac;
     acc.realized += (acc.avgCost - price) * qty - tradeFee(amt);
     if (price < acc.avgCost) acc.wins++;
     acc.closedTrades++;
     acc.qty += qty;
-    acc.cash -= amt + tradeFee(amt);
-    if (acc.qty === 0) acc.avgCost = 0;
+    acc.shortMargin *= (1 - frac);
+    acc.shortProceeds *= (1 - frac);
+    acc.cash += release - amt - tradeFee(amt);
+    if (acc.qty === 0) { acc.avgCost = 0; acc.shortMargin = 0; acc.shortProceeds = 0; }
   }
   acc.trades++;
   if (isMe) S.markers.push({ idx: S.idx, side, price });
@@ -543,7 +582,29 @@ function execute(acc, side, qty, price, isMe) {
 function maxBuyQty(acc, price) {
   let q = Math.floor(acc.cash / price);
   while (q > 0 && q * price + tradeFee(q * price) > acc.cash) q--;
-  return q;
+  return Math.max(0, q);
+}
+function maxMarginQty(acc, price) {
+  let q = Math.floor(acc.cash / (price * (1 - MARGIN_RATIO)));
+  while (q > 0 && q * price * (1 - MARGIN_RATIO) + tradeFee(q * price) > acc.cash) q--;
+  return Math.max(0, q);
+}
+function maxShortQty(acc, price) {
+  let q = Math.floor(acc.cash / (price * SHORT_MARGIN_RATIO));
+  while (q > 0) {
+    const amt = q * price;
+    const need = amt * SHORT_MARGIN_RATIO + tradeFee(amt) + sellTax(amt, S.mode) + (S.mode === "day" ? amt * BORROW_FEE_DAY : 0);
+    if (need <= acc.cash) break;
+    q--;
+  }
+  return Math.max(0, q);
+}
+function repayLoan(acc, amount) {
+  const pay = Math.min(acc.cash, acc.loan, amount || acc.loan);
+  if (pay <= 0) return { ok: false, msg: acc.loan <= 0 ? "目前沒有融資金額。" : "現金不足，無法償還。" };
+  acc.cash -= pay;
+  acc.loan -= pay;
+  return { ok: true, qty: Math.round(pay) };
 }
 function flatAll(acc, price, isMe) {
   if (acc.qty > 0) return execute(acc, "sell", acc.qty, price, isMe);
@@ -558,11 +619,14 @@ function myTrade(side) {
   el("tradeMsg").textContent = r.ok
     ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。"
     : r.msg;
-  if (r.ok) logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
+  if (r.ok) {
+    logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
+    checkMaintenance(S.me, true);
+  }
   renderTrade();
 }
 function sideLabel(side) {
-  return { buy: "買進", sell: "賣出", short: "放空", cover: "回補" }[side];
+  return { buy: "現股買進", marginBuy: "融資買進", sell: "賣出", short: "融券放空", cover: "回補" }[side];
 }
 function progressLabel() {
   if (S.mode === "swing") return "第 " + (S.idx - S.startIdx + 1) + " 日";
@@ -614,7 +678,7 @@ function oppAct() {
   const eq = equityOf(acc, price);
   let qty;
   if (act === "buy") qty = Math.floor(maxBuyQty(acc, price) * cfg.aggression);
-  else if (act === "short") qty = Math.floor((eq / price) * cfg.aggression * 0.7);
+  else if (act === "short") qty = Math.floor(maxShortQty(acc, price) * cfg.aggression * 0.7);
   else qty = Math.abs(acc.qty);
   if (qty <= 0) return;
   const r = execute(acc, act, qty, price, false);
@@ -625,12 +689,40 @@ function oppAct() {
 }
 
 /* ---------- 推進與結算 ---------- */
+function accrueCosts(acc) {
+  if (S.mode !== "swing") return; // 當沖融資當日不計息、融券費已於放空時收取
+  const price = curPrice();
+  let cost = 0;
+  if (acc.loan > 0) cost += acc.loan * MARGIN_RATE_DAILY;
+  if (acc.qty < 0) cost += -acc.qty * price * BORROW_FEE_DAILY;
+  if (cost > 0) {
+    acc.cash -= cost;
+    acc.interestPaid += cost;
+  }
+}
+function checkMaintenance(acc, isMe) {
+  const price = curPrice();
+  const m = maintenanceOf(acc, price);
+  if (m === Infinity) return;
+  if (m < MAINT_FORCE || equityOf(acc, price) <= 0) {
+    flatAll(acc, price, isMe);
+    const who = isMe ? "你的" : (S.oppCfg ? S.oppCfg.name + "的" : "對手的");
+    logLine(progressLabel() + " ⚠ " + who + "維持率 " + m.toFixed(1) + "% 低於 120%，強制平倉。");
+    if (isMe) showEvent("⚠ 維持率 " + m.toFixed(1) + "% 低於 120%，已強制平倉。融資融券請留意維持率。");
+  } else if (m < MAINT_CALL && isMe) {
+    showEvent("⚠ 追繳警告：維持率 " + m.toFixed(1) + "% 低於 130%，請補保證金、償還融資或減碼，跌破 120% 將強制平倉。");
+  }
+}
 function advance(n) {
   if (!S || S.finished) return;
   for (let k = 0; k < n; k++) {
     if (S.idx >= S.total - 1) { finishSession(); return; }
     S.idx++;
+    accrueCosts(S.me);
+    if (S.opp) accrueCosts(S.opp);
     oppAct();
+    checkMaintenance(S.me, true);
+    if (S.opp) checkMaintenance(S.opp, false);
     trackEquity(S.me);
     if (S.opp) trackEquity(S.opp);
     const ev = S.events[S.idx];
@@ -699,7 +791,7 @@ function finishSession() {
       dailyNote = "每日挑戰練習完成（今日正式成績 " + pct(save.daily.ret) + " 已記錄，不覆寫）。";
     }
   }
-  S._extraNotes = [runNote, dailyNote, ratingDelta ? "段位積分 " + (ratingDelta > 0 ? "+" : "") + ratingDelta + "，目前 " + save.rating + "（" + ratingTier(save.rating) + "）" : ""].filter(Boolean);
+  S._extraNotes = [runNote, dailyNote, ratingDelta ? "段位積分 " + (ratingDelta > 0 ? "+" : "") + ratingDelta + "，目前 " + save.rating + "（" + ratingTier(save.rating) + "）" : "", S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; if (duelWin) coins += 50; }
   save.coins += coins;
   save.xp += xp;
@@ -737,7 +829,7 @@ function setupCanvas(cv, h) {
 }
 function drawChart() {
   const cv = el("chart");
-  const { ctx, w, h } = setupCanvas(cv, 380);
+  const { ctx, w, h } = setupCanvas(cv, Math.max(220, cv.clientHeight || 380));
   const bars = visibleBars();
   const showVol = el("volToggle").checked;
   const showMa = el("maToggle").checked;
@@ -912,6 +1004,21 @@ function renderTrade() {
     pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl).replace("$-", "-$");
     pnlEl.className = pnl >= 0 ? "up" : "down";
   } else el("accPnl").textContent = "-";
+  el("accLoan").textContent = fmt(S.me.loan);
+  el("accShortMargin").textContent = fmt(S.me.shortMargin);
+  el("accInterest").textContent = fmt(S.me.interestPaid);
+  const maint = maintenanceOf(S.me, price);
+  const maintText = maint === Infinity ? "-" : maint.toFixed(1) + "%";
+  const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
+  el("accMaint").textContent = maintText;
+  el("accMaint").className = maintCls;
+  el("accEquityMini").textContent = fmt(eq);
+  const retMini = el("accReturnMini");
+  retMini.textContent = pct(ret);
+  retMini.className = ret >= 0 ? "up" : "down";
+  el("accPosMini").textContent = el("accPos").textContent;
+  el("accMaintMini").textContent = maintText;
+  el("accMaintMini").className = maintCls;
 
   updateEstimate();
   if (S.opp) {
@@ -932,7 +1039,8 @@ function updateEstimate() {
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmt(amt) + "，手續費約 " + fmt(tradeFee(amt)) + "；賣出另加證交稅 " + (S.mode === "day" ? "0.15%" : "0.3%") + "。最多可買 " + maxBuyQty(S.me, price) + " 股。"
+    ? "約 " + fmt(amt) + "，手續費約 " + fmt(tradeFee(amt)) + "；賣出另加證交稅 " + (S.mode === "day" ? "0.15%" : "0.3%") +
+      "。現股最多 " + maxBuyQty(S.me, price) + " 股、融資最多 " + maxMarginQty(S.me, price) + " 股（自備 " + fmt(amt * 0.4) + "）、融券最多 " + maxShortQty(S.me, price) + " 股（保證金 " + fmt(amt * SHORT_MARGIN_RATIO) + "）。"
     : "輸入股數後顯示估算。";
 }
 
@@ -1061,7 +1169,13 @@ function bindEvents() {
 
   el("modeSwingBtn").addEventListener("click", () => { lobbyMode = "swing"; renderLobby(); });
   el("modeDayBtn").addEventListener("click", () => { lobbyMode = "day"; renderLobby(); });
-  segBind("cashSeg", "cash", v => { lobbyCash = parseInt(v, 10); });
+  lobbyCash = 1000000; // 起始資金固定 100 萬
+  document.querySelectorAll("#tradeTabs .tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll("#tradeTabs .tab").forEach(x => x.classList.toggle("active", x === t));
+      ["orderTab", "accountTab", "duelTab", "logTab"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ttab));
+    });
+  });
   segBind("duelSeg", "duel", v => {
     lobbyDuel = v;
     if (v !== "off") el("blindToggle").checked = true; // 對決預設盲測，純比盤感
@@ -1082,7 +1196,16 @@ function bindEvents() {
   el("volToggle").addEventListener("change", drawChart);
 
   el("buyBtn").addEventListener("click", () => myTrade("buy"));
+  el("marginBuyBtn").addEventListener("click", () => myTrade("marginBuy"));
   el("sellBtn").addEventListener("click", () => myTrade("sell"));
+  el("repayBtn").addEventListener("click", () => {
+    if (!S || S.finished) return;
+    const r = repayLoan(S.me);
+    if (!r.ok) { el("tradeMsg").textContent = r.msg; return; }
+    el("tradeMsg").textContent = "";
+    logLine(progressLabel() + " 償還融資 " + fmt(r.qty) + "，融資金額剩 " + fmt(S.me.loan) + "。");
+    renderTrade();
+  });
   el("shortBtn").addEventListener("click", () => myTrade("short"));
   el("coverBtn").addEventListener("click", () => myTrade("cover"));
   el("flatBtn").addEventListener("click", () => {

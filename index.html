@@ -46,6 +46,7 @@
           <li><strong>盲測模式</strong>：隱藏股票名稱與未來走勢，純粹練盤感，結算才揭曉。</li>
           <li><strong>闖關模式</strong>：100 萬出發連續闖關，資產場場滾存，跌破 10 萬重新開始。</li>
           <li><strong>每日挑戰</strong>：每天同一檔盲測題，中午 12 點換題，只比報酬率。</li>
+          <li><strong>融資融券</strong>：融資買進放大部位（自備 40%）、融券放空做空，維持率跌破 120% 強制平倉。每場起始資金固定 100 萬。</li>
         </ul>
         <h3>擬真規則</h3>
         <ul class="plain-list">
@@ -86,6 +87,7 @@
       <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K線</span></button>
     </div>
 
+    <div class="lobby-scroll">
     <div class="card">
       <h3>選擇要操作的股票</h3>
       <div id="stockGrid" class="stock-grid"></div>
@@ -95,11 +97,7 @@
       <div class="option-row">
         <div>
           <div class="field-label">起始資金</div>
-          <div class="seg" id="cashSeg">
-            <button type="button" data-cash="500000">50 萬</button>
-            <button type="button" data-cash="1000000" class="active">100 萬</button>
-            <button type="button" data-cash="3000000">300 萬</button>
-          </div>
+          <div class="cash-fixed">每場固定 <strong>100 萬</strong> 起跑（闖關模式以滾存資產為準）</div>
         </div>
         <div>
           <div class="field-label">對決模式</div>
@@ -116,8 +114,6 @@
           <label class="check-row">情境代碼 <input id="seedInput" type="text" placeholder="留空隨機，可填數字分享同一行情" size="18"></label>
         </div>
       </div>
-      <button id="startTradeBtn" class="primary-btn huge" type="button">開始交易</button>
-      <p id="lobbyMsg" class="trade-msg"></p>
     </div>
 
     <div class="card">
@@ -140,6 +136,12 @@
     <div class="card">
       <h3>任務</h3>
       <div id="missionList"></div>
+    </div>
+    </div>
+
+    <div class="lobby-actions">
+      <button id="startTradeBtn" class="primary-btn huge" type="button">開始交易</button>
+      <p id="lobbyMsg" class="trade-msg"></p>
     </div>
   </section>
 
@@ -180,19 +182,19 @@
         <div id="eventBox" class="event-box hidden"></div>
       </section>
 
-      <aside class="side-col">
-        <div class="card account-card">
-          <h3>我的帳戶</h3>
-          <div class="kv"><span>總資產</span><strong id="accEquity">$1,000,000</strong></div>
-          <div class="kv"><span>現金</span><strong id="accCash">$1,000,000</strong></div>
-          <div class="kv"><span>報酬率</span><strong id="accReturn">0.00%</strong></div>
-          <div class="kv"><span>持倉</span><strong id="accPos">無持倉</strong></div>
-          <div class="kv"><span>平均成本</span><strong id="accCost">-</strong></div>
-          <div class="kv"><span>未實現損益</span><strong id="accPnl">-</strong></div>
+      <aside class="side-col card">
+        <div class="tabs" id="tradeTabs">
+          <button type="button" class="tab active" data-ttab="orderTab">下單</button>
+          <button type="button" class="tab" data-ttab="accountTab">帳戶</button>
+          <button type="button" class="tab" data-ttab="duelTab">對決</button>
+          <button type="button" class="tab" data-ttab="logTab">紀錄</button>
         </div>
 
-        <div class="card trade-card">
-          <h3>下單</h3>
+        <div id="orderTab" class="tab-page">
+          <div class="kv"><span>總資產</span><strong id="accEquityMini">$1,000,000</strong></div>
+          <div class="kv"><span>報酬率</span><strong id="accReturnMini">0.00%</strong></div>
+          <div class="kv"><span>持倉</span><strong id="accPosMini">無持倉</strong></div>
+          <div class="kv"><span>維持率</span><strong id="accMaintMini">-</strong></div>
           <label class="field-label" for="qtyInput">股數（1 張 = 1000 股）</label>
           <input id="qtyInput" type="number" min="1" step="1" value="1000">
           <div class="quick-qty">
@@ -205,38 +207,57 @@
           </div>
           <div id="tradeEstimate" class="muted small"></div>
           <div class="trade-actions">
-            <button id="buyBtn" class="buy-btn" type="button">買進</button>
+            <button id="buyBtn" class="buy-btn" type="button">現股買進</button>
+            <button id="marginBuyBtn" class="margin-btn" type="button">融資買進</button>
+          </div>
+          <div class="trade-actions">
             <button id="sellBtn" class="sell-btn" type="button">賣出</button>
+            <button id="repayBtn" class="ghost-btn" type="button">償還融資</button>
           </div>
           <div class="trade-actions" id="shortRow">
-            <button id="shortBtn" class="short-btn" type="button">放空</button>
+            <button id="shortBtn" class="short-btn" type="button">融券放空</button>
             <button id="coverBtn" class="cover-btn" type="button">回補</button>
           </div>
           <div class="trade-actions">
             <button id="flatBtn" class="ghost-btn" type="button">全部平倉</button>
           </div>
+          <p class="muted small">融資：自備 40%、融資 60%，年息約 6.5% 按日計息；融券：保證金 90%，波段按日收借券費、當沖收 0.1%。維持率低於 130% 追繳警告，低於 120% 強制平倉。</p>
           <p id="tradeMsg" class="trade-msg"></p>
         </div>
 
-        <div id="duelCard" class="card duel-card hidden">
-          <h3>對決中</h3>
-          <div class="duel-vs">
-            <div class="duel-side me">
-              <div id="duelMeName">你</div>
-              <div id="duelMeRet" class="duel-ret">0.00%</div>
-            </div>
-            <div class="duel-vs-label">VS</div>
-            <div class="duel-side opp">
-              <div id="duelOppName">對手</div>
-              <div id="duelOppRet" class="duel-ret">0.00%</div>
-            </div>
-          </div>
-          <div class="duel-bar"><div id="duelBarMe"></div></div>
-          <div id="duelFeed" class="duel-feed"></div>
+        <div id="accountTab" class="tab-page hidden">
+          <div class="kv"><span>總資產</span><strong id="accEquity">$1,000,000</strong></div>
+          <div class="kv"><span>現金</span><strong id="accCash">$1,000,000</strong></div>
+          <div class="kv"><span>報酬率</span><strong id="accReturn">0.00%</strong></div>
+          <div class="kv"><span>持倉</span><strong id="accPos">無持倉</strong></div>
+          <div class="kv"><span>平均成本</span><strong id="accCost">-</strong></div>
+          <div class="kv"><span>未實現損益</span><strong id="accPnl">-</strong></div>
+          <div class="kv"><span>融資金額</span><strong id="accLoan">$0</strong></div>
+          <div class="kv"><span>融券保證金</span><strong id="accShortMargin">$0</strong></div>
+          <div class="kv"><span>維持率</span><strong id="accMaint">-</strong></div>
+          <div class="kv"><span>累計利息/借券費</span><strong id="accInterest">$0</strong></div>
         </div>
 
-        <div class="card log-card">
-          <h3>交易紀錄</h3>
+        <div id="duelTab" class="tab-page hidden">
+          <div id="duelCard" class="duel-card hidden">
+            <div class="duel-vs">
+              <div class="duel-side me">
+                <div id="duelMeName">你</div>
+                <div id="duelMeRet" class="duel-ret">0.00%</div>
+              </div>
+              <div class="duel-vs-label">VS</div>
+              <div class="duel-side opp">
+                <div id="duelOppName">對手</div>
+                <div id="duelOppRet" class="duel-ret">0.00%</div>
+              </div>
+            </div>
+            <div class="duel-bar"><div id="duelBarMe"></div></div>
+            <div id="duelFeed" class="duel-feed"></div>
+          </div>
+          <p id="duelEmpty" class="muted">本場未開啟對決模式。回大廳選擇對決難度後開始交易，即可和電腦高手同場比報酬率。</p>
+        </div>
+
+        <div id="logTab" class="tab-page hidden">
           <div id="logList" class="log-list"></div>
         </div>
       </aside>
