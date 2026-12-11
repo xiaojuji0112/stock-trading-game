@@ -2995,6 +2995,7 @@ function finishSession() {
   const price = curPrice();
   flatAll(S.me, price, true);
   S.finished = true;
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   const meRet = equityOf(S.me, price) / S.startCash - 1;
   const oppRet = null;
   // 獎勵
