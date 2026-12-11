@@ -4244,12 +4244,6 @@ function bindEvents() {
   el("modeDayBtn").addEventListener("click", () => startSession("day"));
   lobbyCash = 1000000; // 起始資金固定 100 萬
 
-  document.querySelectorAll("#tradeTabs .tab").forEach(t => {
-    t.addEventListener("click", () => {
-      document.querySelectorAll("#tradeTabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      ["orderTab", "accountTab", "logTab"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ttab));
-    });
-  });
 
   el("dailyBtn").addEventListener("click", () => {
     const ds = dailySetup();
