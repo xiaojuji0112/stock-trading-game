@@ -840,8 +840,8 @@ function drawChart() {
   const padR = 56, padL = 6, padT = 8;
   const showMacd = el("macdToggle") && el("macdToggle").checked;
   const volH = showVol ? Math.max(14, Math.round(h * 0.12)) : 0;
-  const macdH = showMacd ? Math.max(30, Math.round(h * 0.19)) : 0;
-  const bottomPad = h < 220 ? 12 : 20;
+  const macdH = showMacd ? Math.max(36, Math.round(h * 0.2)) : 0;
+  const bottomPad = h < 220 ? 16 : 22;
   const priceH = h - padT - volH - macdH - bottomPad;
   const volTop = padT + priceH + 4;
   const macdTop = volTop + volH + 4;
@@ -960,7 +960,7 @@ function drawChart() {
       ctx.globalAlpha = 1;
     });
     const line = (arr, color) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.beginPath();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
       arr.forEach((v, i) => { if (i === 0) ctx.moveTo(x(i), my2(v)); else ctx.lineTo(x(i), my2(v)); });
       ctx.stroke();
     };

@@ -500,3 +500,22 @@ body { overscroll-behavior: none; }
   .pnl-equity { font-size: 20px; }
   .trend-info { padding: 6px 10px; font-size: 13px; }
 }
+
+/* ===== v6.2 面板高度微調 ===== */
+.chart-card { flex: 1 1 46%; }
+.side-col { flex: 1 1 54%; }
+#tradeScreen .trade-head { padding: 8px 12px; margin-bottom: 8px; }
+#tradeScreen .big-price { font-size: 21px; }
+.tabs { margin-bottom: 7px; }
+.tabs .tab { padding: 6px 4px; }
+.pnl-strip { padding: 6px 12px; margin-bottom: 6px; }
+.pnl-equity { font-size: 22px; }
+.qty-row { margin-bottom: 6px; }
+.qty-row input { padding: 6px 4px; font-size: 17px; }
+.qty-btn, .qty-pct { padding: 6px 10px; }
+.margin-row { margin-bottom: 7px; }
+.margin-toggle { padding: 6px 12px; }
+.big-btn { padding: 11px 6px; font-size: 19px; }
+.bottom-controls { padding: 6px 8px; margin-top: 6px; }
+.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 8px 11px; }
+.trend-info { margin: 6px 0; padding: 7px 11px; }
