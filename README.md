@@ -1,4 +1,4 @@
-# 木吉股海人生 v1.0 正式版｜K線交易遊戲
+# 韭菜的逆襲 v1.0 正式版｜K線交易遊戲
 
 > 正式上線：2026-12-11 · https://xiaojuji0112.github.io/stock-trading-game/
 

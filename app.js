@@ -1,5 +1,5 @@
 "use strict";
-/* 木吉股海人生：波段場（6個月日K）/ 當沖場（一整天5分K）
+/* 韭菜的逆襲：波段場（6個月日K）/ 當沖場（一整天5分K）
    原創設計：程式、美術與文案皆為原創；帳號與排行榜由 Supabase 雲端處理。 */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
 
@@ -2892,10 +2892,10 @@ function renderLeaderboard() {
 }
 
 const TUTORIAL_STEPS = [
-  { title: "歡迎來到木吉股海人生", text: "你有 100 萬虛擬資金。點「波段場」或「當沖場」就會隨機拿到一檔台股，目標是靠看 K 線低買高賣，把資產滾大。" },
+  { title: "歡迎來到韭菜的逆襲", text: "你有 100 萬虛擬資金。點「波段場」或「當沖場」就會隨機拿到一檔台股，目標是靠看 K 線低買高賣，把資產滾大。" },
   { title: "看 K 線做決定", text: "紅色蠟燭是上漲、綠色是下跌，下方有成交量與 MACD。趨勢向上時買進、轉弱時賣出；也可以放空賺下跌的錢。" },
   { title: "下單與推進", text: "選好股數按「買進」或「放空」，再按播放或下一根推進行情。融資可以放大部位，但維持率太低會被強制平倉，小心使用。" },
-  { title: "結算與排行榜", text: "按「結算本關」結束這一場，資產會滾存到下一場並同步到真人排行榜。完成任務可以賺木吉幣，去商店換道具。祝你股海順風！" }
+  { title: "結算與排行榜", text: "按「結算本關」結束這一場，資產會滾存到下一場並同步到真人排行榜。完成任務可以賺韭菜幣，去商店換道具。祝你股海順風！" }
 ];
 let tutorialIdx = 0;
 function showTutorialStep() {
@@ -2944,7 +2944,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
       + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
       + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
-      + '<span class="ri-stat"><em>木吉幣</em><b>' + save.coins + '</b></span>'
+      + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
@@ -3936,9 +3936,9 @@ const ACHIEVEMENTS = [
   { id:"play50", icon:"🎮", name:"股海常客", title:"股海常客", desc:"完成 50 場對局", coins:100, test:s=>(s.swingPlayed+s.dayPlayed)>=50 },
   { id:"play100", icon:"🕹️", name:"百場老將", title:"百場老將", desc:"完成 100 場對局", coins:200, test:s=>(s.swingPlayed+s.dayPlayed)>=100 },
   { id:"play300", icon:"🏛️", name:"股海元老", title:"股海元老", desc:"完成 300 場對局", coins:500, test:s=>(s.swingPlayed+s.dayPlayed)>=300 },
-  { id:"rich_coins", icon:"🪙", name:"木吉富翁", title:"木吉富翁", desc:"持有木吉幣 1000 枚", coins:0, test:(s,sv)=>sv.coins>=1000 },
+  { id:"rich_coins", icon:"🪙", name:"韭菜富翁", title:"韭菜富翁", desc:"持有韭菜幣 1000 枚", coins:0, test:(s,sv)=>sv.coins>=1000 },
   { id:"allround", icon:"🌈", name:"全能操盤手", title:"全能操盤手", desc:"波段與當沖各完成 20 場", coins:200, test:s=>s.swingPlayed>=20&&s.dayPlayed>=20 },
-  { id:"legend", icon:"👑", name:"木吉傳奇", title:"木吉傳奇", desc:"解鎖其他 30 個成就", coins:1000, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=30 },
+  { id:"legend", icon:"👑", name:"韭菜傳奇", title:"韭菜傳奇", desc:"解鎖其他 30 個成就", coins:1000, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=30 },
   { id:"tsmc1", icon:"🏭", name:"護國神山股東", title:"護國神山股東", desc:"交易台積電（2330）1 次", coins:60, test:s=>(s.tsmcTrades||0)>=1 },
   { id:"tsmc10", icon:"⛰️", name:"神山常客", title:"神山常客", desc:"交易台積電 10 次", coins:150, test:s=>(s.tsmcTrades||0)>=10 },
   { id:"highprice", icon:"💎", name:"千金股獵人", title:"千金股獵人", desc:"交易股價 1000 元以上股票 1 次", coins:80, test:s=>(s.highPriceTrades||0)>=1 },
@@ -4108,7 +4108,7 @@ function renderResult(meRet, coins, xp) {
     "<p class=\"muted\">交易 " + S.me.trades + " 筆 · 勝率 " + winRate + "% · 最大回撤 " + (S.me.maxDD * 100).toFixed(1) + "%" + "</p>" +
     reviewLine(meRet) +
     (S.blind ? "<p class=\"muted\">盲測揭曉：你操作的股票是 " + S.stock.name + "（" + S.stock.sector + "）</p>" : "");
-  el("resultRewards").innerHTML = "獎勵：+" + coins + " 木吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
+  el("resultRewards").innerHTML = "獎勵：+" + coins + " 韭菜幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
     (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
   const pnlAmt2 = eq - S.startCash;
@@ -4188,7 +4188,7 @@ function renderShop() {
       "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = owned ? "已開通" : (item.coins + " 木吉幣" + (have ? "（持有 " + have + "）" : ""));
+    b.textContent = owned ? "已開通" : (item.coins + " 韭菜幣" + (have ? "（持有 " + have + "）" : ""));
     b.disabled = owned;
     b.addEventListener("click", () => buyItem(item));
     row.appendChild(b);
@@ -4197,7 +4197,7 @@ function renderShop() {
 }
 function buyItem(item) {
   if (save.coins < item.coins) {
-    el("shopMsg").textContent = "木吉幣不足，先完成任務賺幣吧。";
+    el("shopMsg").textContent = "韭菜幣不足，先完成任務賺幣吧。";
     return;
   }
   save.coins -= item.coins;
@@ -4246,7 +4246,7 @@ function bindEvents() {
     save.lastAdDate = today;
     save.coins += 20;
     persist();
-    el("shopMsg").textContent = "已領取 20 木吉幣（模擬廣告）。";
+    el("shopMsg").textContent = "已領取 20 韭菜幣（模擬廣告）。";
     renderLobby();
   });
 
@@ -4421,7 +4421,7 @@ function bindEvents() {
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
-    const text = "我在《木吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
+    const text = "我在《韭菜的逆襲》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       "來挑戰同一段行情：https://xiaojuji0112.github.io/stock-trading-game/";
     if (navigator.clipboard) {
