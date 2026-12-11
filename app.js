@@ -3288,10 +3288,16 @@ function myTrade(side) {
   const ls = limitState();
   if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; playSound("error"); return; }
   if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; playSound("error"); return; }
-  const qty = parseInt(el("qtyInput").value, 10);
+  let qty = parseInt(el("qtyInput").value, 10);
+  let adjNote = "";
+  const cap = side === "buy" ? maxBuyQty(S.me, curPrice()) : side === "marginBuy" ? maxMarginQty(S.me, curPrice()) : side === "short" ? maxShortQty(S.me, curPrice()) : null;
+  if (cap !== null && qty > cap && cap > 0) {
+    qty = cap >= 1000 ? Math.floor(cap / 1000) * 1000 : cap;
+    adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）";
+  }
   const r = execute(S.me, side, qty, curPrice(), true);
   el("tradeMsg").textContent = r.ok
-    ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。"
+    ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。" + adjNote
     : r.msg;
   if (!r.ok) playSound("error");
   if (r.ok) {
