@@ -1304,3 +1304,20 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 #resultScreen .result-card { overflow-y: auto !important; }
 .result-card > * { flex: none; }
 .trade-list { flex: none; }
+
+/* 結算頁一屏緊湊版 */
+#resultScreen .result-card { overflow: hidden !important; padding: 10px 12px; gap: 2px; }
+#resultScreen h2 { font-size: 18px; margin: 2px 0; }
+#resultScreen .grade { font-size: 36px; line-height: 1.1; }
+.result-pnl { font-size: 16px; margin: 2px 0; }
+#resultSummary p { margin: 2px 0; font-size: 13px; }
+.result-card canvas#equityChart { height: 64px; margin: 4px 0; }
+.review-title { font-size: 13px; margin: 4px 0 2px; }
+#reviewChart { height: 104px; }
+.review-stats { font-size: 11.5px; margin: 3px 0; gap: 4px 10px; }
+.trade-list { max-height: 62px; font-size: 11.5px; padding: 4px 8px; margin: 3px 0; }
+.trade-list h4 { font-size: 12px; margin: 1px 0 2px; }
+.result-card .rewards { font-size: 12.5px; margin: 3px 0; }
+.result-actions { display: flex; gap: 6px; margin-top: 4px; }
+.result-actions button { flex: 1; padding: 8px 4px; font-size: 13px; }
+body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }

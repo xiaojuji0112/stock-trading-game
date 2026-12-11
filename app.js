@@ -4051,7 +4051,7 @@ function drawReview() {
   let hi = -Infinity, lo = Infinity;
   for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); }
   const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
-  const X = i => 6 + (w - 12) * (bars.length === 1 ? 0.5 : i / (bars.length - 1));
+  const X = i => 6 + (w - 12) * (bars.length <= 40 ? (i + 0.5) / 40 : i / (bars.length - 1));
   const Y = p => 8 + (h - 22) * (1 - (p - lo) / (hi - lo));
   // 理論最佳買賣點
   const cs = bars.map(b => b.c);
@@ -4062,7 +4062,7 @@ function drawReview() {
   ctx.fillStyle = "#ffd166"; ctx.font = "10px sans-serif";
   ctx.fillText("最佳買", Math.max(2, Math.min(X(bi) - 10, w - 36)), Y(cs[bi]) + 14); ctx.fillText("最佳賣", Math.max(2, Math.min(X(bj) - 10, w - 36)), Y(cs[bj]) - 5);
   // K線（簡化蠟燭）
-  const bw = Math.max(1.5, (w - 12) / bars.length * 0.6);
+  const bw = Math.min(14, Math.max(1.5, (w - 12) / Math.max(bars.length, 40) * 0.6));
   bars.forEach((b, i) => {
     ctx.strokeStyle = b.c >= b.o ? "#ff5a5a" : "#2ecc71";
     ctx.beginPath(); ctx.moveTo(X(i), Y(b.h)); ctx.lineTo(X(i), Y(b.l)); ctx.stroke();
