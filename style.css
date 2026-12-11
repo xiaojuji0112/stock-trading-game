@@ -1777,3 +1777,13 @@ body.playing .chart-card { flex: 1 1 auto; }
 /* ===== v82 面板不拉伸、間距歸零 ===== */
 .unified-panel .tab-page { flex: none !important; }
 .unified-panel { justify-content: flex-start !important; }
+
+/* ===== v84 面板貼合內容、圖表吃剩餘空間 ===== */
+@media (max-width: 980px) {
+  body.playing .chart-card { flex: 1 1 auto !important; min-height: 0; }
+  body.playing .side-col.unified-panel { flex: 0 1 auto !important; }
+  #orderTab { justify-content: flex-start !important; }
+  #orderTab .big-actions { margin-top: 6px !important; }
+  .unified-panel .trade-msg { height: auto !important; min-height: 0 !important; }
+  .unified-panel .bottom-controls { margin-top: 6px !important; }
+}
