@@ -2475,12 +2475,12 @@ function ensureMarket() {
 
 
 const SHOP_ITEMS = [
-  { id: "lifesave", name: "免死金牌", priceTwd: 149, coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
-  { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
-  { id: "swapstock", name: "換股券", priceTwd: 49, coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
-  { id: "xpboost", name: "經驗加倍卡", priceTwd: 59, coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
-  { id: "dailyretry", name: "每日挑戰重玩券", priceTwd: 39, coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
-  { id: "goldframe", name: "金色頭像框", priceTwd: 129, coins: 500, desc: "永久造型：名字旁金色發光框，排行榜也看得到" }
+  { id: "lifesave", name: "免死金牌", coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
+  { id: "foresight", name: "遮天蔽日", coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
+  { id: "swapstock", name: "換股券", coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
+  { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
+  { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
+  { id: "goldframe", name: "金色頭像框", coins: 500, desc: "永久造型：名字旁金色發光框，排行榜也看得到" }
 ];
 
 const MISSIONS = [
@@ -2660,7 +2660,6 @@ function defaultSave() {
     run: { stage: 0, capital: 1000000, best: 1000000, bestStage: 0, finished: false },
     daily: { date: "", ret: null },
     records: [],
-    lastAdDate: "",
     lastVipDate: ""
   };
 }
@@ -2724,17 +2723,8 @@ function createProfile() {
 let lobbyMode = "swing";
 let lobbyStockId = "YUAN";
 let lobbyCash = 1000000;
-let lobbyRun = false;
 let pendingDaily = false;
 
-const MILESTONES = [
-  { at: 100000000, name: "億萬里程碑" },
-  { at: 10000000, name: "千萬里程碑" },
-  { at: 5000000, name: "五百萬里程碑" },
-  { at: 3000000, name: "三百萬里程碑" },
-  { at: 2000000, name: "兩百萬里程碑" },
-  { at: 1000000, name: "起步百萬" }
-];
 function dailyKey() {
   const d = new Date();
   if (d.getHours() < 12) d.setDate(d.getDate() - 1); // 中午12點換題
@@ -3132,8 +3122,6 @@ function zoomView(factor, centerFrac) {
 
 function logLine(text) {
   S.log.unshift(text);
-  const box = el("logList");
-  if (box) box.innerHTML = S.log.slice(0, 12).map(t => "<div>" + t + "</div>").join("");
 }
 
 /* 成交：side = buy/marginBuy/sell/short（融券）/cover；qty 正數 */
@@ -3472,7 +3460,6 @@ function finishSession() {
     mode: S.mode,
     stock: S.stock.name,
     ret: meRet,
-    duel: "單人"
   });
   save.records = save.records.slice(0, 30);
   persist();
@@ -4249,7 +4236,7 @@ function renderRecords() {
   const box = el("recordsList");
   if (!save.records.length) { box.innerHTML = "<p class=\"muted\">尚無戰績，完成一場交易後會記錄在這裡。</p>"; return; }
   box.innerHTML = save.records.map(r =>
-    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : "當沖") + " · " + r.stock + " · " + r.duel + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
+    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
   ).join("");
 }
 
