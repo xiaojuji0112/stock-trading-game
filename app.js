@@ -3645,7 +3645,7 @@ function renderShop() {
     const row = document.createElement("div");
     row.className = "shop-row";
     row.innerHTML = "<span><strong>" + item.name + "</strong><br><span class=\"muted small\">" + item.desc +
-      (item.priceTwd ? " · 正式價 NT$" + item.priceTwd : "") + "</span></span>";
+      "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = owned ? "已開通" : (item.coins + " 木吉幣" + (have ? "（持有 " + have + "）" : ""));
