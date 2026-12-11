@@ -1,7 +1,6 @@
 "use strict";
-/* 啾吉股海人生 v3：波段場（6個月日K）/ 當沖場（一整天5分K）/ 對決模式
-   原創設計：玩法概念參考市面K線訓練遊戲，程式、美術與文案皆為原創。
-   正式營運時帳號、排行榜、付費驗證改由後端處理，見 BACKEND_PLAN.md */
+/* 啾吉股海人生：波段場（6個月日K）/ 當沖場（一整天5分K）
+   原創設計：程式、美術與文案皆為原創；帳號與排行榜由 Supabase 雲端處理。 */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
 
 const AVATARS = ["🐰", "🐂", "🐻", "🦊", "🐯", "🦁", "🐱", "🐶", "🐼", "🐨", "🐷", "🐸", "🐵", "🐔", "🦉", "🐢", "🐍", "🦓", "🐙", "🦈", "🐳", "🦅", "🐺", "🦌", "🐘", "🦒", "🦩", "🐝", "🦋", "🦛", "🦏", "🐊"];
@@ -15,29 +14,8 @@ const TIERS = [
   { min: 9000, name: "傳奇操盤手" }
 ];
 
-const STOCKS = [
-  { id: "YUAN", name: "啾吉半導體", sector: "AI 晶片", base: 1120, vol: 0.026, drift: 0.0006, tag: "高波動", tagClass: "hot" },
-  { id: "CLOUD", name: "雲端軟體", sector: "軟體服務", base: 486, vol: 0.019, drift: 0.0004, tag: "趨勢型", tagClass: "" },
-  { id: "BIO", name: "生技醫療", sector: "生技", base: 238, vol: 0.034, drift: 0.0002, tag: "超高波動", tagClass: "hot" },
-  { id: "SUN", name: "太陽綠能", sector: "綠能", base: 96, vol: 0.023, drift: 0.0003, tag: "政策敏感", tagClass: "" },
-  { id: "TEA", name: "珍奶科技", sector: "食品科技", base: 158, vol: 0.013, drift: 0.0004, tag: "穩健", tagClass: "calm" },
-  { id: "SHIP", name: "航運物流", sector: "航運", base: 74, vol: 0.027, drift: 0.0, tag: "景氣循環", tagClass: "" },
-  { id: "NIGHT", name: "夜市零售", sector: "零售", base: 63, vol: 0.015, drift: 0.0002, tag: "穩健", tagClass: "calm" },
-  { id: "BANK", name: "安心金融", sector: "金融", base: 42, vol: 0.009, drift: 0.0003, tag: "低波動", tagClass: "calm" }
-];
 
-/* ---------- 隨機股票產生器（每位玩家專屬市場） ---------- */
-const NAME_A = ["星", "雲", "海", "山", "風", "月", "光", "智", "宏", "捷", "安", "樂", "青", "藍", "金", "玉", "晨", "曜", "瀚", "澄", "嶼", "棠", "楓", "穗", "澈", "璟", "晟", "沐", "遙", "桐"];
-const NAME_B = ["雲", "峰", "川", "嶺", "洲", "港", "原", "澤", "庭", "坊", "閣", "橋", "塔", "泉", "島", "森", "野", "灣", "堂", "湖"];
-const SECTOR_POOL = [
-  { sector: "AI 晶片", suffix: "半導體" }, { sector: "軟體服務", suffix: "軟體" },
-  { sector: "生技", suffix: "生技" }, { sector: "綠能", suffix: "綠能" },
-  { sector: "食品科技", suffix: "食品" }, { sector: "航運", suffix: "航運" },
-  { sector: "零售", suffix: "零售" }, { sector: "金融", suffix: "金融" },
-  { sector: "機器人", suffix: "機器人" }, { sector: "雲端服務", suffix: "雲端" },
-  { sector: "醫療器材", suffix: "醫材" }, { sector: "電動車", suffix: "電車" },
-  { sector: "遊戲娛樂", suffix: "遊戲" }, { sector: "餐飲", suffix: "餐飲" }
-];
+/* ---------- 台股股票庫 ---------- */
 
 // K線型態庫：每檔股票帶一種型態，決定波段走勢階段與當沖日型傾向
 const PATTERNS = [
