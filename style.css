@@ -1606,3 +1606,13 @@ main { height: auto !important; }
 /* ===== v48 間距收尾 ===== */
 @media (max-width: 1023px) { #lobbyScreen:not(.hidden) { gap: 4px !important; } }
 .screen { padding-bottom: 2px !important; }
+
+/* ===== v49 任務頁底部導覽固定 ===== */
+@media (max-width: 1023px) {
+  #lobbyScreen:not(.hidden) > .player-card { grid-row: 1; }
+  #lobbyScreen:not(.hidden) > .mode-tabs { grid-row: 2; }
+  #lobbyScreen:not(.hidden) > .career-card { grid-row: 3; }
+  #lobbyScreen:not(.hidden) > .lobby-scroll { grid-row: 4; }
+  #lobbyScreen:not(.hidden) > .bottom-nav { grid-row: 5; }
+  #lobbyScreen.page-challenge > .lobby-scroll { grid-row: 1 / 5; }
+}
