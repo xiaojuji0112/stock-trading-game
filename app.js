@@ -2724,6 +2724,7 @@ function sellTax(amount, mode) { return Math.round(amount * (mode === "day" ? 0.
 
 /* ---------- 畫面切換 ---------- */
 function show(id) {
+  document.body.classList.toggle("playing", id === "tradeScreen");
   for (const s of ["createScreen", "lobbyScreen", "tradeScreen", "resultScreen"]) {
     el(s).classList.toggle("hidden", s !== id);
   }

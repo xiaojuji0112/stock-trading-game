@@ -1683,3 +1683,24 @@ main { height: auto !important; }
 /* ===== v65 經驗條位置修正 ===== */
 .xp-bar-wrap { display: flex !important; width: 100%; max-width: 340px; margin-top: 5px; }
 .xp-bar { min-width: 120px; }
+
+/* ===== v66 遊玩版面：隱藏頂欄、K線放大 ===== */
+body.playing .topbar { display: none !important; }
+body.playing main, body.playing #tradeScreen { height: var(--app-h, 100dvh); }
+body.playing .trade-layout { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+body.playing .chart-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 6px 8px; }
+body.playing .chart-wrap { flex: 1 1 auto; min-height: 0; }
+body.playing .chart-head { padding: 0; }
+body.playing .chart-head h3 { font-size: 17px; margin: 0; }
+body.playing #tradeMeta { font-size: 11px; margin: 0; }
+body.playing .big-price { font-size: 22px; }
+body.playing .progress-wrap { margin: 2px 0; }
+body.playing .chart-toggles { padding: 2px 0; gap: 4px; flex-wrap: wrap; }
+body.playing .side-col { flex: none; padding: 6px 8px; }
+body.playing .side-col .asset-line, body.playing .order-panel { gap: 4px; }
+body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; }
+@media (min-width: 900px) {
+  body.playing .trade-layout { flex-direction: row; }
+  body.playing .chart-card { flex: 1 1 auto; }
+  body.playing .side-col { width: 360px; }
+}
