@@ -867,3 +867,12 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 .big-btn { padding: 10px 6px; font-size: 15px; }
 .bottom-controls .primary-btn, .bottom-controls .ghost-btn { min-height: 46px; }
 .bottom-controls .seg button { min-height: 46px; }
+
+/* v8.2 圖表再加高至過半 */
+@media (max-width: 980px) {
+  .trade-layout { grid-template-rows: minmax(0, 66%) minmax(0, 34%); }
+}
+#tradeScreen .trade-head { padding: 4px 12px; margin-bottom: 4px; }
+main { padding-top: 10px; }
+.side-col { gap: 4px; }
+.order-panel { gap: 4px; }
