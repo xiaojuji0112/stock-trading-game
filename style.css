@@ -1277,7 +1277,6 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .unified-panel .order-hint { display: none; }
 .unified-panel .trade-msg { margin: 0; min-height: 0; font-size: 12.5px; }
 .unified-panel .trade-msg:empty { display: none; }
-.unified-panel .pos-detail { display: none; }
 .unified-panel .item-bar { padding: 1px 0; }
 
 .bottom-controls { display: flex; gap: 6px; width: 100%; margin-top: 4px; }
