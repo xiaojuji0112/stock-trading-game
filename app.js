@@ -1,5 +1,5 @@
 "use strict";
-/* 啾吉股海人生：波段場（6個月日K）/ 當沖場（一整天5分K）
+/* 木吉股海人生：波段場（6個月日K）/ 當沖場（一整天5分K）
    原創設計：程式、美術與文案皆為原創；帳號與排行榜由 Supabase 雲端處理。 */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
 
@@ -3307,7 +3307,7 @@ function renderResult(meRet, oppRet, duelWin, coins, xp) {
     "<p class=\"muted\">交易 " + S.me.trades + " 筆 · 勝率 " + winRate + "% · 最大回撤 " + (S.me.maxDD * 100).toFixed(1) + "%" + "</p>" +
     (S.blind ? "<p class=\"muted\">盲測揭曉：你操作的股票是 " + S.stock.name + "（" + S.stock.sector + "）</p>" : "");
   el("resultDuel").innerHTML = "";
-  el("resultRewards").innerHTML = "獎勵：+" + coins + " 啾吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
+  el("resultRewards").innerHTML = "獎勵：+" + coins + " 木吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
     (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
   drawEquity();
@@ -3361,7 +3361,7 @@ function renderShop() {
       (item.priceTwd ? " · 正式價 NT$" + item.priceTwd : "") + "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = owned ? "已開通" : (item.coins + " 啾吉幣" + (have ? "（持有 " + have + "）" : ""));
+    b.textContent = owned ? "已開通" : (item.coins + " 木吉幣" + (have ? "（持有 " + have + "）" : ""));
     b.disabled = owned;
     b.addEventListener("click", () => buyItem(item));
     row.appendChild(b);
@@ -3370,7 +3370,7 @@ function renderShop() {
 }
 function buyItem(item) {
   if (save.coins < item.coins) {
-    el("shopMsg").textContent = "啾吉幣不足，先完成任務賺幣吧。";
+    el("shopMsg").textContent = "木吉幣不足，先完成任務賺幣吧。";
     return;
   }
   save.coins -= item.coins;
@@ -3437,7 +3437,7 @@ function bindEvents() {
     save.lastAdDate = today;
     save.coins += 20;
     persist();
-    el("shopMsg").textContent = "已領取 20 啾吉幣（模擬廣告）。";
+    el("shopMsg").textContent = "已領取 20 木吉幣（模擬廣告）。";
     renderLobby();
   });
 
@@ -3547,7 +3547,7 @@ function bindEvents() {
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
-    const text = "我在《啾吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
+    const text = "我在《木吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       "來挑戰同一段行情：https://yuum1bb.github.io/stock-trading-game/";
     if (navigator.clipboard) {

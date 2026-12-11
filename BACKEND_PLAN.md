@@ -1,4 +1,4 @@
-# 啾吉股海人生：真人排行榜與收費後端規劃
+# 木吉股海人生：真人排行榜與收費後端規劃
 
 > 目標：把目前的 GitHub Pages 單機版（進度存玩家瀏覽器）升級為「有帳號、真人排行榜、可正式收費」的營運版，同時維持低成本起步、逐步擴充。
 > 前端維持 GitHub Pages 靜態網站，不必重寫；後端採 Supabase（Auth + Postgres + Edge Functions），金流採台灣可用的綠界 ECPay（Stripe 目前不支援台灣商家直接收款）。
@@ -33,7 +33,7 @@ Supabase
 | holdings | 持股 | character_id、stock_id、qty、avg_cost |
 | orders | 委託單 | id、character_id、stock_id、side、type（market/limit/stop）、qty、limit_price、status |
 | trades | 成交紀錄 | id、order_id、price、qty、fee、tax、executed_at |
-| coin_ledger | 芋圓幣流水 | user_id、delta、reason、ref_id（不可直接改餘額） |
+| coin_ledger | 木吉幣流水 | user_id、delta、reason、ref_id（不可直接改餘額） |
 | purchases | 訂單 | id、user_id、product_id、amount_twd、provider、provider_trade_no、status |
 | entitlements | 已開通權益 | user_id、product_id、starts_at、expires_at |
 | leaderboard_snapshots | 排行榜快照 | season_id、character_id、net_worth、rank、taken_at |
@@ -54,7 +54,7 @@ Supabase
 ### 金流選擇
 
 - **綠界 ECPay（首選）**：一般賣家國內信用卡費率 2.75% 未稅，含稅約 2.89%，另每筆 1 元訂單處理費，T+10 撥款；個人賣家 30 日收款額度 20 萬元。支援信用卡、Apple Pay、ATM、超商代碼。
-- **訂閱扣款注意**：綠界「定期定額」需特約賣家資格（設定費 5,000 元 + 年費 13,000 元起）。起步階段建議先賣「30 天 VIP（一次性購買、到期手動續購）」，等月營收穩定再申請特約做自動續訂。
+- **訂閱扣款注意**：綠界「定期定額」需特約賣家資格（設定費 5,000 元 + 年費 13,000 元起）。起步階段建議先賣一次性道具與去廣告/分析包（無訂閱），等月營收穩定再申請特約做自動續訂。
 - **Stripe**：目前不支援台灣商家直接收款，不列入首選；若未來做海外市場，可評估 Paddle 等 Merchant of Record 或海外公司架構。
 - **App 版**：若之後包裝成 iOS/Android App，數位商品須走 Apple/Google 內購（抽成約 15–30%），與網頁版綠界並行。
 
@@ -62,17 +62,17 @@ Supabase
 
 | 商品 | 售價 | 金流成本約 | 實收約 |
 | --- | ---: | ---: | ---: |
-| VIP 30 天 | NT$149 | 149×2.89%＋1 ≈ NT$5.3 | NT$143.7 |
-| 賽季通行證 | NT$299 | 299×2.89%＋1 ≈ NT$9.6 | NT$289.4 |
+| 免死金牌 | NT$149 | 149×2.89%＋1 ≈ NT$5.3 | NT$143.7 |
+| 遮天蔽日 | NT$199 | 199×2.89%＋1 ≈ NT$6.8 | NT$192.2 |
 | 進階分析包 | NT$99 | 99×2.89%＋1 ≈ NT$3.9 | NT$95.1 |
 
-後端成本：Supabase 免費版（500 MB 資料庫、50,000 MAU）足以完成開發與小規模測試，但免費專案一週無活動會暫停；正式收費上線建議升級 Pro US$25/月（約 NT$800），約 **6 位 VIP 玩家**即可覆蓋後端月費。
+後端成本：Supabase 免費版（500 MB 資料庫、50,000 MAU）足以完成開發與小規模測試，但免費專案一週無活動會暫停；正式收費上線建議升級 Pro US$25/月（約 NT$800），約 **6 位付費玩家**即可覆蓋後端月費。
 
 ### 收費流程
 
 1. 玩家在商店選商品 → Edge Function 建立 purchases 訂單（pending）。
 2. 導向綠界付款頁（信用卡/ATM/超商代碼）。
-3. 綠界以 Webhook 回調 → Edge Function 驗證 CheckMacValue 簽章與金額 → 訂單標記 paid → 寫入 entitlements（VIP 到期日、通行證、分析包）。
+3. 綠界以 Webhook 回調 → Edge Function 驗證 CheckMacValue 簽章與金額 → 訂單標記 paid → 寫入 entitlements（去廣告、分析包、免死金牌/遮天蔽日數量）。
 4. 前端讀取 entitlements 開通功能；所有開通以伺服器紀錄為準。
 5. 退款：依平台政策處理，退款成功後撤銷對應權益並寫入稽核紀錄。
 

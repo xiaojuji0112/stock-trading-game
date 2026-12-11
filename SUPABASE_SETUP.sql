@@ -1,4 +1,4 @@
--- 《啾吉股海人生》雲端帳號與排行榜設定
+-- 《木吉股海人生》雲端帳號與排行榜設定
 -- 用法：Supabase 專案 → SQL Editor → 貼上整份執行
 
 create table if not exists public.profiles (
