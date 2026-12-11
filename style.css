@@ -817,3 +817,6 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 .pnl-return { font-size: 11px; }
 .pnl-grid { grid-template-columns: 1fr 1.4fr 0.9fr 0.9fr; }
 .pnl-cell strong { font-size: 11.5px; letter-spacing: -0.2px; }
+
+/* v7.8 維持率欄加寬 */
+.pnl-grid { grid-template-columns: 1fr 1.2fr 1fr 1.1fr; }

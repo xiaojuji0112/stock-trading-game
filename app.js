@@ -1142,7 +1142,7 @@ function renderTrade() {
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
   el("accMaint").textContent = maintText;
   el("accMaint").className = maintCls;
-  el("pnlEquity").textContent = fmt(eq);
+  el("pnlEquity").textContent = fmtWan(eq);
   const pnlRet = el("pnlReturn");
   pnlRet.textContent = pct(ret);
   pnlRet.className = "pnl-return " + (ret >= 0 ? "up" : "down");
