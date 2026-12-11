@@ -3812,7 +3812,7 @@ function renderTrade() {
   const chg = price / baseRef - 1;
   el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·無漲跌幅限制）" : "");
   el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : "當沖場 · 5分K") +
-    " · " + progressLabel() + " · 情境 " + S.seedLabel;
+    " · " + progressLabel();
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
   chEl.textContent = pct(chg) + (S.mode === "swing" ? "（較昨收）" : "（較昨收）");
