@@ -1242,3 +1242,10 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #lobbyScreen.page-challenge #missionList { gap: 5px; }
   #lobbyScreen.page-challenge .primary-btn.big { padding: 10px; }
 }
+
+/* ===== v15.4 桌面控制列滿寬 ===== */
+@media (min-width: 1024px) {
+  #tradeScreen .bottom-controls { grid-column: 1 / -1; width: 100%; }
+  #orderTab { justify-content: flex-start !important; }
+  #tradeScreen .side-col { align-self: stretch; }
+}

@@ -1567,6 +1567,12 @@ function renderTrade() {
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
   el("accMaint").textContent = maintText;
   el("accMaint").className = maintCls;
+  const pdEl = el("posDetail");
+  if (pdEl) {
+    const m = S.me;
+    const pnl2 = m.qty !== 0 ? (price - m.avgCost) * m.qty : 0;
+    pdEl.innerHTML = "<b>持倉明細</b><br>" + (m.qty > 0 ? "多單 " + m.qty + " 股 · 成本 " + fmtPrice(m.avgCost) + "<br>市值 " + fmt(m.qty * price) + " · 未實現 " + fmt(pnl2) : m.qty < 0 ? "空單 " + (-m.qty) + " 股 · 成本 " + fmtPrice(m.avgCost) + "<br>市值 " + fmt(-m.qty * price) + " · 未實現 " + fmt(pnl2) : "目前空手") + "<br>現金 " + fmt(m.cash) + (m.loan > 0 ? "<br>融資餘額 " + fmt(m.loan) + " · 累計利息 " + fmt(m.interestPaid) : "") + (m.qty < 0 ? "<br>融券保證金 " + fmt(m.shortMargin) : "");
+  }
   el("pnlEquity").textContent = fmtWan(eq);
   const pnlRet = el("pnlReturn");
   pnlRet.textContent = pct(ret);
