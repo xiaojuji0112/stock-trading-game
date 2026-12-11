@@ -1277,3 +1277,9 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #tradeScreen .bottom-controls { margin-top: 6px !important; }
   #tradeScreen .trade-layout { margin-bottom: 0 !important; }
 }
+
+/* ===== v16 雲端帳號 ===== */
+.auth-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.auth-box input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 15px; }
+.auth-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.auth-btns button { padding: 10px; }

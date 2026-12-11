@@ -750,6 +750,47 @@ function dailyVipBonus() {
 }
 
 // ===== 帳號庫與排行榜（本機帳號 + 示範帳號；真人後端上線後改讀伺服器） =====
+
+/* ---------- 雲端帳號與真人排行榜（Supabase） ---------- */
+const CLOUD = { url: "", anonKey: "" }; // 填入 Supabase Project URL 與 anon key 後啟用
+let sb = null, cloudUser = null, cloudRows = null;
+function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
+function cloudInit() {
+  if (!cloudReady() || sb) return;
+  sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
+  sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) cloudSync(); });
+}
+async function cloudEnsureGuest() {
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  if (data.session) { cloudUser = data.session.user; return; }
+  const r = await sb.auth.signInAnonymously();
+  if (!r.error) cloudUser = r.data.user;
+}
+async function cloudSync() {
+  if (!sb || !cloudUser || !save || !save.profile) return;
+  await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, updated_at: new Date().toISOString() });
+  cloudFetchBoard();
+}
+async function cloudFetchBoard() {
+  if (!sb) return;
+  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest").order("capital", { ascending: false }).limit(50);
+  if (!error && data) { cloudRows = data; renderLeaderboard(); }
+}
+async function cloudAuth(mode) {
+  const msg = el("authMsg");
+  if (!cloudReady()) { msg.textContent = "雲端尚未啟用，請先以遊客登入。"; return; }
+  cloudInit();
+  const email = el("authEmail").value.trim(), password = el("authPassword").value;
+  if (!email || password.length < 6) { msg.textContent = "請輸入 Email 與至少 6 碼密碼。"; return; }
+  msg.textContent = "處理中…";
+  const r = mode === "register" ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  if (r.error) { msg.textContent = "失敗：" + r.error.message; return; }
+  cloudUser = r.data.user || (r.data.session && r.data.session.user);
+  msg.textContent = mode === "register" ? "註冊成功！創建角色後將同步到雲端排行榜。" : "登入成功！";
+  if (save && save.profile) { cloudSync(); }
+}
+
 const ACCOUNTS_KEY = "taro-stock-tycoon-accounts-v1";
 const DEMO_ACCOUNTS = [
   { name: "阿哲", avatar: "🦊", capital: 3280000, stage: 14 },
@@ -773,8 +814,21 @@ function syncAccount() {
     updated: Date.now()
   };
   try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); } catch (e) {}
+  cloudSync();
 }
 function renderLeaderboard() {
+  if (cloudRows && cloudRows.length) {
+    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
+    const meIdx = rows.findIndex(r => r.me);
+    let shown = rows.slice(0, 5);
+    if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
+    el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
+      '<div class="board-row' + (r.me ? " me" : "") + '">' +
+      '<span class="board-rank">' + (i + 1) + '</span>' +
+      '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
+    return;
+  }
   const acc = loadAccounts();
   const rows = Object.keys(acc).map(name => ({ name, avatar: acc[name].avatar, capital: acc[name].capital, stage: acc[name].stage, demo: false, me: save && save.profile && name === save.profile.name }));
   for (const d of DEMO_ACCOUNTS) {
