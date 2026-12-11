@@ -4269,9 +4269,6 @@ function bindEvents() {
   chartEl.addEventListener("pointerup", endPointer);
   chartEl.addEventListener("pointercancel", endPointer);
   chartEl.addEventListener("dblclick", () => { if (S) { S.view = null; drawChart(); } });
-  el("zoomInBtn") && el("zoomInBtn").addEventListener("click", () => zoomView(0.7));
-  el("zoomOutBtn") && el("zoomOutBtn").addEventListener("click", () => zoomView(1.4));
-  el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", () => { stopPlay(); show("createScreen"); });
