@@ -803,3 +803,8 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 .mission-row button { flex: none; }
 .pnl-cell { padding-right: 4px; }
 .pnl-main { flex: none; margin-right: 6px; }
+
+/* ===== v7.5 損益列防重疊 ===== */
+.pnl-cell { min-width: 0; overflow: hidden; }
+.pnl-cell strong { display: block; overflow: hidden; text-overflow: ellipsis; }
+.pnl-grid { gap: 2px 8px; }

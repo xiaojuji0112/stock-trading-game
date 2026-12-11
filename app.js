@@ -143,6 +143,11 @@ function roundTick(p) {
 function fmt(n) {
   return "$" + Math.round(n).toLocaleString("en-US");
 }
+function fmtWan(n) {
+  const a = Math.abs(n);
+  if (a >= 10000) return (n < 0 ? "-$" : "$") + (a / 10000).toFixed(1) + "萬";
+  return fmt(n).replace("$-", "-$");
+}
 function fmtPrice(n) {
   return n >= 100 ? n.toFixed(0) : n.toFixed(2);
 }
@@ -1143,10 +1148,10 @@ function renderTrade() {
   pnlRet.className = "pnl-return " + (ret >= 0 ? "up" : "down");
   const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
   const unrealEl = el("pnlUnreal");
-  unrealEl.textContent = (unreal > 0 ? "+" : "") + fmt(unreal).replace("$-", "-$");
+  unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
   unrealEl.className = unreal >= 0 ? "up" : "down";
-  el("pnlPos").textContent = S.me.qty > 0 ? "多單 " + S.me.qty + " 股" : S.me.qty < 0 ? "空單 " + (-S.me.qty) + " 股" : "空手";
-  el("pnlCash").textContent = fmt(S.me.cash);
+  el("pnlPos").textContent = S.me.qty > 0 ? "多 " + S.me.qty.toLocaleString() + "股" : S.me.qty < 0 ? "空 " + (-S.me.qty).toLocaleString() + "股" : "空手";
+  el("pnlCash").textContent = fmtWan(S.me.cash);
   el("pnlMaint").textContent = maintText;
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
