@@ -1343,7 +1343,9 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 
 .big-btn:active, .ctrl-btn:active, .primary-btn:active, .ghost-btn:active, .tab-btn:active { transform: scale(.96); }
 .big-btn, .ctrl-btn, .primary-btn, .ghost-btn, .tab-btn { transition: transform .08s; }
-.flash-up { animation: flashUp .6s; }
-.flash-down { animation: flashDown .6s; }
-@keyframes flashUp { 0% { background: rgba(255,90,90,.45); border-radius: 6px; } 100% { background: transparent; } }
-@keyframes flashDown { 0% { background: rgba(46,204,113,.45); border-radius: 6px; } 100% { background: transparent; } }
+.flash-up { animation: flashUp 1.2s; }
+.flash-down { animation: flashDown 1.2s; }
+@keyframes flashUp { 0%,55% { background: rgba(255,90,90,.55); border-radius: 6px; } 100% { background: transparent; } }
+@keyframes flashDown { 0%,55% { background: rgba(46,204,113,.55); border-radius: 6px; } 100% { background: transparent; } }
+
+#pnlEquity { display: inline-block; padding: 0 4px; }
