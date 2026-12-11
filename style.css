@@ -1321,3 +1321,7 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .result-actions { display: flex; gap: 6px; margin-top: 4px; }
 .result-actions button { flex: 1; padding: 8px 4px; font-size: 13px; }
 body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
+.chart-info-row { display: flex; align-items: center; gap: 8px; padding: 3px 10px 5px; min-height: 24px; flex: none; }
+.bar-info-inline { font-size: 12px; color: #c9d4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pattern-tag-inline { font-size: 12px; color: #ffd166; background: rgba(245,197,66,.16); border: 1px solid rgba(245,197,66,.5); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pattern-tag-inline.hidden { display: none; }

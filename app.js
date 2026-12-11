@@ -3747,15 +3747,6 @@ function drawChart() {
     if (lastPat) { tagEl.textContent = "型態：" + lastPat.name + (lastPat.bull === true ? "（偏多）" : lastPat.bull === false ? "（偏空）" : "（多空拉鋸）"); tagEl.classList.remove("hidden"); }
     else tagEl.classList.add("hidden");
   }
-  // 進階分析：強弱指標
-  if (save.entitlements.analysis) {
-    const recent = bars.slice(-14);
-    const gains = recent.filter((b, i, a) => i > 0 && b.c > a[i - 1].c).length;
-    const strength = Math.round(gains / Math.max(1, recent.length - 1) * 100);
-    ctx.fillStyle = "#c9d4ff";
-    ctx.font = "12px sans-serif";
-    ctx.fillText("進階分析 · 近14根強弱 " + strength + " / 100", padL + 4, h - 6);
-  }
   // 儲存幾何供滑鼠查詢
   S._geom = { step, padL, barsLen: bars.length, start: viewRange().start };
 }
