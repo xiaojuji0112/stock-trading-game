@@ -1757,6 +1757,7 @@ function bindEvents() {
       document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
       el("lobbyBoardPage").classList.toggle("hidden", nav !== "board");
       el("lobbyChallengePage").classList.toggle("hidden", nav !== "challenge");
+      el("lobbyScreen").classList.toggle("page-challenge", nav === "challenge");
     });
   });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));

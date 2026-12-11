@@ -1229,3 +1229,16 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #tradeEstimate { white-space: normal; font-size: 12px; line-height: 1.5; }
   .margin-row { height: auto; min-height: 40px; }
 }
+
+/* ===== v15.3 任務頁一屏 ===== */
+@media (max-width: 767px) {
+  #lobbyScreen.page-challenge .player-bar,
+  #lobbyScreen.page-challenge .mode-tabs,
+  #lobbyScreen.page-challenge .assign-note,
+  #lobbyScreen.page-challenge .career-card { display: none; }
+  #lobbyScreen.page-challenge .lobby-scroll { overflow: hidden; }
+  #lobbyScreen.page-challenge .card { padding: 10px 12px; }
+  #lobbyScreen.page-challenge .mission-row { padding: 6px 10px; }
+  #lobbyScreen.page-challenge #missionList { gap: 5px; }
+  #lobbyScreen.page-challenge .primary-btn.big { padding: 10px; }
+}
