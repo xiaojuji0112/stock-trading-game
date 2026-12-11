@@ -1376,3 +1376,8 @@ main { width: 100%; box-sizing: border-box; }
   #createScreen .auth-btns button { padding: 6px; }
   #createScreen .auth-box { margin-top: 4px; }
 }
+
+/* ===== v22.5 趨勢浮層不遮 K 線 ===== */
+.chart-overlay { font-size: 10.5px; padding: 2px 7px; background: rgba(13, 20, 40, 0.62); }
+.trend-overlay { top: 4px; }
+.event-overlay { top: 30px; }
