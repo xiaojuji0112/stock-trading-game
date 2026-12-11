@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="木吉股海">
-<link rel="stylesheet" href="style.css?v=20261211-243">
+<link rel="stylesheet" href="style.css?v=20261211-244">
 </head>
 <body>
 <header class="topbar">
@@ -248,7 +248,6 @@
       <div id="resultGrade" class="grade">A</div>
       <div id="resultSummary"></div>
       <canvas id="equityChart"></canvas>
-      <div id="resultDuel"></div>
       <div id="resultRewards" class="rewards"></div>
       <div class="result-actions">
         <button id="againBtn" class="primary-btn big" type="button">下一關（新行情）</button>
@@ -311,26 +310,10 @@
 </div>
 
 <!-- 說明 Modal -->
-<div id="helpModal" class="modal hidden">
-  <div class="modal-card">
-    <h3>玩法說明</h3>
-    <ol>
-      <li>創建角色後進入大廳，選<strong>波段場</strong>（6 個月日K）或<strong>當沖場</strong>（一整天 5 分K）。</li>
-      <li>點「波段場」或「當沖場」直接開始，股票由系統隨機指派。K線會逐根出現，你只能看到已經發生的走勢。</li>
-      <li>在每根K線收盤時決定買賣：按播放自動推進，或按「下一根」自己控制節奏。</li>
-      <li>波段場只能做多；當沖場可以放空，13:30 收盤會強制平倉結算。</li>
-      <li>每場結算後個人資產滾存到下一場；破產（資產低於 1 萬）系統自動補足 100 萬，或用免死金牌回溯。</li>
-      <li>商店道具：遮天蔽日可預知後十根K線；進階分析包顯示強弱指標與籌碼提示。</li>
-      <li>盲測模式會隱藏股票名稱，結算才揭曉，適合練盤感。情境代碼相同，行情就相同，可以和朋友比同一場。</li>
-    </ol>
-    <p class="muted">費用規則：手續費 0.1425%（最低 20 元）；波段賣出證交稅 0.3%，當沖賣出 0.15%。漲跌停 ±10%。</p>
-    <button id="closeHelpBtn" class="primary-btn" type="button">知道了</button>
-  </div>
-</div>
 
 <footer class="footer">木吉股海人生 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="avatars-data.js?v=20261211-243"></script>
-<script src="app.js?v=20261211-243"></script>
+  <script src="avatars-data.js?v=20261211-244"></script>
+<script src="app.js?v=20261211-244"></script>
 </body>
 </html>
