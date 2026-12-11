@@ -2850,7 +2850,7 @@ async function restoreByCode() {
     cloudSavePush();
     el("backupModal").classList.add("hidden");
     enterLobby();
-    const lm = el("lobbyMsg"); if (lm) lm.textContent = "✅ 已載入帳號「" + save.profile.name + "」。";
+    const lm = el("lobbyMsg"); if (lm) { const m2 = "✅ 已載入帳號「" + save.profile.name + "」。"; lm.textContent = m2; setTimeout(() => { if (lm.textContent === m2) lm.textContent = ""; }, 3000); }
   } catch (e) { msg.textContent = "載入失敗，請稍後再試。"; }
 }
 async function cloudSync() {
