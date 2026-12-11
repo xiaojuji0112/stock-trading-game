@@ -976,3 +976,15 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .player-bar { padding: 10px 12px; }
   .assign-note { margin: 4px 0 6px; }
 }
+
+/* ===== v11.2 訊息保留高度 + 大廳再壓縮 ===== */
+@media (max-width: 980px) {
+  .chart-card { height: 54dvh; }
+  .trade-msg { min-height: 18px; }
+  #orderTab > * { flex: none; }
+  .board-row { padding: 3px 8px; }
+  .player-stats .stat strong { font-size: 15px; }
+  .mode-tab { padding: 8px 6px; }
+  .lobby-tabs .tab { padding: 8px 6px; }
+  .career-card .run-info { font-size: 13px; }
+}
