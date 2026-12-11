@@ -3762,6 +3762,10 @@ function renderTrade() {
   el("progressLabel").textContent = "進度 " + done + " / " + totalPlayable + " 根";
   const cb = S.bars[S.idx];
   el("barInfo").textContent = progressLabel() + "　開 " + fmtPrice(cb.o) + "　高 " + fmtPrice(cb.h) + "　低 " + fmtPrice(cb.l) + "　收 " + fmtPrice(cb.c) + "　量 " + cb.v.toLocaleString() + " 張";
+  // 情境變形面板：空倉隱藏平倉、持倉顯示
+  const hasPos = S.me.shares !== 0;
+  el("flatBtn").classList.toggle("hidden", !hasPos);
+  el("tradeActions").classList.toggle("two-col", !hasPos);
 
   const eq = equityOf(S.me, price);
   el("accEquity").textContent = fmt(eq);
@@ -3999,6 +4003,25 @@ function gradeOf(ret) {
   if (ret >= -0.1) return "D";
   return "E";
 }
+function reviewLine(meRet) {
+  const cs = S.bars.slice(S.startIdx, S.idx + 1).map(b => b.c);
+  let best = 0, bi = 0, bj = 0, minC = Infinity, minI = 0;
+  for (let j = 0; j < cs.length; j++) {
+    if (cs[j] < minC) { minC = cs[j]; minI = j; }
+    const r = cs[j] / minC - 1;
+    if (r > best) { best = r; bi = minI; bj = j; }
+  }
+  let bestS = 0, si = 0, sj = 0, maxC = -Infinity, maxI = 0;
+  for (let j = 0; j < cs.length; j++) {
+    if (cs[j] > maxC) { maxC = cs[j]; maxI = j; }
+    const r = 1 - cs[j] / maxC;
+    if (r > bestS) { bestS = r; si = maxI; sj = j; }
+  }
+  const bestAll = Math.max(best, bestS);
+  const cap = bestAll > 0 ? Math.max(0, Math.min(100, meRet / bestAll * 100)) : 0;
+  const pts = best >= bestS ? ("最佳買點第 " + (bi + 1) + " 根 → 最佳賣點第 " + (bj + 1) + " 根") : ("最佳放空點第 " + (si + 1) + " 根 → 最佳回補點第 " + (sj + 1) + " 根");
+  return "<p class=\"muted\">覆盤：最佳獲利抓取率 <strong>" + cap.toFixed(0) + "%</strong>（理論最佳 " + pct(bestAll) + "）· " + pts + "</p>";
+}
 function renderResult(meRet, oppRet, duelWin, coins, xp) {
   show("resultScreen");
   const eq = equityOf(S.me, curPrice());
@@ -4008,6 +4031,7 @@ function renderResult(meRet, oppRet, duelWin, coins, xp) {
   el("resultSummary").innerHTML =
     "<p>最終資產 <strong>" + fmt(eq) + "</strong>，報酬率 <strong class=\"" + (meRet >= 0 ? "up" : "down") + "\">" + pct(meRet) + "</strong></p>" +
     "<p class=\"muted\">交易 " + S.me.trades + " 筆 · 勝率 " + winRate + "% · 最大回撤 " + (S.me.maxDD * 100).toFixed(1) + "%" + "</p>" +
+    reviewLine(meRet) +
     (S.blind ? "<p class=\"muted\">盲測揭曉：你操作的股票是 " + S.stock.name + "（" + S.stock.sector + "）</p>" : "");
   el("resultDuel").innerHTML = "";
   el("resultRewards").innerHTML = "獎勵：+" + coins + " 木吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +

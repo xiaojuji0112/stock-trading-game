@@ -1742,3 +1742,19 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .unified-panel .bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; width: 100% !important; }
 .unified-panel .bottom-controls .seg { flex: 1 1 0 !important; display: flex !important; }
 .unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
+
+/* ===== v75 版面整理：工具列上圖、面板壓縮、情境變形 ===== */
+.chart-wrap { position: relative; }
+.chart-toggles { position: absolute; top: 6px; right: 6px; z-index: 5; display: flex; gap: 4px; align-items: center; background: rgba(13,20,38,.78); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 4px 6px; }
+.chart-toggles .check-row { font-size: 11px; gap: 2px; }
+.chart-toggles .small-btn { padding: 3px 6px; font-size: 11px; min-height: 0; }
+.chart-toggles .bar-info { display: none; }
+body.playing .chart-card { flex: 1 1 auto; }
+.unified-panel { flex: none; }
+.unified-panel .item-bar { padding: 1px 0; }
+.big-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; }
+.big-actions.two-col { grid-template-columns: 1fr 1fr; }
+.unified-panel .bottom-controls { display: flex !important; width: 100% !important; max-width: none !important; align-self: stretch !important; box-sizing: border-box; }
+.unified-panel .bottom-controls > button { flex: 1 1 0 !important; }
+.unified-panel .bottom-controls > .seg { flex: 1 1 0 !important; display: flex !important; }
+.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
