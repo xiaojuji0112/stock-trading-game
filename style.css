@@ -1598,3 +1598,7 @@ main { height: auto !important; }
   #lobbyBoardPage:not(.hidden) { display: flex !important; flex-direction: column !important; height: 100% !important; }
   .board-card { flex: 1 1 auto !important; min-height: 0 !important; }
 }
+
+/* ===== v47 大廳訊息改浮層（消除間距） ===== */
+#lobbyMsg { position: fixed !important; left: 50%; transform: translateX(-50%); bottom: 150px; z-index: 60; background: rgba(16,24,46,.95); border: 1px solid #f5c542; color: #ffe9a8; border-radius: 10px; padding: 8px 14px; max-width: 88vw; text-align: center; margin: 0 !important; min-height: 0 !important; }
+#lobbyMsg:empty { display: none !important; }
