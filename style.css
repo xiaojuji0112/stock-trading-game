@@ -930,3 +930,10 @@ main { padding-top: 10px; }
 body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 .reset-alert { border-color: #ff5a5a !important; color: #ff8a8a !important; }
 #resultResetBtn { margin-top: 8px; }
+
+/* ===== v10.1 圖表卡固定 52dvh ===== */
+@media (max-width: 980px) {
+  .trade-layout { display: flex; flex-direction: column; }
+  .chart-card { height: 52dvh; flex: none; }
+  .side-col { flex: 1 1 auto; min-height: 0; }
+}
