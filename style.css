@@ -1131,3 +1131,14 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 @media (max-width: 980px) {
   .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.40); }
 }
+
+/* ===== v13.1 縫隙縮緊 ===== */
+@media (max-width: 980px) {
+  .trade-layout { gap: 6px; }
+  .chart-card, .side-col.card { padding: 8px 10px; }
+  #orderTab { justify-content: flex-start; gap: 5px; }
+  .chart-head-main { gap: 6px; }
+  .chart-toggles { margin-top: 4px; }
+  .bottom-controls { margin-top: 6px; }
+  .screen { gap: 6px; }
+}
