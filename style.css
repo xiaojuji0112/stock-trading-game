@@ -1722,3 +1722,11 @@ body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; 
 /* ===== v70 控制列四等分 ===== */
 .bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
 .bottom-controls > button, .bottom-controls > .seg { width: 100%; min-width: 0; }
+
+/* ===== v71 統一操盤面板 ===== */
+.unified-panel { display: flex; flex-direction: column; gap: 4px; }
+.unified-panel .chart-toggles { border-bottom: 1px solid rgba(255,255,255,.06); padding-bottom: 4px; }
+.unified-panel .item-bar { padding: 2px 0; }
+.unified-panel .bottom-controls { margin-top: 2px; padding: 0; background: none; border: none; }
+body.playing .chart-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: -4px; }
