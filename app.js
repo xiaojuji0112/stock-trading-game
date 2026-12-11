@@ -2103,11 +2103,10 @@ function ensureMarket() {
 
 
 const SHOP_ITEMS = [
-  { id: "vip", name: "VIP 月卡（30 天）", priceTwd: 149, coins: 500, desc: "手續費再 5 折、每日登入領 10 啾吉幣、VIP 標示" },
-  { id: "pass", name: "對決通行證", priceTwd: 299, coins: 800, desc: "經驗值 2 倍、任務獎勵加倍" },
+  { id: "noads", name: "去廣告", priceTwd: 79, coins: 250, desc: "永久移除廣告，獎勵改為每日直接領取" },
+  { id: "lifesave", name: "免死金牌", priceTwd: 149, coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
   { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
-  { id: "frame", name: "金色頭像框", priceTwd: null, coins: 300, desc: "純造型，戰績分享更醒目" },
-  { id: "noads", name: "移除廣告", priceTwd: 79, coins: 250, desc: "獎勵改為每日直接領取" }
+  { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線走勢（一次性）" }
 ];
 
 const MISSIONS = [
@@ -2897,7 +2896,11 @@ function finishSession() {
     save.run.capital = Math.round(finalEq);
     if (save.run.capital > save.run.best) save.run.best = save.run.capital;
     if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
-    if (save.run.capital < 10000) {
+    if (save.run.capital < 10000 && (save.entitlements.lifesave || 0) > 0) {
+      save.entitlements.lifesave--;
+      save.run.capital = Math.round(S.startCash);
+      runNote = "免死金牌發動！本場破產結算作廢，資產回溯到本場開始前的 " + fmt(save.run.capital) + "，下一場以此資產開始。（免死金牌剩 " + save.entitlements.lifesave + "）";
+    } else if (save.run.capital < 10000) {
       save.run.finished = true;
       runNote = "破產：結算資產 " + fmt(save.run.capital) + "，低於 1 萬。可重置 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
     } else {
@@ -2971,12 +2974,14 @@ function drawChart() {
   const macdTop = volTop + volH + 4;
   let hi = -Infinity, lo = Infinity, vmax = 0;
   for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); vmax = Math.max(vmax, b.v); }
+  const ghost = (S.foresightUntil && S.foresightUntil > S.idx) ? S.bars.slice(S.idx + 1, S.foresightUntil + 1) : [];
+  for (const b of ghost) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); }
   if (S.me.qty !== 0 && S.me.avgCost > 0) { hi = Math.max(hi, S.me.avgCost); lo = Math.min(lo, S.me.avgCost); }
   const span = (hi - lo) || 1;
   hi += span * 0.06; lo -= span * 0.06;
   const y = p => padT + (1 - (p - lo) / (hi - lo)) * priceH;
   const plotW = w - padL - padR;
-  const step = plotW / Math.max(bars.length, 30);
+  const step = plotW / Math.max(bars.length + ghost.length, 30);
   const bw = Math.max(2, Math.min(14, step * 0.68));
   const x = i => padL + i * step + step / 2;
 
@@ -3052,6 +3057,28 @@ function drawChart() {
       ctx.globalAlpha = 1;
     }
   });
+  // 遮天蔽日：未來K線（半透明）
+  if (ghost.length) {
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.setLineDash([3, 3]);
+    ghost.forEach((b, gi) => {
+      const i = bars.length + gi;
+      const up = b.c >= b.o;
+      ctx.strokeStyle = up ? "#ff5a5a" : "#2ecc71";
+      ctx.fillStyle = up ? "#ff5a5a" : "#2ecc71";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x(i), y(b.h)); ctx.lineTo(x(i), y(b.l)); ctx.stroke();
+      const top = y(Math.max(b.o, b.c)), bot = y(Math.min(b.o, b.c));
+      ctx.strokeRect(x(i) - bw / 2, top, bw, Math.max(1.5, bot - top));
+    });
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("遮天蔽日·預知" + ghost.length + "根", padL + 4, padT + 12);
+    ctx.restore();
+  }
   // MACD 面板
   if (showMacd && macdH > 16) {
     const ema = (n) => {
@@ -3149,6 +3176,7 @@ function drawEquity() {
 
 /* ---------- 交易畫面渲染 ---------- */
 function renderTrade() {
+  updateForesightBtn();
   if (!S) return;
   const price = curPrice();
   const baseRef = S.mode === "swing" ? S.bars[S.idx - 1].c : S.prevClose;
@@ -3301,19 +3329,39 @@ function togglePlay() {
   }, interval / playSpeed);
 }
 
+function useForesight() {
+  if (!S || S.finished) return;
+  if ((save.entitlements.foresight || 0) <= 0) { el("tradeMsg").textContent = "沒有遮天蔽日，先到商店購買。"; return; }
+  if (S.idx >= S.bars.length - 1) { el("tradeMsg").textContent = "已是最後一根，無法預知。"; return; }
+  save.entitlements.foresight--;
+  S.foresightUntil = Math.min(S.bars.length - 1, S.idx + 10);
+  persist();
+  el("tradeMsg").textContent = "遮天蔽日發動：預知後 " + (S.foresightUntil - S.idx) + " 根K線（剩 " + save.entitlements.foresight + "）";
+  updateForesightBtn();
+  drawChart();
+}
+function updateForesightBtn() {
+  const b = el("foresightBtn");
+  if (!b) return;
+  const n = save.entitlements.foresight || 0;
+  b.textContent = "🔮 遮天蔽日" + (n ? "（" + n + "）" : "");
+  b.classList.toggle("hidden", n <= 0 && !(S && S.foresightUntil > S.idx));
+}
+
 /* ---------- 商店與戰績 ---------- */
 function renderShop() {
   const box = el("shopList");
   box.innerHTML = "";
   for (const item of SHOP_ITEMS) {
-    const owned = item.id === "vip" ? isVip() : !!save.entitlements[item.id];
+    const owned = item.consumable ? false : !!save.entitlements[item.id];
+    const have = item.consumable ? (save.entitlements[item.id] || 0) : 0;
     const row = document.createElement("div");
     row.className = "shop-row";
     row.innerHTML = "<span><strong>" + item.name + "</strong><br><span class=\"muted small\">" + item.desc +
       (item.priceTwd ? " · 正式價 NT$" + item.priceTwd : "") + "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = owned ? "已開通" : item.coins + " 啾吉幣";
+    b.textContent = owned ? "已開通" : (item.coins + " 啾吉幣" + (have ? "（持有 " + have + "）" : ""));
     b.disabled = owned;
     b.addEventListener("click", () => buyItem(item));
     row.appendChild(b);
@@ -3326,10 +3374,10 @@ function buyItem(item) {
     return;
   }
   save.coins -= item.coins;
-  if (item.id === "vip") save.entitlements.vip = Date.now() + 30 * 24 * 3600 * 1000;
+  if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
   persist();
-  el("shopMsg").textContent = "已開通：" + item.name;
+  el("shopMsg").textContent = item.consumable ? "已購入：" + item.name + "（持有 " + save.entitlements[item.id] + "）" : "已開通：" + item.name;
   renderShop();
   renderLobby();
 }
@@ -3448,6 +3496,7 @@ function bindEvents() {
     el("qtyInput").value = q + 100;
     updateEstimate();
   });
+  const fb = el("foresightBtn"); if (fb) fb.addEventListener("click", useForesight);
   el("buyBtn").addEventListener("click", () => {
     if (!S) return;
     if (S.me.qty < 0) myTrade("cover");

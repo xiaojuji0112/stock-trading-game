@@ -1302,3 +1302,7 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 .avatar-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .avatar-grid button { font-size: 24px; padding: 8px 0; }
 @media (max-width: 480px) { .avatar-grid { grid-template-columns: repeat(6, 1fr); } }
+
+/* ===== v18 商店道具 ===== */
+.foresight-btn { background: #6b4fd8; color: #fff; border: none; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.foresight-btn.hidden { display: none; }
