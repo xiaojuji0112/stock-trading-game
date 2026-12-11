@@ -1296,3 +1296,17 @@ main { width: 100%; box-sizing: border-box; }
   #leaderboardList { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
   #leaderboardList .board-row { flex: 1 1 auto; align-items: center; }
 }
+
+/* ===== v20.6 生涯卡統計格＋任務頁並排 ===== */
+.ri-grid { display: none; }
+@media (min-width: 1024px) {
+  #lobbyScreen #lobbyChallengePage { flex-direction: row !important; }
+  .career-card .run-info { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .ri-main { font-size: 18px; text-align: center; padding: 10px 0 14px; }
+  .ri-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1 1 auto; }
+  .ri-stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px; }
+  .ri-stat em { font-style: normal; color: var(--muted); font-size: 13px; }
+  .ri-stat b { font-size: 22px; }
+  #lobbyChallengePage > .card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  #missionList { flex: 1 1 auto; }
+}
