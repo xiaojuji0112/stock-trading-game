@@ -1250,3 +1250,13 @@ body:has(#resultScreen:not(.hidden)) .footer { display: block !important; }
 .pnl-strip, .pnl-strip > *, .margin-row, .margin-row > * { min-width: 0; }
 .pnl-strip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-head, .bar-info { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== v20.2 橫向溢出根除 ===== */
+html, body { overflow-x: hidden; max-width: 100vw; }
+main { width: 100%; box-sizing: border-box; }
+.trade-layout { grid-template-columns: minmax(0, 1fr) !important; }
+.bottom-controls { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; width: 100%; }
+.bottom-controls button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.big-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.qty-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto !important; }
+.chart-wrap canvas { max-width: 100%; }
