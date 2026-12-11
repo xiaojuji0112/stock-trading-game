@@ -1293,3 +1293,8 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .trade-list { text-align: left; font-size: 12.5px; max-height: 130px; overflow-y: auto; background: rgba(255,255,255,.04); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
 .trade-list h4 { margin: 2px 0 4px; font-size: 13px; }
 .trade-row { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+
+.result-card canvas#equityChart { height: 110px; }
+#reviewChart { height: 150px; }
+.result-card { min-height: 0; }
+.trade-list { max-height: 120px; }

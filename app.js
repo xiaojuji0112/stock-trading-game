@@ -3376,6 +3376,7 @@ function finishSession() {
   if (S.finished) return;
   stopPlay();
   const price = curPrice();
+  if (S.me.qty !== 0) logLine(progressLabel() + " 結算平倉 " + Math.abs(S.me.qty) + " 股 @ " + fmtPrice(price));
   flatAll(S.me, price, true);
   S.finished = true;
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -4041,7 +4042,7 @@ function drawReview() {
   ctx.strokeStyle = "rgba(255,209,102,.85)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
   ctx.beginPath(); ctx.moveTo(X(bi), Y(cs[bi])); ctx.lineTo(X(bj), Y(cs[bj])); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = "#ffd166"; ctx.font = "10px sans-serif";
-  ctx.fillText("最佳買", X(bi) - 10, Y(cs[bi]) + 14); ctx.fillText("最佳賣", X(bj) - 10, Y(cs[bj]) - 5);
+  ctx.fillText("最佳買", Math.max(2, Math.min(X(bi) - 10, w - 36)), Y(cs[bi]) + 14); ctx.fillText("最佳賣", Math.max(2, Math.min(X(bj) - 10, w - 36)), Y(cs[bj]) - 5);
   // K線（簡化蠟燭）
   const bw = Math.max(1.5, (w - 12) / bars.length * 0.6);
   bars.forEach((b, i) => {
@@ -4057,7 +4058,7 @@ function drawReview() {
     const buySide = mk.side === "buy" || mk.side === "marginBuy" || mk.side === "cover";
     ctx.fillStyle = buySide ? "#ff5a5a" : "#2ecc71";
     ctx.font = "bold 11px sans-serif";
-    ctx.fillText(buySide ? "▲買" : "▼賣", X(i) - 8, buySide ? Y(bars[i].l) + 13 : Y(bars[i].h) - 4);
+    ctx.fillText(buySide ? "▲買" : "▼賣", Math.max(2, Math.min(X(i) - 8, w - 30)), buySide ? Y(bars[i].l) + 13 : Y(bars[i].h) - 4);
   }
   // 覆盤統計
   const pnlAmt = equityOf(S.me, curPrice()) - S.startCash;
