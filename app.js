@@ -38,6 +38,46 @@ const SECTOR_POOL = [
   { sector: "醫療器材", suffix: "醫材" }, { sector: "電動車", suffix: "電車" },
   { sector: "遊戲娛樂", suffix: "遊戲" }, { sector: "餐飲", suffix: "餐飲" }
 ];
+
+// K線型態庫：每檔股票帶一種型態，決定波段走勢階段與當沖日型傾向
+const PATTERNS = [
+  { name: "主升段", phases: [[0.3, 0.001, 0.9], [0.8, 0.0042, 1.1], [1, -0.0008, 1.2]], day: { trendUp: 3, gapGo: 2 } },
+  { name: "主跌段", phases: [[0.3, -0.001, 0.9], [0.8, -0.0042, 1.1], [1, 0.0008, 1.2]], day: { trendDown: 3, invV: 2 } },
+  { name: "拉高出貨", phases: [[0.55, 0.0038, 1.0], [1, -0.0045, 1.4]], day: { invV: 3, trendDown: 2 } },
+  { name: "底部翻揚", phases: [[0.4, -0.0022, 1.0], [0.6, 0.0002, 0.7], [1, 0.0038, 1.1]], day: { vReversal: 3, trendUp: 2 } },
+  { name: "箱型震盪", phases: [[1, 0, 0.9, 1.0, 0.06]], day: { range: 4, choppy: 2 } },
+  { name: "三角收斂突破", phases: [[0.7, 0.0002, 0.55, 1.0, 0.03], [1, 0.0045, 1.5]], day: { gapGo: 3, trendUp: 2 } },
+  { name: "假突破", phases: [[0.45, 0.0005, 0.8], [0.6, 0.004, 1.3], [1, -0.0038, 1.3]], day: { invV: 3, choppy: 2 } },
+  { name: "V轉反彈", phases: [[0.35, -0.0045, 1.3], [0.7, 0.0045, 1.3], [1, 0.0005, 0.9]], day: { vReversal: 4 } },
+  { name: "倒V反轉", phases: [[0.35, 0.0045, 1.3], [0.7, -0.0045, 1.3], [1, -0.0005, 0.9]], day: { invV: 4 } },
+  { name: "緩漲慢牛", phases: [[1, 0.0016, 0.75]], day: { trendUp: 3, range: 1 } },
+  { name: "緩跌陰跌", phases: [[1, -0.0016, 0.75]], day: { trendDown: 3, range: 1 } },
+  { name: "暴漲暴跌", phases: [[0.25, 0.004, 1.8], [0.5, -0.004, 1.8], [0.75, 0.004, 1.8], [1, -0.003, 1.8]], day: { choppy: 4, vReversal: 2, invV: 2 } },
+  { name: "跳空缺口", phases: [[1, 0.0018, 1.2]], gap: 2.2, day: { gapGo: 4 } },
+  { name: "連續漲停", phases: [[0.5, 0.001, 0.9], [0.75, 0.007, 1.2], [1, -0.001, 1.1]], day: { gapGo: 3, trendUp: 2 } },
+  { name: "洗盤震盪", phases: [[1, 0.0003, 1.6, 1.05, 0.045]], day: { choppy: 4, range: 2 } },
+  { name: "頭肩頂", phases: [[0.3, 0.003, 1.0], [0.45, -0.0015, 0.9], [0.65, 0.0028, 1.0], [0.8, -0.0012, 0.9], [1, -0.004, 1.3]], day: { invV: 3, trendDown: 2 } },
+  { name: "雙底", phases: [[0.3, -0.003, 1.1], [0.5, 0.002, 0.9], [0.7, -0.0022, 0.9], [1, 0.0038, 1.1]], day: { vReversal: 3, trendUp: 2 } },
+  { name: "雙頭", phases: [[0.3, 0.003, 1.1], [0.5, -0.002, 0.9], [0.7, 0.0022, 0.9], [1, -0.0038, 1.1]], day: { invV: 3, trendDown: 2 } },
+  { name: "平台突破", phases: [[0.6, 0.0001, 0.6, 1.0, 0.04], [1, 0.0042, 1.3]], day: { gapGo: 3, trendUp: 2 } },
+  { name: "急殺反彈", phases: [[0.2, 0.0005, 0.9], [0.32, -0.008, 1.6], [0.6, 0.0035, 1.2], [1, 0.0005, 0.9]], day: { vReversal: 4 } },
+  { name: "高檔盤整", phases: [[0.3, 0.0035, 1.1], [1, 0.0001, 0.7, 1.35, 0.05]], day: { range: 3, invV: 1 } },
+  { name: "低檔盤整", phases: [[0.3, -0.0035, 1.1], [1, -0.0001, 0.7, 0.72, 0.05]], day: { range: 3, vReversal: 1 } },
+  { name: "階梯上漲", phases: [[0.25, 0.003, 0.8], [0.4, 0, 0.6, 1.1, 0.04], [0.65, 0.003, 0.8], [0.8, 0, 0.6, 1.25, 0.04], [1, 0.003, 0.8]], day: { trendUp: 3 } },
+  { name: "階梯下跌", phases: [[0.25, -0.003, 0.8], [0.4, 0, 0.6, 0.92, 0.04], [0.65, -0.003, 0.8], [0.8, 0, 0.6, 0.8, 0.04], [1, -0.003, 0.8]], day: { trendDown: 3 } }
+];
+function patternOf(stock) {
+  return PATTERNS[stock.pattern ?? 0] || PATTERNS[0];
+}
+function patternPhase(stock, t) {
+  const pat = patternOf(stock);
+  for (const ph of pat.phases) {
+    if (t <= ph[0]) return { drift: ph[1], vol: ph[2], anchorMult: ph[3] ?? null, anchorK: ph[4] ?? 0 };
+  }
+  const last = pat.phases[pat.phases.length - 1];
+  return { drift: last[1], vol: last[2], anchorMult: last[3] ?? null, anchorK: last[4] ?? 0 };
+}
+
 function generateStock(rng, usedNames, usedIds) {
   const sec = SECTOR_POOL[Math.floor(rng() * SECTOR_POOL.length)];
   let name = "";
@@ -65,19 +105,25 @@ function generateStock(rng, usedNames, usedIds) {
   else if (vol <= 0.014) { tag = "低波動"; tagClass = "calm"; }
   else if (vol <= 0.02) { tag = "穩健"; tagClass = "calm"; }
   else { tag = "景氣循環"; tagClass = ""; }
-  return { id, name, sector: sec.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, tag, tagClass };
+  const pattern = Math.floor(rng() * PATTERNS.length);
+  const trendStrength = Math.round((0.6 + rng() * 0.9) * 100) / 100;
+  return { id, name, sector: sec.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, pattern, trendStrength, tag, tagClass };
 }
 function generateMarket(seed) {
   const rng = mulberry32(seed >>> 0);
   const usedNames = new Set(), usedIds = new Set();
   const out = [];
-  for (let i = 0; i < 8; i++) out.push(generateStock(rng, usedNames, usedIds));
+  for (let i = 0; i < 240; i++) out.push(generateStock(rng, usedNames, usedIds));
   return out;
 }
 function currentStocks() {
   return (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
 }
 function ensureMarket() {
+  if (save.market && save.market.length && save.market.length < 240 && save.marketSeed) {
+    save.market = generateMarket(save.marketSeed);
+    persist();
+  }
   if (!save.market || !save.market.length) {
     save.marketSeed = (Math.floor(Math.random() * 2147483647) ^ hashSeed((save.profile && save.profile.name) || "guest")) >>> 0;
     save.market = generateMarket(save.marketSeed);
@@ -169,6 +215,8 @@ function genSwingBars(stock, seed) {
   const total = SWING_WARMUP + SWING_DAYS;
   const bars = [];
   let price = stock.base * (0.85 + rng() * 0.3);
+  const startPrice = price;
+  const pat = patternOf(stock);
   let regime = 0; // -1 空頭 0 盤整 1 多頭
   let regimeLeft = 0;
   let volMul = 1;
@@ -182,8 +230,11 @@ function genSwingBars(stock, seed) {
       volMul = 0.7 + rng() * 0.9;
     }
     regimeLeft--;
-    const drift = stock.drift + regime * 0.0035;
-    let ret = drift + gauss(rng) * stock.vol * volMul;
+    const t = i / total;
+    const ph = patternPhase(stock, t);
+    const drift = stock.drift * 0.4 + regime * 0.0016 + ph.drift * (stock.trendStrength ?? 1);
+    let ret = drift + gauss(rng) * stock.vol * volMul * ph.vol;
+    if (ph.anchorMult) ret += clamp(Math.log(startPrice * ph.anchorMult / price) * ph.anchorK, -0.02, 0.02);
     // 事件日：財報/消息造成跳空
     let event = null;
     if (i >= SWING_WARMUP && rng() < 0.045) {
@@ -193,7 +244,7 @@ function genSwingBars(stock, seed) {
     }
     ret = clamp(ret, -0.099, 0.099);
     const prevClose = price;
-    const gap = clamp(gauss(rng) * stock.vol * 0.35 + ret * 0.35, -0.06, 0.06);
+    const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, -0.06, 0.06);
     const open = roundTick(prevClose * (1 + gap));
     const close = roundTick(prevClose * (1 + ret));
     const hiBase = Math.max(open, close);
@@ -214,7 +265,8 @@ function genDayBars(stock, seed) {
   const prevClose = roundTick(stock.base * (0.92 + rng() * 0.16));
   const dayTypes = ["trendUp", "trendDown", "range", "vReversal", "invV", "gapGo", "choppy"];
   const bias = stock.bullBias ?? 0.5;
-  const weights = dayTypes.map(t => (t === "trendUp" || t === "gapGo" || t === "vReversal") ? 0.6 + bias : (t === "trendDown" || t === "invV") ? 1.6 - bias : 1);
+  const patDay = patternOf(stock).day || {};
+  const weights = dayTypes.map(t => ((t === "trendUp" || t === "gapGo" || t === "vReversal") ? 0.6 + bias : (t === "trendDown" || t === "invV") ? 1.6 - bias : 1) * (patDay[t] ?? 1));
   let pick = rng() * weights.reduce((a, b) => a + b, 0);
   let type = dayTypes[0];
   for (let i = 0; i < dayTypes.length; i++) { pick -= weights[i]; if (pick <= 0) { type = dayTypes[i]; break; } }
@@ -514,6 +566,9 @@ function startSession(mode) {
   if (mode) lobbyMode = mode;
   const list = currentStocks();
   let stock = list[Math.floor(Math.random() * list.length)];
+  if (list.length > 1 && stock.id === save.lastStockId) stock = list[(list.indexOf(stock) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length];
+  save.lastStockId = stock.id;
+  persist();
   lobbyStockId = stock.id;
   const seedText = el("seedInput").value.trim();
   let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
