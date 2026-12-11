@@ -2873,7 +2873,7 @@ function renderLeaderboard() {
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
       '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
-      '<span class="board-cap">' + (bm === "capital" ? fmt(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
+      '<span class="board-cap">' + (bm === "capital" ? fmtWan(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
   const acc = loadAccounts();
@@ -2888,7 +2888,7 @@ function renderLeaderboard() {
     '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
     '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
-    '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
+    '<span class="board-cap">' + fmtWan(r.capital) + '</span></div>'); }).join("");
 }
 
 const TUTORIAL_STEPS = [
@@ -4411,7 +4411,7 @@ function bindEvents() {
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
       '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
-      '<span class="board-cap">' + fmt(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
+      '<span class="board-cap">' + fmtWan(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
     el("boardModal").classList.remove("hidden");
   });
   el("boardCloseBtn") && el("boardCloseBtn").addEventListener("click", () => el("boardModal").classList.add("hidden"));
