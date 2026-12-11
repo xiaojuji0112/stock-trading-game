@@ -752,7 +752,7 @@ function dailyVipBonus() {
 // ===== 帳號庫與排行榜（本機帳號 + 示範帳號；真人後端上線後改讀伺服器） =====
 
 /* ---------- 雲端帳號與真人排行榜（Supabase） ---------- */
-const CLOUD = { url: "", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
+const CLOUD = { url: "https://wiapcbyxpvulkozcjslc.supabase.co", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
 let sb = null, cloudUser = null, cloudRows = null;
 function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
 function cloudInit() {

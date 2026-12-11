@@ -27,3 +27,7 @@ create policy "own profile update" on public.profiles
   for update using (auth.uid() = id);
 
 create index if not exists profiles_capital_idx on public.profiles (capital desc);
+
+-- 補上 API 角色權限（新版 publishable key 需要）
+grant select on public.profiles to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
