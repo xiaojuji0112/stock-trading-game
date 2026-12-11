@@ -1704,3 +1704,10 @@ body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; 
   body.playing .chart-card { flex: 1 1 auto; }
   body.playing .side-col { width: 360px; }
 }
+
+/* ===== v68 底部控制列均分 ===== */
+.bottom-controls { display: flex; gap: 6px; }
+.bottom-controls > button, .bottom-controls > .seg { flex: 1 1 0; }
+.bottom-controls #finishBtn { margin-left: 0; }
+.bottom-controls .seg { display: flex; }
+.bottom-controls .seg button { flex: 1 1 0; }
