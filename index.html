@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261211-86">
+<link rel="stylesheet" href="style.css?v=20261211-87">
 </head>
 <body>
 <header class="topbar">
@@ -102,7 +102,7 @@
       <div class="option-row">
         <div>
           <div class="field-label">起始資金</div>
-          <div class="cash-fixed">每場固定 <strong>100 萬</strong> 起跑（闖關模式以滾存資產為準）</div>
+          <div class="cash-fixed">起始 <strong>100 萬</strong>，每場結算後資產帶入下一關；破產可重置 100 萬</div>
         </div>
         <div>
           <div class="field-label">對決模式</div>
@@ -125,11 +125,8 @@
       </div>
       <div class="run-section">
         <div class="run-head">
-          <span class="field-label">闖關模式 · 資產滾存</span>
-          <div class="seg" id="runSeg">
-            <button type="button" data-run="off" class="active">一般模式</button>
-            <button type="button" data-run="on">闖關模式</button>
-          </div>
+          <span class="field-label">個人資產 · 關卡滾存</span>
+          <button id="resetCapitalBtn" class="ghost-btn small-btn" type="button">重置資產</button>
         </div>
         <div id="runInfo" class="run-info"></div>
       </div>
@@ -291,7 +288,8 @@
       <div id="resultDuel"></div>
       <div id="resultRewards" class="rewards"></div>
       <div class="result-actions">
-        <button id="againBtn" class="primary-btn big" type="button">再來一場（新行情）</button>
+        <button id="againBtn" class="primary-btn big" type="button">下一關（新行情）</button>
+        <button id="resultResetBtn" class="ghost-btn big hidden" type="button">破產重置 100 萬</button>
         <button id="shareBtn" class="ghost-btn big" type="button">複製戰績分享</button>
         <button id="backLobbyBtn" class="ghost-btn big" type="button">回大廳</button>
       </div>
@@ -339,6 +337,6 @@
 </div>
 
 <footer class="footer">啾吉股海人生 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-86"></script>
+<script src="app.js?v=20261211-87"></script>
 </body>
 </html>

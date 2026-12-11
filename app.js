@@ -442,8 +442,9 @@ function renderLobby() {
   el("statRating").textContent = save.rating + "（" + ratingTier(save.rating) + "）";
   const run = save.run;
   el("runInfo").innerHTML = run.finished
-    ? "上次闖關結束於第 " + run.stage + " 關，最高 " + fmt(run.best) + "，點波段場或當沖場以 100 萬重來。"
-    : "第 " + (run.stage + 1) + " 關 · 資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 最高 " + fmt(run.best);
+    ? "已破產（第 " + run.stage + " 關 · 最高 " + fmt(run.best) + "），點「重置資產」回到 100 萬。"
+    : "第 " + (run.stage + 1) + " 關 · 個人資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 最高 " + fmt(run.best);
+  el("resetCapitalBtn").classList.toggle("reset-alert", run.finished);
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
     (save.daily.date === ds.key && save.daily.ret !== null
@@ -583,8 +584,11 @@ function startSession(mode) {
     blind = true;
     lobbyMode = "swing";
     sessionCash = 1000000;
-  } else if (lobbyRun) {
-    if (save.run.finished) { save.run = { stage: 0, capital: 1000000, best: save.run.best, bestStage: save.run.bestStage, finished: false }; }
+  } else {
+    if (save.run.finished) {
+      el("lobbyMsg").textContent = "你已破產，請先點「重置資產」回到 100 萬再開始。";
+      return;
+    }
     sessionCash = save.run.capital;
   }
   let bars, startIdx, events = {}, prevClose = null;
@@ -609,7 +613,7 @@ function startSession(mode) {
     startIdx,
     total: bars.length,
     startCash: sessionCash,
-    isRun: lobbyRun && !isDaily,
+    isRun: !isDaily,
     isDaily,
     me: newAccount(sessionCash),
     opp: null,
@@ -908,11 +912,11 @@ function finishSession() {
     save.run.capital = Math.round(finalEq);
     if (save.run.capital > save.run.best) save.run.best = save.run.capital;
     if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
-    if (save.run.capital < 100000) {
+    if (save.run.capital < 10000) {
       save.run.finished = true;
-      runNote = "闖關結束：第 " + save.run.stage + " 關資產跌破 10 萬，回到 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
+      runNote = "破產：第 " + save.run.stage + " 關結算資產 " + fmt(save.run.capital) + "，低於 1 萬。可重置 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
     } else {
-      runNote = "闖關第 " + save.run.stage + " 關完成，資產滾存為 " + fmt(save.run.capital) + "（" + milestoneOf(save.run.capital) + "），下一關繼續。";
+      runNote = "第 " + save.run.stage + " 關完成，個人資產滾存為 " + fmt(save.run.capital) + "（" + milestoneOf(save.run.capital) + "），下一關以此資產開始。";
     }
   }
   // 每日挑戰記錄
@@ -926,6 +930,7 @@ function finishSession() {
       dailyNote = "每日挑戰練習完成（今日正式成績 " + pct(save.daily.ret) + " 已記錄，不覆寫）。";
     }
   }
+  el("resultResetBtn").classList.toggle("hidden", !(S.isRun && save.run.finished));
   S._extraNotes = [runNote, dailyNote, ratingDelta ? "段位積分 " + (ratingDelta > 0 ? "+" : "") + ratingDelta + "，目前 " + save.rating + "（" + ratingTier(save.rating) + "）" : "", S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; if (duelWin) coins += 50; }
   save.coins += coins;
@@ -1415,7 +1420,22 @@ function bindEvents() {
     lobbyDuel = v;
     if (v !== "off") el("blindToggle").checked = true; // 對決預設盲測，純比盤感
   });
-  segBind("runSeg", "run", v => { lobbyRun = v === "on"; });
+  let resetArmed = false;
+  function resetCapital() {
+    save.run = { stage: 0, capital: 1000000, best: save.run.best, bestStage: save.run.bestStage, finished: false };
+    persist();
+    resetArmed = false;
+    el("resetCapitalBtn").textContent = "重置資產";
+    renderLobby();
+    el("lobbyMsg").textContent = "資產已重置為 100 萬，從第 1 關重新開始。";
+  }
+  el("resetCapitalBtn").addEventListener("click", () => {
+    if (save.run.finished || resetArmed) { resetCapital(); return; }
+    resetArmed = true;
+    el("resetCapitalBtn").textContent = "確定重置？再按一次";
+    setTimeout(() => { resetArmed = false; el("resetCapitalBtn").textContent = "重置資產"; }, 3000);
+  });
+  el("resultResetBtn").addEventListener("click", () => { resetCapital(); enterLobby(); });
   el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession("swing"); });
   el("regenMarketBtn").addEventListener("click", () => {
     save.marketSeed = Math.floor(Math.random() * 2147483647) >>> 0;
