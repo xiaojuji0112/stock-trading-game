@@ -568,7 +568,8 @@ function startSession() {
     el("duelMeName").textContent = save.profile.name;
     el("duelOppName").textContent = S.oppCfg.avatar + " " + S.oppCfg.name;
   }
-  el("eventBox").textContent = "市場消息：目前無重大消息";
+  el("eventBox").textContent = "";
+  el("eventBox").classList.add("hidden");
   logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K") + "，情境代碼 " + S.seedLabel);
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
@@ -810,7 +811,9 @@ function trackEquity(acc) {
   if (dd > acc.maxDD) acc.maxDD = dd;
 }
 function showEvent(text) {
-  el("eventBox").textContent = text;
+  const b = el("eventBox");
+  b.textContent = text;
+  b.classList.remove("hidden");
 }
 
 function finishSession() {
@@ -1036,7 +1039,7 @@ function drawChart() {
     line(dea, "#6ee7ff");
     ctx.fillStyle = "#8fa0c9";
     ctx.font = "11px sans-serif";
-    ctx.fillText("MACD", w - padR + 6, midY + 4);
+    ctx.fillText("MACD", padL + 4, midY + 4);
   }
   // 買賣標記
   for (const mk of S.markers) {
@@ -1184,7 +1187,7 @@ function renderTrendInfo() {
       const d = (maNow / maPrev - 1) * 100;
       if (d > 0.15) slope = "上揚"; else if (d < -0.15) slope = "下彎";
     }
-    text = "價格在趨勢線" + (above ? "上方" : "下方") + "第 " + streak + " " + unit + "，距離 " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "%，趨勢線" + slope + "。";
+    text = "趨勢線" + (above ? "上方" : "下方") + "第" + streak + unit + " · " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "% · " + slope;
   }
   if (save.stats.winStreak >= 2) text = "🔥 " + save.stats.winStreak + " 連勝中 · " + text;
   el("trendInfo").textContent = text;
