@@ -1207,3 +1207,16 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #createScreen .primary-btn.big { padding: 9px; }
   #createScreen .field-label { margin: 6px 0 3px; font-size: 12.5px; }
 }
+
+/* ===== v19.8 手機創角壓縮 ===== */
+@media (max-width: 767px) {
+  #createScreen .avatar-grid { grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  #createScreen .avatar-grid button { font-size: 17px; padding: 2px 0; }
+  #createScreen .card > .muted { display: none; }
+  #createScreen .auth-box { margin-top: 6px; }
+  #createScreen .auth-box input { padding: 6px 9px; margin-bottom: 5px; }
+  #createScreen .auth-btns button { padding: 7px; }
+  #createScreen h2 { font-size: 17px; }
+  #createScreen input[type="text"] { padding: 7px 10px; }
+  #createScreen .primary-btn.big { padding: 8px; font-size: 15px; }
+}
