@@ -1286,3 +1286,13 @@ main { width: 100%; box-sizing: border-box; }
   #challengePage > .card { flex: 1 1 0; min-width: 0; }
   #missionList { grid-template-columns: 1fr; }
 }
+
+/* ===== v20.5 桌面大廳內容填滿 ===== */
+@media (min-width: 1024px) {
+  #lobbyScreen #challengePage { flex-direction: row !important; }
+  .career-card { display: flex; flex-direction: column; justify-content: space-evenly; }
+  .career-card .player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .board-card { display: flex; flex-direction: column; }
+  #leaderboardList { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
+  #leaderboardList .board-row { flex: 1 1 auto; align-items: center; }
+}
