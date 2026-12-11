@@ -1735,3 +1735,10 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .unified-panel .bottom-controls { width: 100% !important; }
 .unified-panel .bottom-controls .seg { display: flex !important; width: 100%; }
 .unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; }
+
+/* ===== v74 面板子元素撐滿 ===== */
+.unified-panel { align-items: stretch !important; }
+.unified-panel > * { width: 100%; box-sizing: border-box; }
+.unified-panel .bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; width: 100% !important; }
+.unified-panel .bottom-controls .seg { flex: 1 1 0 !important; display: flex !important; }
+.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
