@@ -1149,3 +1149,7 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .margin-row .estimate, #tradeEstimate { font-size: 10.5px; letter-spacing: -0.2px; }
   #repayBtn { padding: 3px 6px; font-size: 11px; }
 }
+
+/* ===== v14.1 經驗旁重置鈕 ===== */
+.tier-row { display: flex; align-items: center; gap: 8px; }
+.tier-row #resetCapitalBtn { padding: 3px 10px; font-size: 12px; }
