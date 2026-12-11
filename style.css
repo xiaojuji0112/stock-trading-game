@@ -1665,3 +1665,7 @@ main { height: auto !important; }
 .avatar-img { width: 1.5em; height: 1.5em; border-radius: 50%; object-fit: cover; vertical-align: -0.4em; }
 #playerAvatar .avatar-img { width: 100%; height: 100%; }
 .avatar-grid button .avatar-img { width: 44px; height: 44px; }
+
+/* ===== v62 大廳頭像尺寸 ===== */
+.player-avatar { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none; }
+.player-avatar .avatar-img, .player-avatar .avatar-svg { width: 44px; height: 44px; }
