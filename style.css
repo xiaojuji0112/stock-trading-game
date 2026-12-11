@@ -1498,3 +1498,7 @@ main { width: 100%; box-sizing: border-box; }
 .big-price.limit-down, .change.limit-down { color: #22c55e !important; text-shadow: 0 0 8px rgba(34,197,94,.55); }
 .trend-overlay.limit-up { background: rgba(255,59,48,.85) !important; color: #fff !important; font-weight: 800; }
 .trend-overlay.limit-down { background: rgba(22,163,74,.85) !important; color: #fff !important; font-weight: 800; }
+
+/* ===== v35 完整排行榜 ===== */
+.board-full { overflow-y: auto; max-height: 62vh; display: flex; flex-direction: column; gap: 2px; }
+#boardMoreBtn { margin-top: 6px; width: 100%; }

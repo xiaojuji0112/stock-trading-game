@@ -2467,6 +2467,7 @@ function renderLeaderboard() {
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows.slice(0, 5);
     if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
+    window.__boardRows = rows;
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
@@ -3686,6 +3687,17 @@ function bindEvents() {
   el("zoomInBtn") && el("zoomInBtn").addEventListener("click", () => zoomView(0.7));
   el("zoomOutBtn") && el("zoomOutBtn").addEventListener("click", () => zoomView(1.4));
   el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
+
+  el("boardMoreBtn") && el("boardMoreBtn").addEventListener("click", () => {
+    const rows = window.__boardRows || [];
+    el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
+      '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
+      '<span class="board-rank">' + (i + 1) + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+      '<span class="board-cap">' + fmt(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
+    el("boardModal").classList.remove("hidden");
+  });
+  el("boardCloseBtn") && el("boardCloseBtn").addEventListener("click", () => el("boardModal").classList.add("hidden"));
 
   el("againBtn").addEventListener("click", () => { startSession(); });
   el("backLobbyBtn").addEventListener("click", enterLobby);
