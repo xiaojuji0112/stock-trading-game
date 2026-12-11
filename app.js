@@ -2577,9 +2577,9 @@ function genSwingBars(stock, seed) {
       ret += shock;
       event = shock > 0 ? "利多消息，股價跳空走高" : "利空消息，股價跳空走低";
     }
-    ret = clamp(ret, -0.099, 0.099);
+    ret = clamp(ret, stock.emerging ? -0.35 : -0.099, stock.emerging ? 0.35 : 0.099);
     const prevClose = price;
-    const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, -0.06, 0.06);
+    const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, stock.emerging ? -0.15 : -0.06, stock.emerging ? 0.15 : 0.06);
     const open = roundTick(prevClose * (1 + gap));
     const close = roundTick(prevClose * (1 + ret));
     const hiBase = Math.max(open, close);
@@ -2607,7 +2607,7 @@ function genDayBars(stock, seed) {
   for (let i = 0; i < dayTypes.length; i++) { pick -= weights[i]; if (pick <= 0) { type = dayTypes[i]; break; } }
   const bars = [];
   let price = prevClose * (1 + clamp(gauss(rng) * 0.012, -0.04, 0.04)); // 開盤跳空
-  const limitUp = prevClose * 1.1, limitDown = prevClose * 0.9;
+  const limitUp = prevClose * (stock.emerging ? 3 : 1.1), limitDown = prevClose * (stock.emerging ? 0.3 : 0.9);
   const dayDrift = { trendUp: 0.045, trendDown: -0.045, range: 0, vReversal: 0.01, invV: -0.01, gapGo: 0.03, choppy: 0 }[type];
   let momentum = 0;
   for (let i = 0; i < DAY_BARS; i++) {
@@ -2620,7 +2620,7 @@ function genDayBars(stock, seed) {
     momentum = momentum * 0.72 + gauss(rng) * stock.vol * 0.16 * uShape;
     let ret = dayDrift / DAY_BARS + shape / DAY_BARS * 3 + momentum + gauss(rng) * stock.vol * 0.1 * uShape;
     if (i === 0) ret += (price / prevClose - 1) * 0.4;
-    ret = clamp(ret, -0.035, 0.035);
+    ret = clamp(ret, stock.emerging ? -0.08 : -0.035, stock.emerging ? 0.08 : 0.035);
     const open = roundTick(price);
     let close = roundTick(price * (1 + ret));
     close = clamp(close, roundTick(limitDown), roundTick(limitUp));
@@ -3269,6 +3269,7 @@ function flatAll(acc, price, isMe) {
 
 function limitState() {
   if (!S) return null;
+  if (S.stock && S.stock.emerging) return null;
   const price = curPrice();
   const ref = S.mode === "day" ? S.prevClose : (S.idx > 0 ? S.bars[S.idx - 1].c : S.bars[0].o);
   if (!ref) return null;
@@ -3704,7 +3705,7 @@ function renderTrade() {
   const price = curPrice();
   const baseRef = S.mode === "swing" ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
-  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id;
+  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·無漲跌幅限制）" : "");
   el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : "當沖場 · 5分K") +
     " · " + progressLabel() + " · 情境 " + S.seedLabel;
   el("tradePrice").textContent = fmtPrice(price);
