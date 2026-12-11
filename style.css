@@ -1228,3 +1228,11 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #createScreen .auth-box { order: 8; }
   #createError { order: 9; }
 }
+
+/* ===== v19.10 手機創角版面協調 ===== */
+@media (max-width: 767px) {
+  #createScreen .card { justify-content: space-between; gap: 4px; }
+  #createScreen .avatar-grid button { aspect-ratio: 1 / 1; max-height: 54px; width: 100%; }
+  #createScreen .avatar-grid { flex: none; }
+  #createScreen .auth-box { margin-top: 0; }
+}
