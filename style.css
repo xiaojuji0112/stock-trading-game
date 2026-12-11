@@ -1301,3 +1301,6 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 
 .board-list { padding: 0 2px; box-sizing: border-box; }
 .board-row { box-sizing: border-box; }
+#resultScreen .result-card { overflow-y: auto !important; }
+.result-card > * { flex: none; }
+.trade-list { flex: none; }
