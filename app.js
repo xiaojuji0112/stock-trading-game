@@ -3,7 +3,49 @@
    原創設計：程式、美術與文案皆為原創；帳號與排行榜由 Supabase 雲端處理。 */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
 
-const AVATARS = ["🐰", "🐂", "🐻", "🦊", "🐯", "🦁", "🐱", "🐶", "🐼", "🐨", "🐷", "🐸", "🐵", "🐔", "🦉", "🐢", "🐍", "🦓", "🐙", "🦈", "🐳", "🦅", "🐺", "🦌", "🐘", "🦒", "🦩", "🐝", "🦋", "🦛", "🦏", "🐊"];
+const AVATARS = ["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12", "🐰", "🐂", "🐻", "🦊", "🐯", "🦁", "🐱", "🐶", "🐼", "🐨", "🐷", "🐸", "🐵", "🐔", "🦉", "🐢", "🐍", "🦓", "🐙", "🦈", "🐳", "🦅", "🐺", "🦌", "🐘", "🦒", "🦩", "🐝", "🦋", "🦛", "🦏", "🐊"];
+/* ---------- 可愛人物頭像（SVG） ---------- */
+function chibiSVG(skin, hair, style, acc) {
+  const hairTop = {
+    bob: '<path d="M6 22 Q4 6 20 5 Q36 6 34 22 L33 30 Q30 18 20 17 Q10 18 7 30 Z" fill="' + hair + '"/>',
+    twin: '<circle cx="7" cy="14" r="5" fill="' + hair + '"/><circle cx="33" cy="14" r="5" fill="' + hair + '"/><path d="M8 18 Q9 6 20 6 Q31 6 32 18 Q26 12 20 12 Q14 12 8 18Z" fill="' + hair + '"/>',
+    spiky: '<path d="M9 16 L12 7 L16 13 L20 5 L24 13 L28 7 L31 16 Q25 11 20 11 Q15 11 9 16Z" fill="' + hair + '"/>',
+    bun: '<circle cx="20" cy="5" r="4.5" fill="' + hair + '"/><path d="M8 18 Q9 7 20 7 Q31 7 32 18 Q26 12 20 12 Q14 12 8 18Z" fill="' + hair + '"/>',
+    cap: '<path d="M7 15 Q8 6 20 6 Q32 6 33 15 L38 16 Q38 19 33 18 L7 18 Q2 19 2 16Z" fill="' + hair + '"/>',
+    long: '<path d="M6 34 L7 16 Q9 5 20 5 Q31 5 33 16 L34 34 L29 34 L29 18 Q24 13 20 13 Q16 13 11 18 L11 34Z" fill="' + hair + '"/>'
+  }[style] || "";
+  const accSvg = {
+    bow: '<path d="M27 8 L33 5 L33 12Z M27 8 L22 5 L22 12Z" fill="#ff6b9d"/><circle cx="27" cy="8.5" r="1.8" fill="#e84a7f"/>',
+    glasses: '<circle cx="14.5" cy="22" r="3.4" fill="none" stroke="#333" stroke-width="1.4"/><circle cx="25.5" cy="22" r="3.4" fill="none" stroke="#333" stroke-width="1.4"/><path d="M18 22 L22 22" stroke="#333" stroke-width="1.4"/>',
+    phones: '<path d="M7 22 Q7 9 20 9 Q33 9 33 22" fill="none" stroke="#4a6cf7" stroke-width="2.4"/><rect x="4.5" y="20" width="5" height="8" rx="2" fill="#4a6cf7"/><rect x="30.5" y="20" width="5" height="8" rx="2" fill="#4a6cf7"/>',
+    crown: '<path d="M13 8 L16 3 L20 7 L24 3 L27 8 L26 11 L14 11Z" fill="#f5c542" stroke="#d99a16" stroke-width=".8"/>',
+    catear: '<path d="M10 10 L9 4 L15 7Z M30 10 L31 4 L25 7Z" fill="' + hair + '"/>',
+    beard: '<path d="M11 27 Q13 36 20 36 Q27 36 29 27 Q25 31 20 31 Q15 31 11 27Z" fill="' + hair + '"/>',
+    star: '<path d="M30 6 l1.2 2.6 2.8.3 -2.1 1.9.6 2.8 -2.5-1.5 -2.5 1.5.6-2.8 -2.1-1.9 2.8-.3Z" fill="#ffd93d"/>',
+    none: ""
+  }[acc] || "";
+  return '<svg viewBox="0 0 40 40" class="avatar-svg" aria-hidden="true"><circle cx="20" cy="21" r="13" fill="' + skin + '"/>' + hairTop +
+    '<circle cx="14.5" cy="22" r="1.7" fill="#2b2b2b"/><circle cx="25.5" cy="22" r="1.7" fill="#2b2b2b"/>' +
+    '<circle cx="11.5" cy="26" r="2.2" fill="#ffb3c1" opacity=".8"/><circle cx="28.5" cy="26" r="2.2" fill="#ffb3c1" opacity=".8"/>' +
+    '<path d="M17 27 Q20 29.5 23 27" fill="none" stroke="#c05a3c" stroke-width="1.5" stroke-linecap="round"/>' + accSvg + '</svg>';
+}
+const CHARACTERS = {
+  c1: chibiSVG("#ffe3c2", "#5b3a29", "bob", "bow"),
+  c2: chibiSVG("#ffd9b3", "#222222", "spiky", "none"),
+  c3: chibiSVG("#ffe3c2", "#e88bb0", "twin", "star"),
+  c4: chibiSVG("#f7c99b", "#3b2f2f", "bun", "glasses"),
+  c5: chibiSVG("#ffe3c2", "#f2b134", "cap", "none"),
+  c6: chibiSVG("#ffd9b3", "#7a4fd0", "long", "catear"),
+  c7: chibiSVG("#f7c99b", "#2e7d6b", "spiky", "phones"),
+  c8: chibiSVG("#ffe3c2", "#c0392b", "bob", "crown"),
+  c9: chibiSVG("#e8b98a", "#444444", "spiky", "beard"),
+  c10: chibiSVG("#ffe3c2", "#4a6cf7", "twin", "bow"),
+  c11: chibiSVG("#ffd9b3", "#ff8c42", "bun", "star"),
+  c12: chibiSVG("#ffe3c2", "#8a5a2b", "long", "glasses")
+};
+function avatarHtml(v) { return CHARACTERS[v] || escapeHtml(v || "🐰"); }
+function setAvatarEl(elm, v) { if (!elm) return; if (CHARACTERS[v]) elm.innerHTML = CHARACTERS[v]; else elm.textContent = v || "🐰"; }
+
 const TIERS = [
   { min: 0, name: "青銅交易員" },
   { min: 300, name: "白銀交易員" },
@@ -2696,7 +2738,7 @@ function renderAvatars() {
   for (const a of AVATARS) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = a;
+    if (CHARACTERS[a]) b.innerHTML = CHARACTERS[a]; else b.textContent = a;
     if (a === selectedAvatar) b.classList.add("selected");
     b.addEventListener("click", () => { selectedAvatar = a; renderAvatars(); });
     g.appendChild(b);
@@ -2865,7 +2907,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmt(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -2880,7 +2922,7 @@ function renderLeaderboard() {
   el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
     '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
-    '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+    '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
     '<span class="board-cap">' + fmt(r.capital) + '</span></div>'); }).join("");
 }
 
@@ -2913,7 +2955,7 @@ function finishTutorial() {
 function renderLobby() {
   ensureMarket();
   const p = save.profile;
-  el("playerAvatar").textContent = p.avatar;
+  setAvatarEl(el("playerAvatar"), p.avatar);
   const tb = el("titleBadge"); if (tb) { const t = achTitle(); tb.textContent = t; tb.classList.toggle("hidden", !t); }
   el("playerNameLabel").textContent = p.name;
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
@@ -4289,7 +4331,7 @@ function bindEvents() {
     el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
       '<span class="board-cap">' + fmt(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
     el("boardModal").classList.remove("hidden");
   });
