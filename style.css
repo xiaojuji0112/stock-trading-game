@@ -1795,3 +1795,6 @@ body.playing .trade-layout { height: 100%; min-height: 0; }
 body.playing .unified-panel { flex: none !important; }
 .chart-toggles { max-width: 62%; flex-wrap: wrap; justify-content: flex-end; }
 .pattern-tag { bottom: 28px !important; }
+
+/* ===== v86 隱藏持倉明細列（資訊已在資產列） ===== */
+.unified-panel .pos-detail { display: none !important; }
