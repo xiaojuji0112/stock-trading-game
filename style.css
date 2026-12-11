@@ -1590,3 +1590,11 @@ main { display: flex !important; flex: 1 1 auto !important; min-height: 0 !impor
 .screen { padding-bottom: 6px !important; box-sizing: border-box !important; }
 #lobbyScreen { height: auto !important; flex: 1 1 auto !important; }
 main { height: auto !important; }
+
+/* ===== v46 大廳改 grid 填滿 ===== */
+@media (max-width: 1023px) {
+  #lobbyScreen:not(.hidden) { display: grid !important; grid-template-rows: auto auto auto 1fr auto !important; grid-template-columns: minmax(0,1fr) !important; gap: 6px !important; height: 100% !important; }
+  #lobbyScreen > .lobby-scroll { min-height: 0 !important; height: 100% !important; }
+  #lobbyBoardPage:not(.hidden) { display: flex !important; flex-direction: column !important; height: 100% !important; }
+  .board-card { flex: 1 1 auto !important; min-height: 0 !important; }
+}
