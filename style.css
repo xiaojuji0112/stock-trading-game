@@ -685,3 +685,23 @@ body { overflow-x: hidden; }
   #tradeEstimate { font-size: 11px; }
   .tabs .tab { font-size: 13px; }
 }
+
+/* ===== v7 專屬市場 + 大廳再壓縮 ===== */
+.market-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.small-btn { padding: 6px 10px; font-size: 12.5px; }
+#duelSeg { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#duelSeg button { border-radius: 8px; }
+#runSeg { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#runSeg button { border-radius: 8px; }
+#missionList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mission-row { flex-direction: column; align-items: flex-start; gap: 3px; }
+.lobby-page .card { padding: 9px 11px; margin-bottom: 7px; }
+.option-row { gap: 6px 14px; }
+#lobbyScreen .player-bar { padding: 7px 11px; }
+.xp-bar { height: 5px; margin-top: 4px; }
+.margin-row { flex-wrap: wrap; }
+#tradeEstimate { flex-basis: 100%; font-size: 11.5px; }
+@media (max-width: 430px) {
+  #missionList { grid-template-columns: 1fr; }
+  .mission-row { flex-direction: row; align-items: center; }
+}

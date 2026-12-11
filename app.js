@@ -26,6 +26,66 @@ const STOCKS = [
   { id: "BANK", name: "安心金融", sector: "金融", base: 42, vol: 0.009, drift: 0.0003, tag: "低波動", tagClass: "calm" }
 ];
 
+/* ---------- 隨機股票產生器（每位玩家專屬市場） ---------- */
+const NAME_A = ["星", "雲", "海", "山", "風", "月", "光", "智", "宏", "捷", "安", "樂", "青", "藍", "金", "玉", "晨", "曜", "瀚", "澄", "嶼", "棠", "楓", "穗", "澈", "璟", "晟", "沐", "遙", "桐"];
+const NAME_B = ["雲", "峰", "川", "嶺", "洲", "港", "原", "澤", "庭", "坊", "閣", "橋", "塔", "泉", "島", "森", "野", "灣", "堂", "湖"];
+const SECTOR_POOL = [
+  { sector: "AI 晶片", suffix: "半導體" }, { sector: "軟體服務", suffix: "軟體" },
+  { sector: "生技", suffix: "生技" }, { sector: "綠能", suffix: "綠能" },
+  { sector: "食品科技", suffix: "食品" }, { sector: "航運", suffix: "航運" },
+  { sector: "零售", suffix: "零售" }, { sector: "金融", suffix: "金融" },
+  { sector: "機器人", suffix: "機器人" }, { sector: "雲端服務", suffix: "雲端" },
+  { sector: "醫療器材", suffix: "醫材" }, { sector: "電動車", suffix: "電車" },
+  { sector: "遊戲娛樂", suffix: "遊戲" }, { sector: "餐飲", suffix: "餐飲" }
+];
+function generateStock(rng, usedNames, usedIds) {
+  const sec = SECTOR_POOL[Math.floor(rng() * SECTOR_POOL.length)];
+  let name = "";
+  for (let t = 0; t < 60; t++) {
+    name = NAME_A[Math.floor(rng() * NAME_A.length)] + NAME_B[Math.floor(rng() * NAME_B.length)] + sec.suffix;
+    if (!usedNames.has(name)) break;
+  }
+  usedNames.add(name);
+  let id = "";
+  for (let t = 0; t < 60; t++) {
+    const len = rng() < 0.5 ? 3 : 4;
+    id = "";
+    for (let i = 0; i < len; i++) id += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(rng() * 26)];
+    if (!usedIds.has(id)) break;
+  }
+  usedIds.add(id);
+  const base = Math.max(12, Math.round(Math.exp(Math.log(18) + rng() * (Math.log(2400) - Math.log(18))) * 2) / 2);
+  const vol = 0.008 + Math.pow(rng(), 1.4) * 0.045;
+  const drift = (rng() - 0.42) * 0.0022;
+  const bullBias = rng();
+  let tag, tagClass;
+  if (vol >= 0.036) { tag = "超高波動"; tagClass = "hot"; }
+  else if (vol >= 0.026) { tag = "高波動"; tagClass = "hot"; }
+  else if (drift >= 0.0008) { tag = "成長型"; tagClass = ""; }
+  else if (vol <= 0.014) { tag = "低波動"; tagClass = "calm"; }
+  else if (vol <= 0.02) { tag = "穩健"; tagClass = "calm"; }
+  else { tag = "景氣循環"; tagClass = ""; }
+  return { id, name, sector: sec.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, tag, tagClass };
+}
+function generateMarket(seed) {
+  const rng = mulberry32(seed >>> 0);
+  const usedNames = new Set(), usedIds = new Set();
+  const out = [];
+  for (let i = 0; i < 8; i++) out.push(generateStock(rng, usedNames, usedIds));
+  return out;
+}
+function currentStocks() {
+  return (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
+}
+function ensureMarket() {
+  if (!save.market || !save.market.length) {
+    save.marketSeed = (Math.floor(Math.random() * 2147483647) ^ hashSeed((save.profile && save.profile.name) || "guest")) >>> 0;
+    save.market = generateMarket(save.marketSeed);
+    persist();
+  }
+  if (!save.market.some(s => s.id === lobbyStockId)) lobbyStockId = save.market[0].id;
+}
+
 const OPPONENTS = {
   rookie: { name: "新手阿哲", avatar: "🐢", style: "random", aggression: 0.25, interval: 6, desc: "隨機進出，容易追高殺低" },
   pro: { name: "趨勢獵手 Lina", avatar: "🦊", style: "trend", aggression: 0.55, interval: 3, desc: "均線趨勢跟隨，紀律停損" },
@@ -111,7 +171,8 @@ function genSwingBars(stock, seed) {
   for (let i = 0; i < total; i++) {
     if (regimeLeft <= 0) {
       const r = rng();
-      regime = r < 0.36 ? 1 : (r < 0.64 ? 0 : -1);
+      const bullP = clamp(0.36 + ((stock.bullBias ?? 0.5) - 0.5) * 0.26, 0.18, 0.56);
+      regime = r < bullP ? 1 : (r < bullP + 0.27 ? 0 : -1);
       regimeLeft = 8 + Math.floor(rng() * 22);
       volMul = 0.7 + rng() * 0.9;
     }
@@ -147,7 +208,11 @@ function genDayBars(stock, seed) {
   const rng = mulberry32(seed);
   const prevClose = roundTick(stock.base * (0.92 + rng() * 0.16));
   const dayTypes = ["trendUp", "trendDown", "range", "vReversal", "invV", "gapGo", "choppy"];
-  const type = dayTypes[Math.floor(rng() * dayTypes.length)];
+  const bias = stock.bullBias ?? 0.5;
+  const weights = dayTypes.map(t => (t === "trendUp" || t === "gapGo" || t === "vReversal") ? 0.6 + bias : (t === "trendDown" || t === "invV") ? 1.6 - bias : 1);
+  let pick = rng() * weights.reduce((a, b) => a + b, 0);
+  let type = dayTypes[0];
+  for (let i = 0; i < dayTypes.length; i++) { pick -= weights[i]; if (pick <= 0) { type = dayTypes[i]; break; } }
   const bars = [];
   let price = prevClose * (1 + clamp(gauss(rng) * 0.012, -0.04, 0.04)); // 開盤跳空
   const limitUp = prevClose * 1.1, limitDown = prevClose * 0.9;
@@ -289,8 +354,9 @@ function dailyKey() {
 }
 function dailySetup() {
   const key = dailyKey();
-  const idx = hashSeed("daily" + key) % STOCKS.length;
-  return { key, stock: STOCKS[idx], seed: hashSeed("daily-seed" + key) };
+  // 每日題由日期種子產生，全體玩家同一天同一檔、同一行情
+  const stock = generateMarket(hashSeed("daily-market" + key))[0];
+  return { key, stock, seed: hashSeed("daily-seed" + key) };
 }
 
 function enterLobby() {
@@ -308,17 +374,19 @@ function dailyVipBonus() {
   }
 }
 function renderLobby() {
+  ensureMarket();
   const p = save.profile;
   el("playerAvatar").textContent = p.avatar;
   el("playerNameLabel").textContent = p.name;
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
+  el("marketSeedLabel").textContent = "#" + (save.marketSeed % 100000);
   el("statRating").textContent = save.rating + "（" + ratingTier(save.rating) + "）";
   const run = save.run;
   el("runInfo").innerHTML = run.finished
-    ? "上次闖關結束於第 " + run.stage + " 關，最高資產 " + fmt(run.best) + "。按「開始交易」以 100 萬重新闖關。"
-    : "目前第 " + (run.stage + 1) + " 關 · 滾存資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 歷史最高 " + fmt(run.best) + " · 最遠第 " + run.bestStage + " 關";
+    ? "上次闖關結束於第 " + run.stage + " 關，最高 " + fmt(run.best) + "，按開始交易以 100 萬重來。"
+    : "第 " + (run.stage + 1) + " 關 · 資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 最高 " + fmt(run.best);
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
     (save.daily.date === ds.key && save.daily.ret !== null
@@ -335,7 +403,7 @@ function renderLobby() {
 function renderStockGrid() {
   const g = el("stockGrid");
   g.innerHTML = "";
-  for (const s of STOCKS) {
+  for (const s of currentStocks()) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "stock-card" + (s.id === lobbyStockId ? " selected" : "");
@@ -437,7 +505,8 @@ function maintenanceOf(acc, price) {
 }
 
 function startSession() {
-  let stock = STOCKS.find(s => s.id === lobbyStockId);
+  ensureMarket();
+  let stock = currentStocks().find(s => s.id === lobbyStockId) || currentStocks()[0];
   const seedText = el("seedInput").value.trim();
   let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
   let blind = el("blindToggle").checked;
@@ -1126,9 +1195,9 @@ function updateEstimate() {
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmt(amt) + "，手續費約 " + fmt(tradeFee(amt)) +
-      (marginOn && S.me.qty >= 0 ? "，融資自備 " + fmt(amt * 0.4) : "") +
-      "。買進上限 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股、融券上限 " + maxShortQty(S.me, price) + " 股。"
+    ? "約 " + fmt(amt) + " · 費 " + fmt(tradeFee(amt)) +
+      (marginOn && S.me.qty >= 0 ? " · 自備 " + fmt(amt * 0.4) : "") +
+      " · 買上限 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 券上限 " + maxShortQty(S.me, price) + " 股"
     : "輸入股數後顯示估算。";
 }
 
@@ -1278,6 +1347,14 @@ function bindEvents() {
   });
   segBind("runSeg", "run", v => { lobbyRun = v === "on"; });
   el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession(); });
+  el("regenMarketBtn").addEventListener("click", () => {
+    save.marketSeed = Math.floor(Math.random() * 2147483647) >>> 0;
+    save.market = generateMarket(save.marketSeed);
+    lobbyStockId = save.market[0].id;
+    persist();
+    renderLobby();
+    el("lobbyMsg").textContent = "已重新產生你的專屬市場（8 檔新股票），選股分頁可查看。";
+  });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
     if (playTimer) { stopPlay(); togglePlay(); }
