@@ -1349,3 +1349,5 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 @keyframes flashDown { 0%,55% { background: rgba(46,204,113,.55); border-radius: 6px; } 100% { background: transparent; } }
 
 #pnlEquity { display: inline-block; padding: 0 4px; }
+
+.brand-note { font-size: 10.5px; color: #9db4d8; margin: 1px 0 0; letter-spacing: .5px; }
