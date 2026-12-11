@@ -833,3 +833,19 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 
 /* v7.9 品牌圖示改兔子 */
 .logo { font-size: 26px; }
+
+/* ===== v8 直接選場次 + 控制列放大對齊 + 圖表過半 ===== */
+.assign-note { margin: 6px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.mode-tab { padding: 14px 8px; font-size: 18px; }
+.mode-tab span { font-size: 12px; }
+.lobby-msg { min-height: 16px; text-align: center; }
+.chart-card { flex: 1 1 54%; }
+.side-col { flex: 1 1 46%; }
+.pnl-strip { padding: 5px 8px; }
+.pnl-equity { font-size: 16px; }
+.big-btn { padding: 11px 6px; }
+.bottom-controls { gap: 6px; padding: 6px 8px; }
+.bottom-controls .primary-btn, .bottom-controls .ghost-btn { flex: 1 1 0; min-height: 48px; font-size: 14.5px; padding: 10px 6px; }
+.bottom-controls #finishBtn { margin-left: 0; flex: 1.15 1 0; }
+.bottom-controls .seg { flex: none; }
+.bottom-controls .seg button { padding: 8px 7px; font-size: 13px; min-height: 48px; }

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261211-81">
+<link rel="stylesheet" href="style.css?v=20261211-82">
 </head>
 <body>
 <header class="topbar">
@@ -86,25 +86,18 @@
     </div>
 
     <div class="mode-tabs" role="tablist">
-      <button id="modeSwingBtn" class="mode-tab active" type="button">波段場<span>6 個月日K線</span></button>
-      <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K線</span></button>
+      <button id="modeSwingBtn" class="mode-tab active" type="button">波段場<span>6 個月日K · 隨機股票</span></button>
+      <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K · 隨機股票</span></button>
     </div>
+    <p class="assign-note">點場次直接開始，股票由系統隨機指派；盲測模式結算才揭曉。</p>
 
     <div class="tabs lobby-tabs" id="lobbyTabs">
-      <button type="button" class="tab active" data-ltab="lobbyStockPage">選股</button>
-      <button type="button" class="tab" data-ltab="lobbyModePage">模式設定</button>
+      <button type="button" class="tab active" data-ltab="lobbyModePage">模式設定</button>
       <button type="button" class="tab" data-ltab="lobbyChallengePage">挑戰與任務</button>
     </div>
 
     <div class="lobby-scroll">
-    <div id="lobbyStockPage" class="lobby-page">
-    <div class="card">
-      <h3>選擇要操作的股票</h3>
-      <div id="stockGrid" class="stock-grid"></div>
-    </div>
-    </div>
-
-    <div id="lobbyModePage" class="lobby-page hidden">
+    <div id="lobbyModePage" class="lobby-page">
     <div class="card options-card">
       <div class="option-row">
         <div>
@@ -157,10 +150,7 @@
     </div>
     </div>
 
-    <div class="lobby-actions">
-      <button id="startTradeBtn" class="primary-btn huge" type="button">開始交易</button>
-      <p id="lobbyMsg" class="trade-msg"></p>
-    </div>
+    <p id="lobbyMsg" class="trade-msg lobby-msg"></p>
   </section>
 
   <!-- 交易畫面 -->
@@ -267,7 +257,7 @@
             <div class="duel-bar"><div id="duelBarMe"></div></div>
             <div id="duelFeed" class="duel-feed"></div>
           </div>
-          <p id="duelEmpty" class="muted">本場未開啟對決模式。回大廳選擇對決難度後開始交易，即可和電腦高手同場比報酬率。</p>
+          <p id="duelEmpty" class="muted">本場未開啟對決模式。回大廳在模式設定選擇對決難度後點場次開始，即可和電腦高手同場比報酬率。</p>
         </div>
 
         <div id="logTab" class="tab-page hidden">
@@ -336,7 +326,7 @@
     <h3>玩法說明</h3>
     <ol>
       <li>創建角色後進入大廳，選<strong>波段場</strong>（6 個月日K）或<strong>當沖場</strong>（一整天 5 分K）。</li>
-      <li>選一檔股票，按「開始交易」。K線會逐根出現，你只能看到已經發生的走勢。</li>
+      <li>點「波段場」或「當沖場」直接開始，股票由系統隨機指派。K線會逐根出現，你只能看到已經發生的走勢。</li>
       <li>在每根K線收盤時決定買賣：按播放自動推進，或按「下一根」自己控制節奏。</li>
       <li>波段場只能做多；當沖場可以放空，13:30 收盤會強制平倉結算。</li>
       <li>對決模式中，電腦高手和你操作同一段行情，結算比報酬率；贏了有額外啾吉幣與經驗值。</li>
@@ -348,6 +338,6 @@
 </div>
 
 <footer class="footer">啾吉股海人生 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-81"></script>
+<script src="app.js?v=20261211-82"></script>
 </body>
 </html>

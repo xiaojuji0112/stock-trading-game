@@ -390,7 +390,7 @@ function renderLobby() {
   el("statRating").textContent = save.rating + "（" + ratingTier(save.rating) + "）";
   const run = save.run;
   el("runInfo").innerHTML = run.finished
-    ? "上次闖關結束於第 " + run.stage + " 關，最高 " + fmt(run.best) + "，按開始交易以 100 萬重來。"
+    ? "上次闖關結束於第 " + run.stage + " 關，最高 " + fmt(run.best) + "，點波段場或當沖場以 100 萬重來。"
     : "第 " + (run.stage + 1) + " 關 · 資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 最高 " + fmt(run.best);
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
@@ -402,11 +402,11 @@ function renderLobby() {
   el("statDuel").textContent = save.stats.duelWin + " 勝 " + save.stats.duelLose + " 敗";
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
-  renderStockGrid();
   renderMissions();
 }
 function renderStockGrid() {
   const g = el("stockGrid");
+  if (!g) return;
   g.innerHTML = "";
   for (const s of currentStocks()) {
     const card = document.createElement("button");
@@ -509,9 +509,12 @@ function maintenanceOf(acc, price) {
   return m;
 }
 
-function startSession() {
+function startSession(mode) {
   ensureMarket();
-  let stock = currentStocks().find(s => s.id === lobbyStockId) || currentStocks()[0];
+  if (mode) lobbyMode = mode;
+  const list = currentStocks();
+  let stock = list[Math.floor(Math.random() * list.length)];
+  lobbyStockId = stock.id;
   const seedText = el("seedInput").value.trim();
   let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
   let blind = el("blindToggle").checked;
@@ -1338,13 +1341,13 @@ function bindEvents() {
     renderLobby();
   });
 
-  el("modeSwingBtn").addEventListener("click", () => { lobbyMode = "swing"; renderLobby(); });
-  el("modeDayBtn").addEventListener("click", () => { lobbyMode = "day"; renderLobby(); });
+  el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
+  el("modeDayBtn").addEventListener("click", () => startSession("day"));
   lobbyCash = 1000000; // 起始資金固定 100 萬
   document.querySelectorAll("#lobbyTabs .tab").forEach(t => {
     t.addEventListener("click", () => {
       document.querySelectorAll("#lobbyTabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      ["lobbyStockPage", "lobbyModePage", "lobbyChallengePage"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ltab));
+      ["lobbyModePage", "lobbyChallengePage"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ltab));
     });
   });
   document.querySelectorAll("#tradeTabs .tab").forEach(t => {
@@ -1358,21 +1361,19 @@ function bindEvents() {
     if (v !== "off") el("blindToggle").checked = true; // 對決預設盲測，純比盤感
   });
   segBind("runSeg", "run", v => { lobbyRun = v === "on"; });
-  el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession(); });
+  el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession("swing"); });
   el("regenMarketBtn").addEventListener("click", () => {
     save.marketSeed = Math.floor(Math.random() * 2147483647) >>> 0;
     save.market = generateMarket(save.marketSeed);
     lobbyStockId = save.market[0].id;
     persist();
     renderLobby();
-    el("lobbyMsg").textContent = "已重新產生你的專屬市場（8 檔新股票），選股分頁可查看。";
+    el("lobbyMsg").textContent = "已重新產生你的專屬市場（8 檔新股票），下一場隨機指派。";
   });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
     if (playTimer) { stopPlay(); togglePlay(); }
   });
-  el("startTradeBtn").addEventListener("click", startSession);
-
   el("playBtn").addEventListener("click", togglePlay);
   el("stepBtn").addEventListener("click", () => advance(1));
   el("step10Btn").addEventListener("click", () => advance(10));
