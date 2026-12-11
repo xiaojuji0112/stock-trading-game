@@ -1380,3 +1380,14 @@ main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 /* ===== v19.5 頁尾顯示 ===== */
 .footer { display: block !important; }
 body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
+
+/* ===== v19.6 控制列防溢出 ===== */
+.bottom-controls { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+.bottom-controls > * { min-width: 0; }
+.bottom-controls button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767px) {
+  .bottom-controls { gap: 4px; padding: 5px 6px; }
+  .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 7px 5px; font-size: 12px; }
+  .bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
+  #tradeScreen { overflow-x: hidden; }
+}
