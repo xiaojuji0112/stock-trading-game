@@ -2894,6 +2894,7 @@ async function cloudSync() {
   await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() });
   cloudFetchBoard();
 }
+setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
   const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day").order("capital", { ascending: false }).limit(500);
