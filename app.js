@@ -2594,7 +2594,7 @@ function renderMissions() {
     row.className = "mission-row";
     const claimed = save.missionsClaimed[m.id];
     const done = missionDone(m.id);
-    row.innerHTML = "<span class=\"m-icon\">" + (claimed ? "✅" : done ? "🎁" : "⬜") + "</span><span class=\"m-text\">" + m.text + "</span><span class=\"m-reward\">+" + m.reward + " 幣</span>";
+    row.innerHTML = "<span class=\"m-icon\">" + (claimed ? "✅" : done ? "🎁" : "🔲") + "</span><span class=\"m-text\">" + m.text + "</span><span class=\"m-reward\">+" + m.reward + " 幣</span>";
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = claimed ? "已領取" : "領取";

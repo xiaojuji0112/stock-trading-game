@@ -1283,3 +1283,16 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 .auth-box input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 15px; }
 .auth-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .auth-btns button { padding: 10px; }
+
+/* ===== v17.1 任務頁填滿 ===== */
+#lobbyChallengePage { display: flex; flex-direction: column; height: 100%; }
+#lobbyChallengePage .card:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
+#missionList { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+.mission-row { flex: 1 1 0; min-height: 52px; }
+.mission-row button { min-width: 84px; height: 44px; }
+.mission-row .m-icon { width: 26px; text-align: center; font-size: 17px; }
+#dailyInfo { white-space: normal; line-height: 1.6; padding: 10px 12px; }
+@media (max-width: 767px) {
+  #lobbyScreen.page-challenge .lobby-scroll { display: flex; flex-direction: column; }
+  #lobbyScreen.page-challenge #lobbyChallengePage { flex: 1 1 auto; min-height: 0; }
+}
