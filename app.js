@@ -2866,8 +2866,20 @@ function flatAll(acc, price, isMe) {
   return { ok: false, msg: "目前沒有持倉。" };
 }
 
+function limitState() {
+  if (!S) return null;
+  const price = curPrice();
+  const ref = S.mode === "day" ? S.prevClose : (S.idx > 0 ? S.bars[S.idx - 1].c : S.bars[0].o);
+  if (!ref) return null;
+  if (price >= roundTick(ref * 1.1)) return "up";
+  if (price <= roundTick(ref * 0.9)) return "down";
+  return null;
+}
 function myTrade(side) {
   if (!S || S.finished) return;
+  const ls = limitState();
+  if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; return; }
+  if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; return; }
   const qty = parseInt(el("qtyInput").value, 10);
   const r = execute(S.me, side, qty, curPrice(), true);
   el("tradeMsg").textContent = r.ok
@@ -3355,6 +3367,9 @@ function renderTrendInfo() {
     text = "趨勢線" + (above ? "上方" : "下方") + "第" + streak + unit + " · " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "% · " + slope;
   }
   if (save.stats.winStreak >= 2) text = "🔥 " + save.stats.winStreak + " 連勝中 · " + text;
+  const ls2 = limitState();
+  if (ls2 === "up") text += " · 🔒漲停鎖死";
+  else if (ls2 === "down") text += " · 🔒跌停鎖死";
   el("trendInfo").textContent = text;
 }
 function updateEstimate() {
