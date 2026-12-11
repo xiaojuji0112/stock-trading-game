@@ -168,7 +168,6 @@ input[type="text"], input[type="number"] {
 .seg button.active { background: var(--accent); color: #231600; border-color: var(--accent); }
 .seg.small button { padding: 6px 10px; font-size: 13px; }
 .check-row { display: block; margin: 8px 0; font-size: 14px; }
-.trade-msg { min-height: 20px; color: var(--accent); font-size: 14px; }
 
 .mission-row, .record-row, .shop-row {
   display: flex; justify-content: space-between; gap: 10px;
@@ -189,19 +188,7 @@ input[type="text"], input[type="number"] {
 .progress-wrap { min-width: 180px; flex: 1; max-width: 320px; }
 .progress-bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
 .progress-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .3s; }
-
-.trade-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 16px;
-  align-items: start;
-}
-@media (max-width: 980px) { .trade-layout { grid-template-columns: 1fr; } }
-
-.chart-card canvas { width: 100%; height: 380px; display: block; background: #0d1322; border-radius: 10px; }
 .bar-info { font-size: 13px; color: var(--muted); margin-bottom: 8px; min-height: 18px; }
-
-.side-col .card { margin-bottom: 16px; }
 .kv { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
 .kv span { color: var(--muted); }
 
@@ -265,11 +252,6 @@ main {
 #lobbyScreen .mode-tabs { flex: none; margin-bottom: 10px; }
 #lobbyScreen .mode-tab { padding: 10px; font-size: 17px; }
 .lobby-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
-.trade-layout { flex: 1; min-height: 0; }
-.chart-card { display: flex; flex-direction: column; min-height: 0; margin-bottom: 0; }
-.chart-card canvas { flex: 1; min-height: 0; height: auto; }
-.side-col { display: flex; flex-direction: column; min-height: 0; margin-bottom: 0; }
-.side-col .tab-page { flex: 1; min-height: 0; overflow-y: auto; }
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex: none; }
 .tabs .tab {
   flex: 1; padding: 9px 4px; border-radius: 9px;
@@ -280,7 +262,6 @@ main {
 .log-list { max-height: none; }
 
 @media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 44%) minmax(0, 56%); grid-template-columns: 1fr; }
   .brand p { display: none; }
   .player-stats { gap: 12px; }
   .stat strong { font-size: 14px; }
@@ -298,16 +279,7 @@ main { flex: 1; min-height: 0; height: auto; }
 
 /* ===== v5.2 圖表控制列與手機緊湊版面 ===== */
 body { overscroll-behavior: none; }
-.trade-layout { overflow: hidden; }
-.trade-layout > * { min-height: 0; }
-.chart-card { overflow: hidden; }
-.chart-wrap { flex: 1 1 0; min-height: 0; position: relative; }
-.chart-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 46%) minmax(0, 54%); }
-  #orderTab .kv { padding: 3px 0; font-size: 13px; }
-  #orderTab .field-label { margin: 6px 0 3px; }
-  #orderTab input[type="number"] { padding: 8px; font-size: 16px; }
   #tradeEstimate { margin: 4px 0; }
   .tabs { margin-bottom: 8px; }
   .tabs .tab { padding: 7px 4px; }
@@ -315,66 +287,24 @@ body { overscroll-behavior: none; }
 
 /* ===== v5.3 高度鏈修正（手機 Safari） ===== */
 .screen { flex: 1 1 auto; min-height: 0; height: auto; }
-.chart-wrap { flex: 1 1 auto; min-height: 110px; }
-@media (max-width: 980px) {
-  .trade-layout { display: flex; flex-direction: column; }
-  .chart-card { flex: 1 1 44%; min-height: 0; }
-  .side-col { flex: 1 1 56%; min-height: 0; }
-}
-
-/* ===== v5.4 圖表比例 ===== */
-@media (max-width: 980px) {
-  .chart-card { flex: 1 1 47%; }
-  .side-col { flex: 1 1 53%; }
-}
 
 /* ===== v6 交易畫面：圖表上、下單下 ===== */
 #tradeScreen { max-width: 860px; margin: 0 auto; width: 100%; }
-.trade-layout { display: flex; flex-direction: column; }
-.chart-card { flex: 1 1 47%; min-height: 0; }
-.chart-toggles { display: flex; gap: 16px; flex: none; padding-top: 6px; }
-.chart-toggles .check-row { margin: 0; }
-.side-col { flex: 1 1 53%; min-height: 0; }
-.bottom-controls {
-  flex: none;
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 8px 10px;
-  margin-top: 8px;
-}
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 10px 14px; font-size: 15px; }
-.bottom-controls #finishBtn { margin-left: auto; }
-
-.pnl-strip {
-  display: flex; justify-content: space-between; gap: 12px; align-items: center;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 14px;
-  margin-bottom: 10px;
-}
 .pnl-equity { font-size: 26px; font-weight: 800; line-height: 1.1; }
 .pnl-return { font-size: 15px; font-weight: 700; }
 .pnl-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 16px; text-align: right; }
 .pnl-cell span { display: block; font-size: 12px; color: var(--muted); }
 .pnl-cell strong { font-size: 15px; }
-
-.qty-row { display: flex; gap: 7px; align-items: stretch; margin-bottom: 9px; }
-.qty-row input { flex: 1; min-width: 0; text-align: center; font-size: 20px; font-weight: 800; padding: 9px 4px; }
 .qty-btn, .qty-pct {
   padding: 9px 13px; border-radius: 9px; border: 1px solid var(--line);
   background: var(--panel-2); color: var(--text); font-weight: 800; cursor: pointer; font-size: 16px;
 }
 .qty-pct.allin { color: var(--accent); border-color: var(--accent); }
-.margin-row { display: flex; gap: 9px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
 .margin-toggle {
   padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line);
   background: var(--panel-2); color: var(--text); font-weight: 800; cursor: pointer;
 }
 .margin-toggle.on { background: #d97706; color: #fff; border-color: #d97706; }
-.big-actions { display: grid; grid-template-columns: 1fr 0.72fr 1fr; gap: 9px; }
 .big-btn { padding: 17px 8px; border: none; border-radius: 12px; font-size: 21px; font-weight: 900; cursor: pointer; color: #fff; }
 .buy-big { background: linear-gradient(180deg, #ff6b6b, #d93a3a); }
 .short-big { background: linear-gradient(180deg, #3ddc97, #1da866); }
@@ -386,65 +316,34 @@ body { overscroll-behavior: none; }
   .pnl-grid { grid-template-columns: repeat(2, auto); }
   .pnl-equity { font-size: 22px; }
   .big-btn { padding: 15px 6px; font-size: 19px; }
-  .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 9px 10px; font-size: 14px; }
 }
-
-/* ===== v6.1 MACD 顯示與面板緊湊化 ===== */
-.chart-card { flex: 1 1 50%; width: 100%; }
-.side-col { flex: 1 1 50%; }
-.chart-wrap { min-height: 150px; }
-.pnl-strip { padding: 8px 12px; margin-bottom: 8px; }
-.qty-row { margin-bottom: 7px; }
-.qty-row input { padding: 7px 4px; font-size: 18px; }
 .qty-btn, .qty-pct { padding: 7px 11px; }
-.margin-row { margin-bottom: 8px; }
 .big-btn { padding: 13px 6px; }
-.side-col .tab-page { padding-top: 2px; }
 @media (max-height: 720px) {
   .order-hint { display: none; }
   .pnl-equity { font-size: 20px; }
 }
-
-/* ===== v6.2 面板高度微調 ===== */
-.chart-card { flex: 1 1 46%; }
-.side-col { flex: 1 1 54%; }
 #tradeScreen .big-price { font-size: 21px; }
 .tabs { margin-bottom: 7px; }
 .tabs .tab { padding: 6px 4px; }
-.pnl-strip { padding: 6px 12px; margin-bottom: 6px; }
 .pnl-equity { font-size: 22px; }
-.qty-row { margin-bottom: 6px; }
-.qty-row input { padding: 6px 4px; font-size: 17px; }
 .qty-btn, .qty-pct { padding: 6px 10px; }
-.margin-row { margin-bottom: 7px; }
 .margin-toggle { padding: 6px 12px; }
 .big-btn { padding: 11px 6px; font-size: 19px; }
-.bottom-controls { padding: 6px 8px; margin-top: 6px; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 8px 11px; }
 
 /* ===== v6.3 零捲動：一屏塞下全部 ===== */
 main { padding: 8px; }
 .card { padding: 12px; }
 #tradeScreen .big-price { font-size: 20px; }
 #tradeScreen .progress-wrap { margin-top: 4px; }
-.chart-card { flex: 1 1 40%; padding: 8px 10px; }
-.side-col { flex: 1 1 60%; padding: 10px; }
 .bar-info { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
-.chart-toggles { padding-top: 4px; font-size: 13px; }
 .pnl-grid { grid-template-columns: repeat(4, auto); gap: 2px 12px; }
 .pnl-cell span { font-size: 10px; }
 .pnl-cell strong { font-size: 13px; }
 .pnl-equity { font-size: 21px; }
 .pnl-return { font-size: 13px; }
 #tradeEstimate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.margin-row { flex-wrap: nowrap; }
-.margin-row .muted { min-width: 0; }
 .order-hint { display: none; }
-.trade-msg { min-height: 0; margin: 4px 0 0; font-size: 13px; }
-.bottom-controls { flex-wrap: nowrap; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 8px 8px; font-size: 13px; white-space: nowrap; }
-.bottom-controls .seg button { padding: 6px 8px; font-size: 13px; }
-.side-col .tab-page { overflow: hidden; }
 #accountTab .kv { padding: 4px 0; font-size: 13px; }
 .log-list { font-size: 12px; line-height: 1.55; }
 .log-list div { padding: 2px 0; }
@@ -471,7 +370,6 @@ main { padding: 8px; }
   .bar-info { display: none; }
   .pnl-equity { font-size: 19px; }
   .big-btn { padding: 10px 6px; font-size: 17px; }
-  .chart-wrap { min-height: 110px; }
   #equityChart { height: 100px; }
   .result-card .grade { font-size: 42px; }
 }
@@ -487,30 +385,16 @@ main { padding: 8px; }
 @media (max-height: 760px) {
   .create-grid li { font-size: 11.5px; line-height: 1.4; }
 }
-
-/* ===== v6.4 事件訊息浮層 + 固定高度防溢出 ===== */
-.chart-card { position: relative; flex: 1 1 38%; }
-.side-col { flex: 1 1 62%; }
 .pnl-main { display: flex; align-items: baseline; gap: 8px; }
-.trade-msg { height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#orderTab { display: flex; flex-direction: column; }
-#orderTab .big-actions { margin-top: auto; }
 
 /* ===== v6.5 橫向防截斷 + 大廳一屏 ===== */
 *, *::before, *::after { box-sizing: border-box; }
 body { overflow-x: hidden; }
-.chart-wrap { min-height: 0; }
-.chart-toggles { flex: none; }
 #tradeScreen .price-box { flex: none; text-align: right; }
 #tradeScreen .change { font-size: 12px; white-space: nowrap; }
-.qty-row { min-width: 0; }
-.qty-row input { min-width: 0; }
 .qty-btn, .qty-pct { flex: none; }
-.pnl-strip { overflow: hidden; }
 .pnl-grid { min-width: 0; }
 .pnl-cell strong { white-space: nowrap; }
-.bottom-controls > * { min-width: 0; }
-.bottom-controls .seg { flex: none; }
 #accountTab .kv { padding: 3px 0; font-size: 12.5px; }
 .topbar { gap: 8px; }
 .top-actions { flex: none; }
@@ -533,11 +417,8 @@ body { overflow-x: hidden; }
 
 @media (max-width: 600px) {
   .qty-btn, .qty-pct { padding: 6px 7px; font-size: 13px; }
-  .qty-row input { font-size: 16px; }
   .pnl-cell strong { font-size: 12px; }
   .pnl-equity { font-size: 19px; }
-  .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 7px 6px; font-size: 12.5px; }
-  .bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
   .margin-toggle { padding: 6px 9px; font-size: 13px; }
   #tradeEstimate { font-size: 11px; }
   .tabs .tab { font-size: 13px; }
@@ -547,7 +428,6 @@ body { overflow-x: hidden; }
 .mission-row { flex-direction: column; align-items: flex-start; gap: 3px; }
 .lobby-page .card { padding: 9px 11px; margin-bottom: 7px; }
 #lobbyScreen .player-bar { padding: 7px 11px; }
-.margin-row { flex-wrap: wrap; }
 #tradeEstimate { flex-basis: 100%; font-size: 11.5px; }
 @media (max-width: 430px) {
   #missionList { grid-template-columns: 1fr; }
@@ -569,14 +449,7 @@ body { overflow-x: hidden; }
 /* ===== v7.2 手機可視高度：底部按鈕不被工具列遮住 ===== */
 body { height: var(--app-h, 100dvh); }
 main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-.bottom-controls { flex: none; position: relative; z-index: 3; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { min-height: 44px; }
 .big-btn { min-height: 48px; }
-
-/* ===== v7.3 圖表過半 + 浮層資訊 + 窄螢幕防擠壓 ===== */
-.chart-card { flex: 1 1 54%; padding: 6px 8px; }
-.side-col { flex: 1 1 46%; padding: 8px; }
-.chart-wrap { position: relative; }
 .chart-overlay {
   position: absolute;
   left: 6px;
@@ -594,29 +467,18 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.trend-overlay { top: 6px; }
 .event-overlay { top: 32px; border-color: rgba(120, 200, 255, 0.5); color: #cfeaff; }
-.chart-toggles { display: flex; align-items: center; gap: 10px; padding-top: 5px; }
-.chart-toggles .check-row { flex: none; font-size: 12.5px; }
 .bar-info { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 11px; margin: 0; }
 #tradeScreen .big-price { font-size: 19px; }
 #tradeScreen .progress-wrap { min-width: 0; }
 #progressLabel { white-space: nowrap; font-size: 11px; }
-.pnl-strip { padding: 6px 8px; }
 .pnl-equity { font-size: 18px; }
 .pnl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; }
 .pnl-cell span { font-size: 9.5px; }
 .pnl-cell strong { font-size: 11.5px; }
-.qty-row { gap: 5px; }
-.qty-row input { flex: 1 1 50px; font-size: 16px; padding: 7px 4px; }
 .qty-btn, .qty-pct { padding: 6px 6px; font-size: 12.5px; }
-.big-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .big-btn { padding: 10px 4px; font-size: 16px; }
-.margin-row { gap: 6px; }
 #tradeEstimate { font-size: 11px; }
-.bottom-controls { gap: 5px; padding: 6px; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 7px 6px; font-size: 12.5px; }
-.bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
 .tabs .tab { padding: 7px 4px; font-size: 13px; }
 @media (max-width: 430px) {
   .pnl-equity { font-size: 16px; }
@@ -647,16 +509,11 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 
 /* v7.8 維持率欄加寬 */
 .pnl-grid { grid-template-columns: 1fr 1.2fr 1fr 1.1fr; }
-
-/* v7.9 損益列改兩列：總資產列 + 四格全寬列 */
-.pnl-strip { display: flex; flex-direction: column; gap: 3px; }
 .pnl-main { margin-right: 0; }
 .pnl-equity { font-size: 17px; }
 .pnl-return { font-size: 12px; }
 .pnl-grid { grid-template-columns: 1.1fr 1.2fr 1fr 1.1fr; width: 100%; }
 .pnl-cell strong { font-size: 12.5px; }
-.chart-card { flex: 1 1 52%; }
-.side-col { flex: 1 1 48%; }
 
 /* v7.9 品牌圖示改兔子 */
 .logo { font-size: 26px; }
@@ -666,38 +523,13 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 .mode-tab { padding: 14px 8px; font-size: 18px; }
 .mode-tab span { font-size: 12px; }
 .lobby-msg { min-height: 16px; text-align: center; }
-.chart-card { flex: 1 1 54%; }
-.side-col { flex: 1 1 46%; }
-.pnl-strip { padding: 5px 8px; }
 .pnl-equity { font-size: 16px; }
 .big-btn { padding: 11px 6px; }
-.bottom-controls { gap: 6px; padding: 6px 8px; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { flex: 1 1 0; min-height: 48px; font-size: 14.5px; padding: 10px 6px; }
-.bottom-controls #finishBtn { margin-left: 0; flex: 1.15 1 0; }
-.bottom-controls .seg { flex: none; }
-.bottom-controls .seg button { padding: 8px 7px; font-size: 13px; min-height: 48px; }
-
-/* ===== v8.1 圖表過半：grid 列比例 + 面板壓縮 ===== */
-@media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 63%) minmax(0, 37%); }
-}
 .big-price { font-size: 20px; }
-.side-col .tabs .tab { padding: 5px 6px; font-size: 12.5px; }
-.pnl-strip { gap: 2px; }
 .pnl-cell span { font-size: 10px; }
 .pnl-cell strong { font-size: 12px; }
-.qty-row button, .qty-row input { padding: 5px 7px; }
-.margin-row button { padding: 5px 9px; }
 .big-btn { padding: 10px 6px; font-size: 15px; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { min-height: 46px; }
-.bottom-controls .seg button { min-height: 46px; }
-
-/* v8.2 圖表再加高至過半 */
-@media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 66%) minmax(0, 34%); }
-}
 main { padding-top: 10px; }
-.side-col { gap: 4px; }
 
 /* ===== v8.3 版面協調：標題併入圖表卡、面板防裁切、控制列防重疊、大廳間距 ===== */
 .topbar { padding: 6px 12px; }
@@ -715,46 +547,15 @@ main { padding-top: 10px; }
 .progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .progress-bar { flex: 1; height: 5px; }
 #progressLabel { flex: none; font-size: 11px; }
-@media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 62%) minmax(0, 38%); }
-}
-@media (max-width: 980px) and (max-height: 820px) {
-  .trade-layout { grid-template-rows: minmax(0, 60%) minmax(0, 40%); }
-}
-.side-col { overflow: hidden; }
-.tab-page { min-height: 0; }
-.pnl-strip { flex: none; }
-.qty-row { flex: none; }
-.qty-row input { height: 38px; }
-.margin-row { flex: none; display: flex; align-items: center; gap: 8px; }
 #tradeEstimate { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
-.big-actions { flex: none; }
-.bottom-controls { gap: 4px; }
-.bottom-controls .primary-btn, .bottom-controls .ghost-btn { font-size: 13px; padding: 8px 4px; }
-.bottom-controls .seg button { padding: 6px 5px; font-size: 12px; min-width: 34px; }
 .stats { gap: 6px; }
 .stat span { font-size: 10.5px; }
 .stat strong { font-size: 13px; }
 .mode-tab { padding: 10px 8px; }
 .assign-note { margin-top: 4px; }
-
-/* ===== v10 資產滾存 + 圖表過半加強 ===== */
-@media (max-width: 980px) {
-  .trade-layout { grid-template-rows: minmax(0, 68%) minmax(0, 32%); }
-}
-@media (max-width: 980px) and (max-height: 820px) {
-  .trade-layout { grid-template-rows: minmax(0, 65%) minmax(0, 35%); }
-}
 body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 .reset-alert { border-color: #ff5a5a !important; color: #ff8a8a !important; }
 #resultResetBtn { margin-top: 8px; }
-
-/* ===== v10.1 圖表卡固定 52dvh ===== */
-@media (max-width: 980px) {
-  .trade-layout { display: flex; flex-direction: column; }
-  .chart-card { height: 52dvh; flex: none; }
-  .side-col { flex: 1 1 auto; min-height: 0; }
-}
 
 /* ===== v11 排行榜 + 排版修復 ===== */
 .career-card { padding: 10px 14px; }
@@ -769,18 +570,13 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 .board-cap { font-weight: 700; white-space: nowrap; }
 .board-note { margin-top: 8px; }
 @media (max-width: 980px) {
-  .chart-card { height: 50dvh; }
   .controls { display: grid; grid-template-columns: 1.05fr 1fr 1.15fr .55fr .55fr .55fr 1.15fr; gap: 6px; }
   .controls button, .controls .seg button { min-width: 0; white-space: nowrap; overflow: hidden; font-size: 12.5px; padding: 0 2px; }
   .controls .seg { display: contents; }
-  .trade-msg { flex: none; }
 }
 
 /* ===== v11.1 訊息不裁切 + 排行榜一屏 ===== */
 @media (max-width: 980px) {
-  .big-actions { margin-top: 8px !important; }
-  .trade-msg { height: 18px; line-height: 18px; flex: none; }
-  .pnl-strip { padding: 6px 10px; }
   .board-row { padding: 4px 8px; font-size: 13.5px; }
   .board-card h3 { margin-bottom: 4px; font-size: 15px; }
   .board-note { margin-top: 5px; font-size: 11.5px; }
@@ -791,9 +587,6 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 
 /* ===== v11.2 訊息保留高度 + 大廳再壓縮 ===== */
 @media (max-width: 980px) {
-  .chart-card { height: 54dvh; }
-  .trade-msg { min-height: 18px; }
-  #orderTab > * { flex: none; }
   .board-row { padding: 3px 8px; }
   .player-stats .stat strong { font-size: 15px; }
   .mode-tab { padding: 8px 6px; }
@@ -816,35 +609,17 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 
 /* ===== v12.1 交易面板高度預算 ===== */
 @media (max-width: 980px) {
-  .chart-card { height: calc(var(--app-h, 100dvh) * 0.505); }
-  .side-col { overflow: hidden; }
-  .tab-page { overflow: hidden; }
-  .pnl-strip { padding: 5px 10px; gap: 2px; }
   .pnl-main strong { font-size: 17px; }
-  .qty-row { margin-top: 6px; }
-  .qty-row button, .qty-row input { height: 40px; }
-  .margin-row { margin-top: 6px; min-height: 28px; }
-  .big-actions { margin-top: 6px !important; }
-  .big-actions button { height: 48px; min-height: 48px; }
-  .trade-msg { margin-top: 4px; }
   .mission-row { padding: 5px 8px; }
   .modal-card { max-height: calc(var(--app-h, 100dvh) * 0.94); }
 }
 
 /* ===== v12.2 面板再壓縮 45px + 任務列單行 ===== */
 @media (max-width: 980px) {
-  .side-col .card { padding: 8px 10px; }
-  .pnl-strip { padding: 4px 8px; }
   .pnl-main { font-size: 15px; }
   .pnl-main strong { font-size: 16px; }
   .pnl-cell { font-size: 11px; }
   .pnl-cell strong { font-size: 12.5px; }
-  .qty-row { margin-top: 5px; }
-  .qty-row button, .qty-row input { height: 36px; }
-  .margin-row { margin-top: 5px; min-height: 26px; font-size: 12px; }
-  .big-actions { margin-top: 5px !important; }
-  .big-actions button { height: 44px; min-height: 44px; font-size: 15px; }
-  .trade-msg { height: 18px; margin-top: 3px; font-size: 12.5px; }
   .mission-row { padding: 4px 8px; font-size: 13px; }
   #lobbyChallengePage .card { padding: 10px 12px; }
   #lobbyChallengePage h3 { margin: 0 0 6px; font-size: 15px; }
@@ -856,77 +631,25 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #repayBtn { padding: 4px 8px; font-size: 12px; white-space: nowrap; }
 }
 
-/* ===== v12.4 底部控制列齊平 ===== */
-.bottom-controls { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: stretch; width: 100%; }
-.bottom-controls .seg { display: contents; }
-.bottom-controls button { height: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0 2px; font-size: 13px; white-space: nowrap; border-radius: 12px; }
-.bottom-controls #finishBtn { flex: none; margin-left: 0; }
-@media (max-width: 980px) {
-  .bottom-controls { grid-template-columns: repeat(7, 1fr); gap: 5px; }
-  .bottom-controls button { font-size: 12.5px; }
-}
-
-/* ===== v12.5 下單面板放大 ===== */
-@media (max-width: 980px) {
-  #orderTab { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-  .pnl-strip { font-size: 15px; }
-  .pnl-strip .pnl-main { font-size: 16px; }
-  .qty-row { height: 44px; }
-  .qty-row button, .qty-row input { height: 44px; font-size: 15px; }
-  .margin-row { min-height: 34px; font-size: 14px; }
-  .big-actions { height: 54px; }
-  .big-actions button { height: 54px; font-size: 17px; }
-  .trade-msg { height: 20px; min-height: 20px; font-size: 13.5px; }
-}
-
 /* ===== v12.6 面板高度預算修正 ===== */
 @media (max-width: 980px) {
-  .chart-card { height: calc(var(--app-h, 100dvh) * 0.50); }
-  .side-col.card { overflow: hidden; }
-  #orderTab { height: 100%; overflow: hidden; }
-  #orderTab > * { flex: none; }
-  .margin-row { flex-wrap: wrap; row-gap: 2px; }
   #tradeEstimate { flex-basis: 100%; font-size: 12px; white-space: nowrap; overflow: visible; text-overflow: clip; }
-  .big-actions { height: 50px; }
-  .big-actions button { height: 50px; }
-  .qty-row { height: 42px; }
-  .qty-row button, .qty-row input { height: 42px; }
 }
 
 /* ===== v12.7 圖表彈性吸收高度 ===== */
 @media (max-width: 980px) {
-  .trade-layout { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-  .chart-card { flex: 1 1 auto; min-height: calc(var(--app-h, 100dvh) * 0.47); height: auto; }
-  .side-col.card { flex: none; }
   #tradeEstimate { font-size: 11.5px; }
-}
-
-/* ===== v12.9 控制列固定底部 ===== */
-@media (max-width: 980px) {
-  .trade-layout { flex: 1 1 auto; height: auto; min-height: 0; }
-  .bottom-controls { flex: none; }
-}
-
-/* ===== v12.10 正確選擇器固定控制列 ===== */
-@media (max-width: 980px) {
-  #tradeScreen .trade-layout { flex: 1 1 auto; height: auto; min-height: 0; }
-  #tradeScreen .bottom-controls { flex: none; }
-  .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.44); }
 }
 
 /* ===== v12.11 圖表頭與進度列固定 ===== */
 @media (max-width: 980px) {
-  .chart-card { display: flex; flex-direction: column; }
   .chart-head { flex: none; }
   .progress-wrap { display: flex; align-items: center; gap: 8px; min-height: 16px; margin-top: 4px; }
   .progress-bar { flex: 1; height: 5px; }
-  .chart-wrap { flex: 1 1 auto; min-height: 0; }
-  .chart-toggles { flex: none; }
 }
 
 /* ===== v12.12 融資列單行 ===== */
 @media (max-width: 980px) {
-  .margin-row { flex-wrap: nowrap; }
   #tradeEstimate { flex: 1 1 auto; flex-basis: auto; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
@@ -934,24 +657,15 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 #accountTab, #logTab { display: none !important; }
 .progress-bar { height: 8px; }
 #progressLabel { font-size: 12px; font-weight: 600; }
-@media (max-width: 980px) {
-  .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.40); }
-}
 
 /* ===== v13.1 縫隙縮緊 ===== */
 @media (max-width: 980px) {
-  .trade-layout { gap: 6px; }
-  .chart-card, .side-col.card { padding: 8px 10px; }
-  #orderTab { justify-content: flex-start; gap: 5px; }
   .chart-head-main { gap: 6px; }
-  .chart-toggles { margin-top: 4px; }
-  .bottom-controls { margin-top: 6px; }
   .screen { gap: 6px; }
 }
 
 /* ===== v13.2 融資列防截斷 ===== */
 @media (max-width: 980px) {
-  .margin-row button { white-space: nowrap; }
   #tradeEstimate { font-size: 10.5px; letter-spacing: -0.2px; }
   #repayBtn { padding: 3px 6px; font-size: 11px; }
 }
@@ -975,7 +689,6 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .lobby-scroll { overflow-y: auto; max-height: none; }
   .lobby-page { overflow-y: visible; }
   .board-list, #missionList { max-height: none; overflow: visible; }
-  .trade-layout { overflow: visible; }
 }
 
 /* ===== v15 桌面版面 ===== */
@@ -984,24 +697,12 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .screen { max-width: 1400px; margin: 0 auto; width: 100%; height: auto; min-height: 100dvh; }
   .lobby-scroll { overflow-y: auto; }
   .board-card, .career-card { flex: none; }
-  #tradeScreen .trade-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: start; overflow: visible; }
-  #tradeScreen .chart-card { height: 600px; width: 100%; box-sizing: border-box; }
-  #tradeScreen .side-col { width: 100%; box-sizing: border-box; margin: 0; }
-  #orderTab { justify-content: flex-start; gap: 10px; }
-  .big-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .big-actions button { width: 100%; }
-  .bottom-controls { width: 100%; margin-top: 12px; }
-  .qty-row { height: 46px; }
-  .qty-row button, .qty-row input { height: 46px; }
 }
 
 /* ===== v15.1 RWD 斷點 ===== */
 /* 平板 768–1023：置中寬欄、圖表加高 */
 @media (min-width: 768px) and (max-width: 1023px) {
   .screen { max-width: 760px; margin: 0 auto; width: 100%; }
-  #tradeScreen .chart-card { min-height: 52dvh; }
-  .pnl-strip { font-size: 16px; }
-  .big-actions button { font-size: 18px; }
 }
 /* 桌面 ≥1024：流體字級與大廳雙欄 */
 @media (min-width: 1024px) {
@@ -1010,30 +711,14 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .player-bar .player-stats { gap: 18px; }
   .mode-tabs { gap: 14px; }
   .mode-tab { padding: 18px; font-size: 18px; }
-  #tradeScreen .chart-card { height: clamp(480px, 62dvh, 680px); }
-  .pnl-strip { font-size: 16px; }
-  .big-actions button { height: 56px; font-size: 18px; }
-  .bottom-controls button { height: 52px; font-size: 15px; }
 }
 /* 大螢幕 ≥1600：再放寬 */
 @media (min-width: 1600px) {
   .screen { max-width: 1560px; }
 }
-
-/* ===== v15.2 桌面修正 ===== */
-.pos-detail { display: none; }
 @media (min-width: 1024px) {
   #tradeScreen { justify-content: flex-start; gap: 12px; }
-  #tradeScreen .trade-layout { grid-template-columns: 3fr 2fr; width: 100%; }
-  #tradeScreen .side-col { height: 100%; }
-  #orderTab { height: 100%; }
-  .pos-detail { display: block; margin-top: 12px; padding: 12px; background: var(--panel-2); border-radius: 10px; font-size: 13.5px; line-height: 1.9; color: var(--muted); }
-  .pos-detail b { color: var(--text); font-size: 14px; }
-  .bottom-controls { width: 100%; margin-top: 0; }
-  .pnl-strip { font-size: 13.5px; }
-  .pnl-strip b { font-size: 15px; }
   #tradeEstimate { white-space: normal; font-size: 12px; line-height: 1.5; }
-  .margin-row { height: auto; min-height: 40px; }
 }
 
 /* ===== v15.3 任務頁一屏 ===== */
@@ -1046,39 +731,9 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #lobbyScreen.page-challenge .primary-btn.big { padding: 10px; }
 }
 
-/* ===== v15.4 桌面控制列滿寬 ===== */
-@media (min-width: 1024px) {
-  #tradeScreen .bottom-controls { grid-column: 1 / -1; width: 100%; }
-  #orderTab { justify-content: flex-start !important; }
-  #tradeScreen .side-col { align-self: stretch; }
-}
-
-/* ===== v15.5 桌面等高與緊密排版 ===== */
-@media (min-width: 1024px) {
-  #tradeScreen .trade-layout { align-items: start; }
-  #tradeScreen .chart-card { height: 600px; }
-  #tradeScreen .side-col { height: auto; align-self: start; }
-  #orderTab { height: auto; }
-  .big-actions { margin-top: 0 !important; }
-  .pos-detail { margin-top: 10px; }
-}
-
 /* ===== v15.6 桌面控制列緊貼 ===== */
 @media (min-width: 1024px) {
-  #tradeScreen .bottom-controls { margin-top: 12px !important; }
   #tradeScreen { justify-content: flex-start !important; }
-}
-
-/* ===== v15.7 桌面控制列貼齊雙欄列 ===== */
-@media (min-width: 1024px) {
-  #tradeScreen .trade-layout { flex: none !important; }
-  #tradeScreen .bottom-controls { margin-top: 12px !important; }
-}
-
-/* ===== v15.8 控制列間隔 6px ===== */
-@media (min-width: 1024px) {
-  #tradeScreen .bottom-controls { margin-top: 6px !important; }
-  #tradeScreen .trade-layout { margin-bottom: 0 !important; }
 }
 
 /* ===== v16 雲端帳號 ===== */
@@ -1125,10 +780,6 @@ button, input, select, a, label { touch-action: manipulation; }
   #missionList { flex: 1 1 auto; min-height: 0; overflow: hidden; }
   .mission-row { flex: 1 1 auto; min-height: 0; }
   #tradeScreen { display: flex; flex-direction: column; }
-  #tradeScreen .trade-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; }
-  #tradeScreen .chart-card { height: auto !important; min-height: 0; }
-  #tradeScreen .side-col { height: auto !important; align-self: stretch; overflow: hidden; }
-  #tradeScreen .bottom-controls { flex: none; }
   .create-grid, .result-card { overflow: hidden !important; }
 }
 @media (min-width: 981px) and (max-height: 860px) {
@@ -1136,10 +787,6 @@ button, input, select, a, label { touch-action: manipulation; }
   .mode-tab { padding: 10px !important; font-size: 16px !important; }
   .card { padding: 10px 12px; }
   .player-bar { padding: 8px 12px; }
-  .big-actions button { height: 46px !important; font-size: 16px !important; }
-  .bottom-controls button { height: 44px !important; }
-  .qty-row, .qty-row button, .qty-row input { height: 40px !important; }
-  .pos-detail { line-height: 1.6; padding: 8px 10px; }
   .avatar-grid button { font-size: 20px; padding: 5px 0; }
   .bottom-nav button { padding: 6px 0; }
 }
@@ -1147,7 +794,6 @@ button, input, select, a, label { touch-action: manipulation; }
   .career-card { display: none; }
   .assign-note { display: none; }
   .mode-tab { padding: 8px !important; }
-  .pos-detail { display: none; }
 }
 
 /* ===== v19.1 頁尾常駐 ===== */
@@ -1183,15 +829,7 @@ main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 /* ===== v19.5 頁尾顯示 ===== */
 .footer { display: block !important; }
 body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
-
-/* ===== v19.6 控制列防溢出 ===== */
-.bottom-controls { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-.bottom-controls > * { min-width: 0; }
-.bottom-controls button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 767px) {
-  .bottom-controls { gap: 4px; padding: 5px 6px; }
-  .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 7px 5px; font-size: 12px; }
-  .bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
   #tradeScreen { overflow-x: hidden; }
 }
 
@@ -1244,22 +882,11 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #missionList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: stretch; }
 }
 body:has(#resultScreen:not(.hidden)) .footer { display: block !important; }
-
-/* ===== v20.1 交易畫面防橫向溢出 ===== */
-#tradeScreen, #tradeScreen .trade-layout, #tradeScreen .chart-card, #tradeScreen .side-col { max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
-.pnl-strip, .pnl-strip > *, .margin-row, .margin-row > * { min-width: 0; }
-.pnl-strip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-head, .bar-info { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ===== v20.2 橫向溢出根除 ===== */
 html, body { overflow-x: hidden; max-width: 100vw; }
 main { width: 100%; box-sizing: border-box; }
-.trade-layout { grid-template-columns: minmax(0, 1fr) !important; }
-.bottom-controls { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; width: 100%; }
-.bottom-controls button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.big-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-.qty-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto !important; }
-.chart-wrap canvas { max-width: 100%; }
 
 /* ===== v20.3 桌面大廳全寬雙欄 ===== */
 @media (min-width: 1024px) {
@@ -1379,25 +1006,12 @@ main { width: 100%; box-sizing: border-box; }
 
 /* ===== v22.5 趨勢浮層不遮 K 線 ===== */
 .chart-overlay { font-size: 10.5px; padding: 2px 7px; background: rgba(13, 20, 40, 0.62); }
-.trend-overlay { top: 4px; }
 .event-overlay { top: 30px; }
 
 /* ===== v22.7 桌面交易圖表修復 ===== */
 @media (min-width: 981px) {
-  #tradeScreen .trade-layout { grid-template-columns: 3fr 2fr !important; }
-  #tradeScreen .chart-card { min-height: 0; }
-  #tradeScreen .chart-wrap { flex: 1 1 auto; min-height: 240px; }
   #missionList { overflow-y: auto; min-height: 0; }
   #lobbyChallengePage > .card { min-height: 0; }
-}
-
-/* ===== v22.8 桌面交易佈局強制 grid ===== */
-@media (min-width: 981px) {
-  #tradeScreen .trade-layout { display: grid !important; grid-template-columns: 3fr 2fr !important; grid-template-rows: minmax(0, 1fr) auto !important; align-items: stretch; }
-  #tradeScreen .chart-card { display: flex; flex-direction: column; height: auto !important; min-height: 0; }
-  #tradeScreen .chart-wrap { flex: 1 1 auto; min-height: 260px; }
-  #tradeScreen .side-col { min-height: 0; overflow-y: auto; }
-  #tradeScreen .bottom-controls { grid-column: 1 / -1; }
 }
 
 /* ===== v23.1 結算畫面按鈕防裁切 ===== */
@@ -1433,71 +1047,15 @@ main { width: 100%; box-sizing: border-box; }
 .board-row.rank-2 .name-frame { border: 2px solid #c8d2e1; background: linear-gradient(90deg, rgba(200,210,225,.30), rgba(240,245,252,.12)); color: #eef3fa; }
 .board-row.rank-3 .name-frame { border: 2px solid #cd7f32; background: linear-gradient(90deg, rgba(205,127,50,.30), rgba(240,190,140,.12)); color: #f5d3ae; }
 @keyframes goldShine { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
-
-/* ===== v26 圖表加大＋資產單行 ===== */
-.pnl-strip { display: grid; grid-template-columns: 1.35fr 1.1fr 0.9fr 1.1fr 0.75fr; gap: 4px; padding: 6px 2px; }
-.pnl-strip .pnl-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
-.pnl-strip .pnl-cell span { font-size: 10px; color: var(--muted, #8fa0c9); }
-.pnl-strip .pnl-cell strong { font-size: 13px; white-space: nowrap; }
-.pnl-strip .pnl-cell:first-child strong { font-size: 15px; }
 @media (max-width: 767px) {
-  .qty-row button, .qty-row input { height: 34px; font-size: 14px; }
-  .big-actions .big-btn { height: 42px; font-size: 15px; }
-  .margin-row { min-height: 26px; }
   .order-hint { display: none; }
-  .trade-msg { min-height: 14px; font-size: 11.5px; }
-  #orderTab { gap: 4px; }
-  .side-col.card { padding: 6px 8px; }
 }
-@media (min-width: 981px) {
-  .big-actions .big-btn { height: 44px; }
-  .qty-row button, .qty-row input { height: 36px; }
-}
-
-/* ===== v26.1 圖表控制列防折行 ===== */
-.chart-toggles button { white-space: nowrap; }
 #barInfo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
-
-/* ===== v27 下單面板縮緊 ===== */
-#orderTab { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 5px !important; }
-.side-col.card { height: auto !important; }
-.pnl-strip { padding: 4px 2px !important; }
-.qty-row { margin: 0 !important; }
-.margin-row { margin: 0 !important; }
-.big-actions { margin: 0 !important; }
-.trade-msg { margin: 0 !important; }
-.pos-detail:empty { display: none; }
-@media (max-width: 767px) {
-  .qty-row button, .qty-row input { height: 32px; }
-  .big-actions .big-btn { height: 40px; }
-  .pnl-strip .pnl-cell strong { font-size: 12.5px; }
-  .pnl-strip .pnl-cell:first-child strong { font-size: 14px; }
-}
-
-/* ===== v27.1 間距強制縮緊 ===== */
-#orderTab > * { margin: 0 !important; }
-#orderTab { gap: 4px !important; }
-.trade-msg:empty { display: none; }
-.trade-msg { min-height: 0 !important; height: auto !important; padding: 0 !important; }
-.pnl-strip { margin: 0 !important; }
-
-/* ===== v27.2 列內距清零＋訊息列預留 ===== */
-.margin-row { padding: 0 !important; min-height: 0 !important; align-items: center; }
-.margin-row .margin-toggle { height: 28px; padding: 0 10px; }
-.qty-row { padding: 0 !important; }
-.trade-msg { display: block !important; height: 16px !important; min-height: 16px !important; line-height: 16px; overflow: hidden; }
-
-/* ===== v27.3 列高固定 ===== */
-.qty-row { height: 34px !important; }
-.qty-row > * { height: 34px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-.margin-row { height: 28px !important; }
 #tradeEstimate { line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ===== v30 漲跌停台股配色 ===== */
 .big-price.limit-up, .change.limit-up { color: #ff3b30 !important; text-shadow: 0 0 8px rgba(255,59,48,.55); }
 .big-price.limit-down, .change.limit-down { color: #22c55e !important; text-shadow: 0 0 8px rgba(34,197,94,.55); }
-.trend-overlay.limit-up { background: rgba(255,59,48,.85) !important; color: #fff !important; font-weight: 800; }
-.trend-overlay.limit-down { background: rgba(22,163,74,.85) !important; color: #fff !important; font-weight: 800; }
 
 /* ===== v35 完整排行榜 ===== */
 .board-full { overflow-y: auto; max-height: 62vh; display: flex; flex-direction: column; gap: 2px; }
@@ -1645,10 +1203,6 @@ main { height: auto !important; }
 /* ===== v53 商店餘額 ===== */
 .shop-balance { background: linear-gradient(90deg, rgba(245,197,66,.25), rgba(255,230,150,.08)); border: 1px solid #f5c542; color: #ffe9a8; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 15px; margin: 6px 0; text-align: center; }
 .shop-balance strong { font-size: 18px; }
-
-/* ===== v54 道具列 ===== */
-.item-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 2px 0; }
-.item-bar-label { font-size: 11px; color: #8fa0c9; font-weight: 700; }
 .item-info { font-size: 12px; color: #ffe9a8; border: 1px solid rgba(245,197,66,.5); border-radius: 999px; padding: 2px 8px; }
 
 /* ===== v59 彈窗關閉鈕統一右上 ===== */
@@ -1687,114 +1241,50 @@ main { height: auto !important; }
 /* ===== v66 遊玩版面：隱藏頂欄、K線放大 ===== */
 body.playing .topbar { display: none !important; }
 body.playing main, body.playing #tradeScreen { height: var(--app-h, 100dvh); }
-body.playing .trade-layout { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 4px; }
-body.playing .chart-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 6px 8px; }
-body.playing .chart-wrap { flex: 1 1 auto; min-height: 0; }
 body.playing .chart-head { padding: 0; }
 body.playing .chart-head h3 { font-size: 17px; margin: 0; }
 body.playing #tradeMeta { font-size: 11px; margin: 0; }
 body.playing .big-price { font-size: 22px; }
 body.playing .progress-wrap { margin: 2px 0; }
-body.playing .chart-toggles { padding: 2px 0; gap: 4px; flex-wrap: wrap; }
-body.playing .side-col { flex: none; padding: 6px 8px; }
-body.playing .side-col .asset-line, body.playing .order-panel { gap: 4px; }
-body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; }
-@media (min-width: 900px) {
-  body.playing .trade-layout { flex-direction: row; }
-  body.playing .chart-card { flex: 1 1 auto; }
-  body.playing .side-col { width: 360px; }
-}
 
-/* ===== v68 底部控制列均分 ===== */
-.bottom-controls { display: flex; gap: 6px; }
-.bottom-controls > button, .bottom-controls > .seg { flex: 1 1 0; }
-.bottom-controls #finishBtn { margin-left: 0; }
-.bottom-controls .seg { display: flex; }
-.bottom-controls .seg button { flex: 1 1 0; }
-
-/* ===== v69 控制列不換行 ===== */
-.bottom-controls { flex-wrap: nowrap !important; }
-.bottom-controls > button, .bottom-controls > .seg { min-width: 0; }
-.bottom-controls .seg { flex-wrap: nowrap !important; min-width: 0; }
-.bottom-controls .seg button { min-width: 0; padding: 8px 2px; white-space: nowrap; }
-.bottom-controls > button { padding: 10px 4px; white-space: nowrap; overflow: hidden; }
-
-/* ===== v70 控制列四等分 ===== */
-.bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
-.bottom-controls > button, .bottom-controls > .seg { width: 100%; min-width: 0; }
-
-/* ===== v71 統一操盤面板 ===== */
-.unified-panel { display: flex; flex-direction: column; gap: 4px; }
-.unified-panel .chart-toggles { border-bottom: 1px solid rgba(255,255,255,.06); padding-bottom: 4px; }
-.unified-panel .item-bar { padding: 2px 0; }
-.unified-panel .bottom-controls { margin-top: 2px; padding: 0; background: none; border: none; }
+/* ===== 交易畫面版面（唯一權威區塊，取代歷代覆寫） ===== */
+.trade-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; overflow: hidden; }
+.chart-card { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.chart-wrap { position: relative; flex: 1 1 0; min-height: 0; }
+.chart-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+body.playing .topbar { display: none; }
 body.playing .chart-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: -4px; }
+body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius: 0; }
 
-/* ===== v73 控制列撐滿 ===== */
-.unified-panel .bottom-controls { width: 100% !important; }
-.unified-panel .bottom-controls .seg { display: flex !important; width: 100%; }
-.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; }
-
-/* ===== v74 面板子元素撐滿 ===== */
-.unified-panel { align-items: stretch !important; }
-.unified-panel > * { width: 100%; box-sizing: border-box; }
-.unified-panel .bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; width: 100% !important; }
-.unified-panel .bottom-controls .seg { flex: 1 1 0 !important; display: flex !important; }
-.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
-
-/* ===== v75 版面整理：工具列上圖、面板壓縮、情境變形 ===== */
-.chart-wrap { position: relative; }
-.chart-toggles { position: absolute; top: 6px; right: 6px; z-index: 5; display: flex; gap: 4px; align-items: center; background: rgba(13,20,38,.78); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 4px 6px; }
-.chart-toggles .check-row { font-size: 11px; gap: 2px; }
+.chart-toggles { position: absolute; top: 6px; right: 6px; z-index: 5; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 58%; background: rgba(13,20,38,.82); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 4px 6px; }
+.chart-toggles .check-row { font-size: 11px; gap: 2px; margin: 0; }
 .chart-toggles .small-btn { padding: 3px 6px; font-size: 11px; min-height: 0; }
 .chart-toggles .bar-info { display: none; }
-body.playing .chart-card { flex: 1 1 auto; }
-.unified-panel { flex: none; }
-.unified-panel .item-bar { padding: 1px 0; }
+.pattern-tag { left: 8px; bottom: 28px; top: auto; right: auto; background: rgba(245,197,66,.16); border: 1px solid rgba(245,197,66,.5); color: #ffd166; font-size: 12px; padding: 3px 8px; border-radius: 999px; }
+
+.unified-panel { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; }
+.unified-panel > * { width: 100%; box-sizing: border-box; }
+.unified-panel .tab-page { flex: none; }
+#orderTab { display: flex; flex-direction: column; gap: 6px; }
+.pnl-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.qty-row { display: flex; gap: 5px; align-items: stretch; }
+.qty-row input { flex: 1; min-width: 0; }
+.margin-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .big-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; }
 .big-actions.two-col { grid-template-columns: 1fr 1fr; }
-.unified-panel .bottom-controls { display: flex !important; width: 100% !important; max-width: none !important; align-self: stretch !important; box-sizing: border-box; }
-.unified-panel .bottom-controls > button { flex: 1 1 0 !important; }
-.unified-panel .bottom-controls > .seg { flex: 1 1 0 !important; display: flex !important; }
-.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
-
-/* ===== v76 平倉按鈕隱藏修正 ===== */
-#flatBtn.hidden { display: none !important; }
-
-/* ===== v77 型態標籤 ===== */
-.pattern-tag { left: 8px; bottom: 8px; top: auto; right: auto; background: rgba(245,197,66,.16); border: 1px solid rgba(245,197,66,.5); color: #ffd166; font-size: 12px; padding: 3px 8px; border-radius: 999px; }
-
-/* ===== v79 面板間距收緊 ===== */
+.big-actions button { height: 52px; font-size: 17px; }
+#flatBtn.hidden { display: none; }
 .unified-panel .order-hint { display: none; }
-.unified-panel .trade-msg { margin: 2px 0 0; min-height: 0; font-size: 12px; }
+.unified-panel .trade-msg { margin: 0; min-height: 0; font-size: 12.5px; }
 .unified-panel .trade-msg:empty { display: none; }
-.unified-panel .pos-detail { margin: 0; padding: 0; }
-.unified-panel .pos-detail:empty { display: none; }
-.unified-panel .bottom-controls { margin-top: 4px !important; }
-.unified-panel .big-actions { margin: 2px 0 0; }
+.unified-panel .pos-detail { display: none; }
+.unified-panel .item-bar { padding: 1px 0; }
 
-/* ===== v82 面板不拉伸、間距歸零 ===== */
-.unified-panel .tab-page { flex: none !important; }
-.unified-panel { justify-content: flex-start !important; }
+.bottom-controls { display: flex; gap: 6px; width: 100%; margin-top: 4px; }
+.bottom-controls > button { flex: 1 1 0; min-width: 0; min-height: 48px; font-size: 14.5px; padding: 8px 4px; white-space: nowrap; }
 
-/* ===== v84 面板貼合內容、圖表吃剩餘空間 ===== */
-@media (max-width: 980px) {
-  body.playing .chart-card { flex: 1 1 auto !important; min-height: 0; }
-  body.playing .side-col.unified-panel { flex: 0 1 auto !important; }
-  #orderTab { justify-content: flex-start !important; }
-  #orderTab .big-actions { margin-top: 6px !important; }
-  .unified-panel .trade-msg { height: auto !important; min-height: 0 !important; }
-  .unified-panel .bottom-controls { margin-top: 6px !important; }
+@media (min-width: 900px) {
+  .trade-layout { flex-direction: row; gap: 10px; }
+  .chart-card { flex: 1 1 auto; }
+  .unified-panel { width: 360px; flex: none; }
 }
-
-/* ===== v85 高度鏈修正：圖表彈性、控制列必在畫面內 ===== */
-body.playing .chart-card { height: auto !important; flex: 1 1 0 !important; min-height: 0 !important; }
-body.playing .chart-wrap { min-height: 0 !important; flex: 1 1 0 !important; }
-body.playing .trade-layout { height: 100%; min-height: 0; }
-body.playing .unified-panel { flex: none !important; }
-.chart-toggles { max-width: 62%; flex-wrap: wrap; justify-content: flex-end; }
-.pattern-tag { bottom: 28px !important; }
-
-/* ===== v86 隱藏持倉明細列（資訊已在資產列） ===== */
-.unified-panel .pos-detail { display: none !important; }

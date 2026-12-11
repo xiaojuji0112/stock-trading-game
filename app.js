@@ -3838,8 +3838,6 @@ function renderTrade() {
   el("tradeActions").classList.toggle("two-col", !hasPos);
 
   const eq = equityOf(S.me, price);
-  el("accEquity").textContent = fmt(eq);
-  el("accCash").textContent = fmt(S.me.cash);
   const ret = eq / S.startCash - 1;
   const retEl = el("accReturn");
   retEl.textContent = pct(ret);
@@ -3847,20 +3845,15 @@ function renderTrade() {
   if (S.me.qty > 0) el("accPos").textContent = "多單 " + S.me.qty + " 股";
   else if (S.me.qty < 0) el("accPos").textContent = "空單 " + (-S.me.qty) + " 股";
   else el("accPos").textContent = "無持倉";
-  el("accCost").textContent = S.me.qty !== 0 ? fmtPrice(S.me.avgCost) : "-";
   if (S.me.qty !== 0) {
     const pnl = (price - S.me.avgCost) * S.me.qty;
     const pnlEl = el("accPnl");
     pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl).replace("$-", "-$");
     pnlEl.className = pnl >= 0 ? "up" : "down";
   } else el("accPnl").textContent = "-";
-  el("accLoan").textContent = fmt(S.me.loan);
-  el("accShortMargin").textContent = fmt(S.me.shortMargin);
-  el("accInterest").textContent = fmt(S.me.interestPaid);
   const maint = maintenanceOf(S.me, price);
   const maintText = maint === Infinity ? "-" : maint.toFixed(1) + "%";
   const maintCls = maint === Infinity ? "" : maint < MAINT_FORCE ? "down" : maint < MAINT_CALL ? "warn-text" : "up";
-  el("accMaint").textContent = maintText;
   el("accMaint").className = maintCls;
   const pdEl = el("posDetail");
   if (pdEl) {
