@@ -1182,7 +1182,7 @@ function renderTrendInfo() {
   const maNow = maOf(bars, 20, bars.length - 1);
   let text;
   if (maNow === null) {
-    text = "趨勢線（MA20）資料累積中，推進行情後顯示價格與趨勢線的相對位置。";
+    text = "趨勢線資料累積中…";
   } else {
     const price = curPrice();
     const above = price >= maNow;

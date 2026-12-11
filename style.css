@@ -876,3 +876,46 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 main { padding-top: 10px; }
 .side-col { gap: 4px; }
 .order-panel { gap: 4px; }
+
+/* ===== v8.3 版面協調：標題併入圖表卡、面板防裁切、控制列防重疊、大廳間距 ===== */
+.topbar { padding: 6px 12px; }
+.logo { width: 32px; height: 32px; font-size: 20px; border-radius: 9px; }
+.brand h1 { font-size: 16px; }
+.brand p { display: none; }
+.top-actions button { padding: 6px 10px; font-size: 12.5px; }
+.chart-head { flex: none; padding: 6px 10px 4px; }
+.chart-head-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.chart-head h3 { margin: 0; font-size: 16px; }
+.chart-head .muted { margin: 1px 0 0; font-size: 11.5px; }
+.price-box { text-align: right; flex: none; }
+.big-price { font-size: 20px; line-height: 1.1; }
+.change { font-size: 12px; }
+.progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.progress-bar { flex: 1; height: 5px; }
+#progressLabel { flex: none; font-size: 11px; }
+@media (max-width: 980px) {
+  .trade-layout { grid-template-rows: minmax(0, 62%) minmax(0, 38%); }
+}
+@media (max-width: 980px) and (max-height: 820px) {
+  .trade-layout { grid-template-rows: minmax(0, 60%) minmax(0, 40%); }
+}
+.side-col { overflow: hidden; }
+.tab-page { min-height: 0; }
+.pnl-strip { flex: none; }
+.qty-row { flex: none; }
+.qty-row input { height: 38px; }
+.margin-row { flex: none; display: flex; align-items: center; gap: 8px; }
+#tradeEstimate { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.big-actions { flex: none; }
+.bottom-controls { gap: 4px; }
+.bottom-controls .primary-btn, .bottom-controls .ghost-btn { font-size: 13px; padding: 8px 4px; }
+.bottom-controls .seg button { padding: 6px 5px; font-size: 12px; min-width: 34px; }
+.option-row { align-content: start; gap: 10px; }
+.run-head { flex-direction: column; align-items: stretch; gap: 6px; }
+#runSeg { max-width: none; }
+.player-card { padding: 12px; }
+.stats { gap: 6px; }
+.stat span { font-size: 10.5px; }
+.stat strong { font-size: 13px; }
+.mode-tab { padding: 10px 8px; }
+.assign-note { margin-top: 4px; }
