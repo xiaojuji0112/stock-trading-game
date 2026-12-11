@@ -1310,3 +1310,39 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 /* ===== v18.1 防雙擊放大 ===== */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 button, input, select, a, label { touch-action: manipulation; }
+
+/* ===== v19 桌面一屏不捲動 ===== */
+@media (min-width: 981px) {
+  html, body { overflow: hidden !important; height: var(--app-h, 100dvh); }
+  .screen { height: var(--app-h, 100dvh) !important; min-height: 0 !important; overflow: hidden; }
+  .lobby-scroll { overflow: hidden !important; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .lobby-page { overflow: hidden; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .board-card, .career-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .board-list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  #missionList { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .mission-row { flex: 1 1 auto; min-height: 0; }
+  #tradeScreen { display: flex; flex-direction: column; }
+  #tradeScreen .trade-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  #tradeScreen .chart-card { height: auto !important; min-height: 0; }
+  #tradeScreen .side-col { height: auto !important; align-self: stretch; overflow: hidden; }
+  #tradeScreen .bottom-controls { flex: none; }
+  .create-grid, .result-card { overflow: hidden !important; }
+}
+@media (min-width: 981px) and (max-height: 860px) {
+  .screen { font-size: 13.5px; }
+  .mode-tab { padding: 10px !important; font-size: 16px !important; }
+  .card { padding: 10px 12px; }
+  .player-bar { padding: 8px 12px; }
+  .big-actions button { height: 46px !important; font-size: 16px !important; }
+  .bottom-controls button { height: 44px !important; }
+  .qty-row, .qty-row button, .qty-row input { height: 40px !important; }
+  .pos-detail { line-height: 1.6; padding: 8px 10px; }
+  .avatar-grid button { font-size: 20px; padding: 5px 0; }
+  .bottom-nav button { padding: 6px 0; }
+}
+@media (min-width: 981px) and (max-height: 700px) {
+  .career-card { display: none; }
+  .assign-note { display: none; }
+  .mode-tab { padding: 8px !important; }
+  .pos-detail { display: none; }
+}
