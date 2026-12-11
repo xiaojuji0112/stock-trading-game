@@ -2457,8 +2457,11 @@ function generateMarket(seed) {
   for (let i = 0; i < TW_STOCKS.length; i++) out.push(generateStock(rng, usedNames, usedIds));
   return out;
 }
+const TW_EMERGING = new Set(TW_STOCKS.filter(t => t.emerging).map(t => t.id));
 function currentStocks() {
-  return (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
+  const list = (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
+  for (const s of list) if (s.emerging === undefined) s.emerging = TW_EMERGING.has(s.id);
+  return list;
 }
 function ensureMarket() {
   if (save.market && save.market.length && save.marketSeed && (save.market.length < TW_STOCKS.length || !/^\d+$/.test(save.market[0].id))) {
@@ -3105,6 +3108,7 @@ function startSession(mode) {
   if (isDaily) {
     const ds = dailySetup();
     stock = ds.stock;
+    if (stock && stock.emerging === undefined) stock.emerging = TW_EMERGING.has(stock.id);
     seed = ds.seed;
     blind = true;
     lobbyMode = "swing";
