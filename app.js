@@ -2533,7 +2533,10 @@ function fmt(n) {
 }
 function fmtWan(n) {
   const a = Math.abs(n);
-  if (a >= 10000) return (n < 0 ? "-$" : "$") + (a / 10000).toFixed(1) + "萬";
+  const sign = n < 0 ? "-$" : "$";
+  if (a >= 1e12) return sign + (a / 1e12).toFixed(2) + "兆";
+  if (a >= 1e8) return sign + (a / 1e8).toFixed(1) + "億";
+  if (a >= 10000) return sign + (a / 10000).toFixed(1) + "萬";
   return fmt(n).replace("$-", "-$");
 }
 function fmtPrice(n) {
@@ -2932,10 +2935,10 @@ function renderLobby() {
   const winRate = totalPlays && save.records ? Math.round(save.records.filter(r => r.ret > 0).length / Math.max(1, save.records.length) * 100) : 0;
   el("runInfo").innerHTML = run.finished
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
-    : '<span class="ri-main">個人資產 <strong>' + fmt(run.capital) + '</strong> · 最高 ' + fmt(run.best) + '</span>'
+    : '<span class="ri-main">個人資產 <strong>' + fmtWan(run.capital) + '</strong> · 最高 ' + fmtWan(run.best) + '</span>'
       + '<span class="ri-grid">'
-      + '<span class="ri-stat"><em>個人資產</em><b>' + fmt(run.capital) + '</b></span>'
-      + '<span class="ri-stat"><em>歷史最高</em><b>' + fmt(run.best) + '</b></span>'
+      + '<span class="ri-stat"><em>個人資產</em><b>' + fmtWan(run.capital) + '</b></span>'
+      + '<span class="ri-stat"><em>歷史最高</em><b>' + fmtWan(run.best) + '</b></span>'
       + '<span class="ri-stat"><em>總場次</em><b>' + totalPlays + '</b></span>'
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
