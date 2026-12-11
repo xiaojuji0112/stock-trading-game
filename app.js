@@ -3288,6 +3288,8 @@ const SOUNDS = {
   lose: makeWav([{ f: 392, t: 0, d: 0.16, v: 0.45 }, { f: 330, t: 0.14, d: 0.24, v: 0.45 }]),
   click: makeWav([{ f: 660, t: 0, d: 0.06, v: 0.35 }])
 };
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function flashEl(id, cls) { const e = el(id); if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
 function playSound(kind) {
   if (save.soundOn === false) return;
   const src = SOUNDS[kind]; if (!src) return;
@@ -3373,6 +3375,7 @@ function advance(n) {
     trackEquity(S.me);
     const ev = S.events[S.idx];
     if (ev) showEvent("📰 " + progressLabel() + "：" + ev);
+  const ls2 = limitState(); if (ls2) buzz(30);
     if (S.idx >= S.total - 1) { finishSession(); return; }
   }
   renderTrade();
@@ -3385,6 +3388,7 @@ function trackEquity(acc) {
   if (dd > acc.maxDD) acc.maxDD = dd;
 }
 function showEvent(text) {
+  buzz(20);
   const b = el("eventBox");
   b.textContent = text;
   b.classList.remove("hidden");

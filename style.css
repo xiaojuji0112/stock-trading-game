@@ -1340,3 +1340,10 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 @keyframes gradePop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
 .mascot-bounce { animation: mascotBounce .6s ease 2; }
 @keyframes mascotBounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+
+.big-btn:active, .ctrl-btn:active, .primary-btn:active, .ghost-btn:active, .tab-btn:active { transform: scale(.96); }
+.big-btn, .ctrl-btn, .primary-btn, .ghost-btn, .tab-btn { transition: transform .08s; }
+.flash-up { animation: flashUp .45s; }
+.flash-down { animation: flashDown .45s; }
+@keyframes flashUp { 0% { background: rgba(255,90,90,.45); border-radius: 6px; } 100% { background: transparent; } }
+@keyframes flashDown { 0% { background: rgba(46,204,113,.45); border-radius: 6px; } 100% { background: transparent; } }
