@@ -3365,7 +3365,7 @@ function updateEstimate() {
   el("tradeEstimate").textContent = qty > 0
     ? "約 " + fmtWan(amt) + " · 費 " + fmt(tradeFee(amt)) +
       (marginOn && S.me.qty >= 0 ? " · 自備 " + fmtWan(amt * 0.4) : "") +
-      " · 買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " · 券 " + maxShortQty(S.me, price)
+      " · 可買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 可放空 " + maxShortQty(S.me, price) + " 股"
     : "輸入股數後顯示估算。";
 }
 
@@ -3603,8 +3603,13 @@ function bindEvents() {
   });
   el("shortBtn").addEventListener("click", () => {
     if (!S) return;
-    if (S.me.qty > 0) myTrade("sell");
-    else myTrade("short");
+    if (S.me.qty > 0) { myTrade("sell"); return; }
+    const price = curPrice();
+    const maxS = maxShortQty(S.me, price);
+    const q = parseInt(el("qtyInput").value, 10) || 0;
+    if (maxS <= 0) { el("tradeMsg").textContent = "可用資金不足，無法放空。"; return; }
+    if (q > maxS) { el("qtyInput").value = maxS; el("tradeMsg").textContent = "已自動調整為目前可放空上限 " + maxS.toLocaleString() + " 股。"; updateEstimate(); }
+    myTrade("short");
   });
   el("flatBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
