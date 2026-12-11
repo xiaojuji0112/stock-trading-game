@@ -192,6 +192,9 @@ function defaultSave() {
     entitlements: {},
     missionsClaimed: {},
     stats: { swingPlayed: 0, dayPlayed: 0, bestSwing: null, bestDay: null, duelWin: 0, duelLose: 0, winStreak: 0, profit10: false, swing20: false },
+    rating: 1000,
+    run: { stage: 0, capital: 1000000, best: 1000000, bestStage: 0, finished: false },
+    daily: { date: "", ret: null },
     records: [],
     lastAdDate: "",
     lastVipDate: ""
@@ -256,6 +259,39 @@ let lobbyMode = "swing";
 let lobbyStockId = "YUAN";
 let lobbyCash = 1000000;
 let lobbyDuel = "off";
+let lobbyRun = false;
+let pendingDaily = false;
+
+const MILESTONES = [
+  { at: 100000000, name: "億萬里程碑" },
+  { at: 10000000, name: "千萬里程碑" },
+  { at: 5000000, name: "五百萬里程碑" },
+  { at: 3000000, name: "三百萬里程碑" },
+  { at: 2000000, name: "兩百萬里程碑" },
+  { at: 1000000, name: "起步百萬" }
+];
+function milestoneOf(capital) {
+  for (const m of MILESTONES) if (capital >= m.at) return m.name;
+  return "起步百萬";
+}
+function ratingTier(r) {
+  if (r >= 1800) return "大師段位";
+  if (r >= 1500) return "鑽石段位";
+  if (r >= 1300) return "白金段位";
+  if (r >= 1150) return "黃金段位";
+  if (r >= 1000) return "白銀段位";
+  return "青銅段位";
+}
+function dailyKey() {
+  const d = new Date();
+  if (d.getHours() < 12) d.setDate(d.getDate() - 1); // 中午12點換題
+  return d.toISOString().slice(0, 10);
+}
+function dailySetup() {
+  const key = dailyKey();
+  const idx = hashSeed("daily" + key) % STOCKS.length;
+  return { key, stock: STOCKS[idx], seed: hashSeed("daily-seed" + key) };
+}
 
 function enterLobby() {
   stopPlay();
@@ -278,6 +314,16 @@ function renderLobby() {
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
+  el("statRating").textContent = save.rating + "（" + ratingTier(save.rating) + "）";
+  const run = save.run;
+  el("runInfo").innerHTML = run.finished
+    ? "上次闖關結束於第 " + run.stage + " 關，最高資產 " + fmt(run.best) + "。按「開始交易」以 100 萬重新闖關。"
+    : "目前第 " + (run.stage + 1) + " 關 · 滾存資產 <strong>" + fmt(run.capital) + "</strong>（" + milestoneOf(run.capital) + "）· 歷史最高 " + fmt(run.best) + " · 最遠第 " + run.bestStage + " 關";
+  const ds = dailySetup();
+  el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
+    (save.daily.date === ds.key && save.daily.ret !== null
+      ? " · 今日已記錄成績 <strong class=\"" + (save.daily.ret >= 0 ? "up" : "down") + "\">" + pct(save.daily.ret) + "</strong>，可重玩練習"
+      : " · 今日尚未挑戰");
   el("statBestSwing").textContent = save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing);
   el("statBestDay").textContent = save.stats.bestDay === null ? "-" : pct(save.stats.bestDay);
   el("statDuel").textContent = save.stats.duelWin + " 勝 " + save.stats.duelLose + " 敗";
@@ -370,10 +416,24 @@ function newAccount(cash) {
 function equityOf(acc, price) { return acc.cash + acc.qty * price; }
 
 function startSession() {
-  const stock = STOCKS.find(s => s.id === lobbyStockId);
+  let stock = STOCKS.find(s => s.id === lobbyStockId);
   const seedText = el("seedInput").value.trim();
-  const seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
-  const blind = el("blindToggle").checked;
+  let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
+  let blind = el("blindToggle").checked;
+  let sessionCash = lobbyCash;
+  const isDaily = pendingDaily;
+  pendingDaily = false;
+  if (isDaily) {
+    const ds = dailySetup();
+    stock = ds.stock;
+    seed = ds.seed;
+    blind = true;
+    lobbyMode = "swing";
+    sessionCash = 1000000;
+  } else if (lobbyRun) {
+    if (save.run.finished) { save.run = { stage: 0, capital: 1000000, best: save.run.best, bestStage: save.run.bestStage, finished: false }; }
+    sessionCash = save.run.capital;
+  }
   let bars, startIdx, events = {}, prevClose = null;
   if (lobbyMode === "swing") {
     const g = genSwingBars(stock, seed);
@@ -395,8 +455,10 @@ function startSession() {
     idx: startIdx,
     startIdx,
     total: bars.length,
-    startCash: lobbyCash,
-    me: newAccount(lobbyCash),
+    startCash: sessionCash,
+    isRun: lobbyRun && !isDaily,
+    isDaily,
+    me: newAccount(sessionCash),
     opp: null,
     oppCfg: null,
     markers: [],
@@ -404,9 +466,9 @@ function startSession() {
     finished: false,
     duelFeed: []
   };
-  if (lobbyDuel !== "off") {
+  if (lobbyDuel !== "off" && !isDaily) {
     S.oppCfg = OPPONENTS[lobbyDuel];
-    S.opp = newAccount(lobbyCash);
+    S.opp = newAccount(sessionCash);
     S.oppRng = mulberry32(seed ^ 0x9e3779b9);
   }
   show("tradeScreen");
@@ -603,11 +665,41 @@ function finishSession() {
   let coins = 10 + Math.max(0, Math.round(meRet * 200));
   let xp = 20 + Math.max(0, Math.round(meRet * 300));
   let duelWin = null;
+  let ratingDelta = 0;
   if (S.opp) {
     duelWin = meRet > oppRet;
-    if (duelWin) { coins += 50; xp += 40; save.stats.duelWin++; }
-    else save.stats.duelLose++;
+    const base = { rookie: 30, pro: 50, legend: 80 }[lobbyDuel] || 30;
+    if (duelWin) { coins += 50; xp += 40; save.stats.duelWin++; ratingDelta = base; }
+    else { save.stats.duelLose++; ratingDelta = -Math.round(base / 2); }
+    save.rating = Math.max(0, save.rating + ratingDelta);
   }
+  // 闖關滾存
+  let runNote = "";
+  if (S.isRun) {
+    const finalEq = equityOf(S.me, price);
+    save.run.stage++;
+    save.run.capital = Math.round(finalEq);
+    if (save.run.capital > save.run.best) save.run.best = save.run.capital;
+    if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
+    if (save.run.capital < 100000) {
+      save.run.finished = true;
+      runNote = "闖關結束：第 " + save.run.stage + " 關資產跌破 10 萬，回到 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
+    } else {
+      runNote = "闖關第 " + save.run.stage + " 關完成，資產滾存為 " + fmt(save.run.capital) + "（" + milestoneOf(save.run.capital) + "），下一關繼續。";
+    }
+  }
+  // 每日挑戰記錄
+  let dailyNote = "";
+  if (S.isDaily) {
+    const key = dailyKey();
+    if (save.daily.date !== key || save.daily.ret === null) {
+      save.daily = { date: key, ret: meRet };
+      dailyNote = "每日挑戰成績已記錄：" + pct(meRet) + "（" + key + " 題目）。";
+    } else {
+      dailyNote = "每日挑戰練習完成（今日正式成績 " + pct(save.daily.ret) + " 已記錄，不覆寫）。";
+    }
+  }
+  S._extraNotes = [runNote, dailyNote, ratingDelta ? "段位積分 " + (ratingDelta > 0 ? "+" : "") + ratingDelta + "，目前 " + save.rating + "（" + ratingTier(save.rating) + "）" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; if (duelWin) coins += 50; }
   save.coins += coins;
   save.xp += xp;
@@ -867,7 +959,8 @@ function renderResult(meRet, oppRet, duelWin, coins, xp) {
     ? "<p>對決 " + S.oppCfg.avatar + " " + S.oppCfg.name + "：" + (duelWin ? "🏆 你贏了！" : "對手獲勝") +
       "（你 " + pct(meRet) + " vs 對手 " + pct(oppRet) + "）</p>"
     : "";
-  el("resultRewards").textContent = "獎勵：+" + coins + " 芋圓幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）";
+  el("resultRewards").innerHTML = "獎勵：+" + coins + " 芋圓幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
+    (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
   drawEquity();
 }
@@ -969,7 +1062,12 @@ function bindEvents() {
   el("modeSwingBtn").addEventListener("click", () => { lobbyMode = "swing"; renderLobby(); });
   el("modeDayBtn").addEventListener("click", () => { lobbyMode = "day"; renderLobby(); });
   segBind("cashSeg", "cash", v => { lobbyCash = parseInt(v, 10); });
-  segBind("duelSeg", "duel", v => { lobbyDuel = v; });
+  segBind("duelSeg", "duel", v => {
+    lobbyDuel = v;
+    if (v !== "off") el("blindToggle").checked = true; // 對決預設盲測，純比盤感
+  });
+  segBind("runSeg", "run", v => { lobbyRun = v === "on"; });
+  el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession(); });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
     if (playTimer) { stopPlay(); togglePlay(); }

@@ -42,8 +42,10 @@
         <ul class="plain-list">
           <li><strong>波段場</strong>：6 個月日K線（約 120 個交易日），逐日推進，看趨勢、均線與型態做波段。</li>
           <li><strong>當沖場</strong>：一整天 5 分K線（09:00–13:30，共 54 根），盤中即時決策，可做多也可放空，收盤強制結算。</li>
-          <li><strong>對決模式</strong>：和電腦高手操作同一檔股票、同一段行情，比誰的報酬率高。</li>
-          <li><strong>盲測模式</strong>：隱藏股票名稱與未來走勢，純粹練盤感。</li>
+          <li><strong>對決模式</strong>：和電腦高手操作同一檔股票、同一段行情，比誰的報酬率高，並累積段位積分。</li>
+          <li><strong>盲測模式</strong>：隱藏股票名稱與未來走勢，純粹練盤感，結算才揭曉。</li>
+          <li><strong>闖關模式</strong>：100 萬出發連續闖關，資產場場滾存，跌破 10 萬重新開始。</li>
+          <li><strong>每日挑戰</strong>：每天同一檔盲測題，中午 12 點換題，只比報酬率。</li>
         </ul>
         <h3>擬真規則</h3>
         <ul class="plain-list">
@@ -68,6 +70,7 @@
       </div>
       <div class="player-stats">
         <div class="stat"><span>芋圓幣</span><strong id="statCoins">100</strong></div>
+        <div class="stat"><span>段位積分</span><strong id="statRating">1000</strong></div>
         <div class="stat"><span>波段最佳</span><strong id="statBestSwing">-</strong></div>
         <div class="stat"><span>當沖最佳</span><strong id="statBestDay">-</strong></div>
         <div class="stat"><span>對決戰績</span><strong id="statDuel">0 勝 0 敗</strong></div>
@@ -115,6 +118,23 @@
       </div>
       <button id="startTradeBtn" class="primary-btn huge" type="button">開始交易</button>
       <p id="lobbyMsg" class="trade-msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>闖關模式 · 資產滾存挑戰</h3>
+      <p class="muted">從 100 萬出發連續闖關：每場結算的資產帶到下一場繼續滾，往千萬、億萬里程碑前進；資產跌破 10 萬闖關結束，回到 100 萬重新開始。闖關時起始資金以目前滾存資產為準，模式與股票可每關自由選。</p>
+      <div id="runInfo" class="run-info"></div>
+      <div class="seg" id="runSeg">
+        <button type="button" data-run="off" class="active">一般模式</button>
+        <button type="button" data-run="on">闖關模式</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>每日挑戰</h3>
+      <p class="muted">每天一檔盲測波段題（全體玩家同一天同一行情，中午 12 點換題），只比報酬率，不影響闖關資產。每日第一次成績會被記錄，之後可重玩練習。</p>
+      <div id="dailyInfo" class="run-info"></div>
+      <button id="dailyBtn" class="primary-btn big" type="button">挑戰今日題目</button>
     </div>
 
     <div class="card">
