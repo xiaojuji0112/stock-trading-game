@@ -618,3 +618,70 @@ main { padding: 8px; }
 .trade-msg { height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #orderTab { display: flex; flex-direction: column; }
 #orderTab .big-actions { margin-top: auto; }
+
+/* ===== v6.5 橫向防截斷 + 大廳一屏 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+body { overflow-x: hidden; }
+.chart-wrap { min-height: 0; }
+.chart-toggles { flex: none; }
+.event-box {
+  position: static;
+  flex: none;
+  height: 30px;
+  line-height: 30px;
+  padding: 0 10px;
+  margin: 6px 0 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trend-info { margin: 6px 0; }
+#tradeScreen .trade-head { flex-wrap: nowrap; gap: 8px; }
+#tradeScreen .trade-head > div { min-width: 0; }
+#tradeScreen .price-box { flex: none; text-align: right; }
+#tradeScreen .change { font-size: 12px; white-space: nowrap; }
+.qty-row { min-width: 0; }
+.qty-row input { min-width: 0; }
+.qty-btn, .qty-pct { flex: none; }
+.pnl-strip { overflow: hidden; }
+.pnl-grid { min-width: 0; }
+.pnl-cell strong { white-space: nowrap; }
+.bottom-controls > * { min-width: 0; }
+.bottom-controls .seg { flex: none; }
+#accountTab .kv { padding: 3px 0; font-size: 12.5px; }
+.topbar { gap: 8px; }
+.top-actions { flex: none; }
+.top-actions button { padding: 6px 8px; font-size: 13px; }
+.brand { min-width: 0; }
+.brand h1 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 大廳一屏 */
+.stock-card { padding: 7px 9px; text-align: left; }
+.stock-card .s-name { font-size: 14px; }
+.stock-card .s-meta { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stock-card canvas { height: 26px; width: 100%; display: block; }
+.lobby-page .card p.muted { font-size: 12px; line-height: 1.4; margin: 0 0 6px; }
+.mission-row { padding: 5px 8px; font-size: 12.5px; }
+.mission-row button { padding: 4px 8px; font-size: 12px; }
+.option-row { gap: 8px; }
+.field-label { margin: 4px 0 4px; font-size: 13px; }
+#dailyBtn { padding: 9px; font-size: 15px; }
+.player-stats .stat strong { font-size: 13px; }
+.player-bar .avatar { width: 40px; height: 40px; font-size: 20px; }
+
+@media (max-width: 600px) {
+  .qty-btn, .qty-pct { padding: 6px 7px; font-size: 13px; }
+  .qty-row input { font-size: 16px; }
+  .pnl-cell strong { font-size: 12px; }
+  .pnl-equity { font-size: 19px; }
+  .bottom-controls .primary-btn, .bottom-controls .ghost-btn { padding: 7px 6px; font-size: 12.5px; }
+  .bottom-controls .seg button { padding: 5px 6px; font-size: 12px; }
+  .margin-toggle { padding: 6px 9px; font-size: 13px; }
+  #tradeEstimate { font-size: 11px; }
+  .tabs .tab { font-size: 13px; }
+}

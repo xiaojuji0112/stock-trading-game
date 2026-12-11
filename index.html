@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>芋圓股市大亨｜K線交易對決遊戲</title>
 <meta name="description" content="選一檔股票，用 6 個月日K線玩波段，或用一整天 5 分K線玩當沖，和電腦高手對決比報酬率。">
-<link rel="stylesheet" href="style.css?v=20261211-64">
+<link rel="stylesheet" href="style.css?v=20261211-65">
 </head>
 <body>
 <header class="topbar">
@@ -127,7 +127,7 @@
 
     <div class="card">
       <h3>闖關模式 · 資產滾存挑戰</h3>
-      <p class="muted">從 100 萬出發連續闖關：每場結算的資產帶到下一場繼續滾，往千萬、億萬里程碑前進；資產跌破 10 萬闖關結束，回到 100 萬重新開始。闖關時起始資金以目前滾存資產為準，模式與股票可每關自由選。</p>
+      <p class="muted">100 萬出發連續闖關，結算資產帶到下一場繼續滾；跌破 10 萬重新開始。每關可自由選模式與股票。</p>
       <div id="runInfo" class="run-info"></div>
       <div class="seg" id="runSeg">
         <button type="button" data-run="off" class="active">一般模式</button>
@@ -139,7 +139,7 @@
     <div id="lobbyChallengePage" class="lobby-page hidden">
     <div class="card">
       <h3>每日挑戰</h3>
-      <p class="muted">每天一檔盲測波段題（全體玩家同一天同一行情，中午 12 點換題），只比報酬率，不影響闖關資產。每日第一次成績會被記錄，之後可重玩練習。</p>
+      <p class="muted">每天一檔盲測題（中午 12 點換題），只比報酬率，不影響闖關資產。每日第一次成績會被記錄。</p>
       <div id="dailyInfo" class="run-info"></div>
       <button id="dailyBtn" class="primary-btn big" type="button">挑戰今日題目</button>
     </div>
@@ -183,9 +183,9 @@
           <label class="check-row"><input id="volToggle" type="checkbox" checked> 成交量</label>
           <label class="check-row"><input id="macdToggle" type="checkbox" checked> MACD</label>
         </div>
-        <div id="eventBox" class="event-box hidden"></div>
       </section>
 
+      <div id="eventBox" class="event-box">市場消息：目前無重大消息</div>
       <div id="trendInfo" class="trend-info">趨勢線計算中…</div>
 
       <aside class="side-col card">
@@ -341,6 +341,6 @@
 </div>
 
 <footer class="footer">芋圓股市大亨 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-64"></script>
+<script src="app.js?v=20261211-65"></script>
 </body>
 </html>

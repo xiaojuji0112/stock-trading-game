@@ -355,7 +355,7 @@ function drawSparkline(cv, stock) {
   let v = stock.base;
   for (let i = 0; i < 40; i++) { v *= 1 + gauss(rng) * stock.vol; pts.push(v); }
   const ctx = cv.getContext("2d");
-  const W = cv.clientWidth || 220, H = 44;
+  const W = cv.clientWidth || 220, H = 26;
   cv.width = W * 2; cv.height = H * 2;
   ctx.scale(2, 2);
   const min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
@@ -499,6 +499,7 @@ function startSession() {
     el("duelMeName").textContent = save.profile.name;
     el("duelOppName").textContent = S.oppCfg.avatar + " " + S.oppCfg.name;
   }
+  el("eventBox").textContent = "市場消息：目前無重大消息";
   logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K") + "，情境代碼 " + S.seedLabel);
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
@@ -740,9 +741,7 @@ function trackEquity(acc) {
   if (dd > acc.maxDD) acc.maxDD = dd;
 }
 function showEvent(text) {
-  const b = el("eventBox");
-  b.textContent = text;
-  b.classList.remove("hidden");
+  el("eventBox").textContent = text;
 }
 
 function finishSession() {
