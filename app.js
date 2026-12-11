@@ -3629,6 +3629,7 @@ function updateForesightBtn() {
 
 /* ---------- 商店與戰績 ---------- */
 function renderShop() {
+  const sc = el("shopCoins"); if (sc) sc.textContent = save.coins;
   const box = el("shopList");
   box.innerHTML = "";
   for (const item of SHOP_ITEMS) {
