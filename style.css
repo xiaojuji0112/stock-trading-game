@@ -1236,3 +1236,11 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #createScreen .avatar-grid { flex: none; }
   #createScreen .auth-box { margin-top: 0; }
 }
+
+/* ===== v20 桌面大廳雙欄＋頁尾 ===== */
+@media (min-width: 1024px) {
+  #lobbyScreen .lobby-page:not(.hidden) { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+  #lobbyScreen .lobby-page:not(.hidden) > .card { min-height: 0; }
+  #missionList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: stretch; }
+}
+body:has(#resultScreen:not(.hidden)) .footer { display: block !important; }

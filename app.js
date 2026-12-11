@@ -2459,7 +2459,8 @@ function renderLeaderboard() {
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
   if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
-    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
+    const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
+    rows.sort((a, b) => b.capital - a.capital);
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows.slice(0, 5);
     if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
@@ -3408,13 +3409,20 @@ function bindEvents() {
   el("startGameBtn").addEventListener("click", () => { cloudEnsureGuest(); createProfile(); });
   el("continueBtn").addEventListener("click", enterLobby);
   el("playerName").addEventListener("keydown", e => { if (e.key === "Enter") createProfile(); });
+  let rebuildArmed = false, rebuildTimer = null;
   el("resetBtn").addEventListener("click", () => {
-    if (confirm("確定要刪除角色與所有進度，重新創建嗎？")) {
-      save = defaultSave();
-      persist();
-      show("createScreen");
-      el("continueBtn").classList.add("hidden");
+    if (!rebuildArmed) {
+      rebuildArmed = true;
+      el("resetBtn").textContent = "確定重建？再點一次";
+      rebuildTimer = setTimeout(() => { rebuildArmed = false; el("resetBtn").textContent = "重建角色"; }, 4000);
+      return;
     }
+    clearTimeout(rebuildTimer); rebuildArmed = false;
+    el("resetBtn").textContent = "重建角色";
+    save = defaultSave();
+    persist();
+    show("createScreen");
+    el("continueBtn").classList.add("hidden");
   });
   el("helpBtn").addEventListener("click", () => el("helpModal").classList.remove("hidden"));
   el("closeHelpBtn").addEventListener("click", () => el("helpModal").classList.add("hidden"));
