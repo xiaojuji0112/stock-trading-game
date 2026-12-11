@@ -2663,6 +2663,7 @@ function defaultSave() {
     lastVipDate: ""
   };
 }
+if (new URLSearchParams(location.search).get("clearsave") === "1") { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); sessionStorage.setItem("skipCloudPull", "1"); } catch (e) {} }
 let save = loadSave();
 function loadSave() {
   try {
@@ -2811,6 +2812,7 @@ function cloudSavePush() {
 }
 async function cloudSavePull() {
   if (!sb || !cloudUser) return;
+  try { if (sessionStorage.getItem("skipCloudPull") === "1") { sessionStorage.removeItem("skipCloudPull"); return; } } catch (e) {}
   try {
     const { data } = await sb.from("saves").select("data,updated_at").eq("user_id", cloudUser.id).maybeSingle();
     if (data && data.data && data.data.profile && (!save || !save.profile || (data.data.savedAt || 0) > (save.savedAt || 0))) {
@@ -4466,7 +4468,13 @@ function bindEvents() {
   el("closeBackupBtn").addEventListener("click", () => el("backupModal").classList.add("hidden"));
   el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
   el("restoreBackupBtn").addEventListener("click", restoreByCode);
-  el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", () => { stopPlay(); show("createScreen"); });
+  el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", async () => {
+    stopPlay();
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    save = defaultSave();
+    if (sb) { try { await sb.auth.signOut(); } catch (e) {} cloudUser = null; }
+    show("createScreen");
+  });
   const pt = el("pickStockToggle");
   if (pt) {
     const dl = el("stockList");
