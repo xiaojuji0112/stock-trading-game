@@ -2476,7 +2476,6 @@ function ensureMarket() {
 
 const SHOP_ITEMS = [
   { id: "lifesave", name: "免死金牌", priceTwd: 149, coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
-  { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
   { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
   { id: "swapstock", name: "換股券", priceTwd: 49, coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
   { id: "xpboost", name: "經驗加倍卡", priceTwd: 59, coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
