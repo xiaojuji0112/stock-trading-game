@@ -3007,7 +3007,7 @@ const MAINT_FORCE = 120;
 function newAccount(cash) {
   return {
     cash, qty: 0, avgCost: 0, realized: 0, trades: 0, wins: 0, closedTrades: 0,
-    loan: 0, shortMargin: 0, shortProceeds: 0, interestPaid: 0,
+    loan: 0, shortMargin: 0, shortProceeds: 0, interestPaid: 0, feesPaid: 0,
     equityCurve: [cash], peak: cash, maxDD: 0
   };
 }
@@ -3140,6 +3140,7 @@ function execute(acc, side, qty, price, isMe) {
   if (qty <= 0) return { ok: false, msg: "股數要大於 0。" };
   const amount = qty * price;
   const fee = tradeFee(amount);
+  acc.feesPaid = (acc.feesPaid || 0) + fee;
   if (side === "buy") {
     if (acc.qty < 0) return { ok: false, msg: "你有融券空單，請先回補。" };
     if (amount + fee > acc.cash) return { ok: false, msg: "現金不足，最多可買 " + maxBuyQty(acc, price) + " 股（或改用融資買進）。" };
@@ -4017,6 +4018,63 @@ function reviewLine(meRet) {
   const pts = best >= bestS ? ("最佳買點第 " + (bi + 1) + " 根 → 最佳賣點第 " + (bj + 1) + " 根") : ("最佳放空點第 " + (si + 1) + " 根 → 最佳回補點第 " + (sj + 1) + " 根");
   return "<p class=\"muted\">覆盤：最佳獲利抓取率 <strong>" + cap.toFixed(0) + "%</strong>（理論最佳 " + pct(bestAll) + "）· " + pts + "</p>";
 }
+
+function drawReview() {
+  const cv = el("reviewChart"); if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 340, h = 170;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  const bars = S.bars.slice(S.startIdx, S.idx + 1);
+  if (!bars.length) return;
+  let hi = -Infinity, lo = Infinity;
+  for (const b of bars) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); }
+  const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
+  const X = i => 6 + (w - 12) * (bars.length === 1 ? 0.5 : i / (bars.length - 1));
+  const Y = p => 8 + (h - 22) * (1 - (p - lo) / (hi - lo));
+  // 理論最佳買賣點
+  const cs = bars.map(b => b.c);
+  let best = 0, bi = 0, bj = 0, minC = Infinity, minI = 0;
+  for (let j = 0; j < cs.length; j++) { if (cs[j] < minC) { minC = cs[j]; minI = j; } const r = cs[j] / minC - 1; if (r > best) { best = r; bi = minI; bj = j; } }
+  ctx.strokeStyle = "rgba(255,209,102,.85)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(X(bi), Y(cs[bi])); ctx.lineTo(X(bj), Y(cs[bj])); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffd166"; ctx.font = "10px sans-serif";
+  ctx.fillText("最佳買", X(bi) - 10, Y(cs[bi]) + 14); ctx.fillText("最佳賣", X(bj) - 10, Y(cs[bj]) - 5);
+  // K線（簡化蠟燭）
+  const bw = Math.max(1.5, (w - 12) / bars.length * 0.6);
+  bars.forEach((b, i) => {
+    ctx.strokeStyle = b.c >= b.o ? "#ff5a5a" : "#2ecc71";
+    ctx.beginPath(); ctx.moveTo(X(i), Y(b.h)); ctx.lineTo(X(i), Y(b.l)); ctx.stroke();
+    ctx.fillStyle = b.c >= b.o ? "#ff5a5a" : "#2ecc71";
+    const y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c));
+    ctx.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
+  });
+  // 我的買賣標記
+  for (const mk of S.markers) {
+    const i = mk.idx - S.startIdx; if (i < 0 || i >= bars.length) continue;
+    const buySide = mk.side === "buy" || mk.side === "marginBuy" || mk.side === "cover";
+    ctx.fillStyle = buySide ? "#ff5a5a" : "#2ecc71";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(buySide ? "▲買" : "▼賣", X(i) - 8, buySide ? Y(bars[i].l) + 13 : Y(bars[i].h) - 4);
+  }
+  // 覆盤統計
+  const pnlAmt = equityOf(S.me, curPrice()) - S.startCash;
+  const holds = [];
+  let openI = null;
+  for (const mk of S.markers) {
+    if (mk.side === "buy" || mk.side === "marginBuy" || mk.side === "short") { if (openI === null) openI = mk.idx; }
+    else if (openI !== null) { holds.push(mk.idx - openI); openI = null; }
+  }
+  const avgHold = holds.length ? (holds.reduce((s, x) => s + x, 0) / holds.length).toFixed(1) : "-";
+  const unit = S.mode === "swing" ? "日" : "根";
+  el("reviewStats").innerHTML =
+    "<span>本場損益 <strong class=\"" + (pnlAmt >= 0 ? "up" : "down") + "\">" + (pnlAmt >= 0 ? "+" : "") + fmt(pnlAmt) + "</strong></span>" +
+    "<span>平均持倉 " + avgHold + " " + unit + "</span>" +
+    "<span>最大回撤 " + (S.me.maxDD * 100).toFixed(1) + "%</span>" +
+    "<span>手續費+稅 " + fmt(S.me.feesPaid || 0) + "</span>";
+  const logs = S.log.slice().reverse().filter(t => t.includes("股 @") || t.includes("平倉") || t.includes("強制"));
+  el("tradeList").innerHTML = logs.length ? "<h4>交易明細</h4>" + logs.map(t => "<div class=\"trade-row\">" + t + "</div>").join("") : "<p class=\"muted\">本場沒有交易紀錄</p>";
+}
 function renderResult(meRet, coins, xp) {
   show("resultScreen");
   const eq = equityOf(S.me, curPrice());
@@ -4031,7 +4089,10 @@ function renderResult(meRet, coins, xp) {
   el("resultRewards").innerHTML = "獎勵：+" + coins + " 木吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
     (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
+  const pnlAmt2 = eq - S.startCash;
+  el("resultPnl").innerHTML = "本場損益 <strong class=\"" + (pnlAmt2 >= 0 ? "up" : "down") + "\">" + (pnlAmt2 >= 0 ? "+" : "") + fmt(pnlAmt2) + "</strong>（" + pct(meRet) + "）";
   drawEquity();
+  drawReview();
 }
 
 /* ---------- 播放控制 ---------- */

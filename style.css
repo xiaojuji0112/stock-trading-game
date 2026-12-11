@@ -1286,3 +1286,10 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 }
 .event-overlay { top: 46px !important; }
 .trend-overlay { max-width: 40%; }
+.result-pnl { font-size: 20px; margin: 6px 0; }
+.review-title { margin: 10px 0 4px; font-size: 15px; }
+#reviewChart { width: 100%; height: 170px; display: block; background: #0d1322; border-radius: 10px; }
+.review-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 13px; margin: 6px 0; }
+.trade-list { text-align: left; font-size: 12.5px; max-height: 130px; overflow-y: auto; background: rgba(255,255,255,.04); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.trade-list h4 { margin: 2px 0 4px; font-size: 13px; }
+.trade-row { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
