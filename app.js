@@ -2373,8 +2373,31 @@ function dailySetup() {
   return { key, stock, seed: hashSeed("daily-seed" + key) };
 }
 
+const SESSION_KEY = "muji-session-v1";
+function saveSessionSnap() {
+  try {
+    if (S && !S.finished) localStorage.setItem(SESSION_KEY, JSON.stringify({ mode: S.mode, stock: S.stock, seed: S.seed, seedLabel: S.seedLabel, blind: S.blind, bars: S.bars, events: S.events, prevClose: S.prevClose, idx: S.idx, startIdx: S.startIdx, total: S.total, startCash: S.startCash, isRun: S.isRun, isDaily: S.isDaily, me: S.me, markers: S.markers, log: S.log, foresightUntil: S.foresightUntil || 0 }));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch (e) {}
+}
+function restoreSessionSnap() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s || !s.bars || !s.me) return false;
+    S = Object.assign({ opp: null, oppCfg: null, finished: false }, s);
+    show("tradeScreen");
+    el("eventBox").classList.add("hidden");
+    el("tradeMsg").textContent = "已恢復上一場進度。";
+    renderTrade();
+    requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
+    return true;
+  } catch (e) { return false; }
+}
 function enterLobby() {
   stopPlay();
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   show("lobbyScreen");
   dailyVipBonus();
   renderLobby();
@@ -3289,6 +3312,7 @@ function drawEquity() {
 
 /* ---------- 交易畫面渲染 ---------- */
 function renderTrade() {
+  saveSessionSnap();
   updateForesightBtn();
   if (!S) return;
   const price = curPrice();
@@ -3793,6 +3817,7 @@ function bindEvents() {
   el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
+  el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", () => { stopPlay(); show("createScreen"); });
   document.querySelectorAll(".board-tab").forEach(b => b.addEventListener("click", () => {
     window.__boardMode = b.dataset.board;
     document.querySelectorAll(".board-tab").forEach(x => x.classList.toggle("active", x === b));
@@ -3841,10 +3866,13 @@ function init() {
   renderAvatars();
   bindEvents();
   if (save.profile) {
-    el("continueBtn").classList.remove("hidden");
     selectedAvatar = save.profile.avatar || AVATARS[0];
     el("playerName").value = save.profile.name;
     renderAvatars();
+    // 已登入：重新整理後留在原介面（有進行中對局則恢復對局，否則直接進大廳）
+    if (restoreSessionSnap()) return;
+    enterLobby();
+    return;
   }
   show("createScreen");
 }
