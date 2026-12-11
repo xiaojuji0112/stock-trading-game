@@ -2841,7 +2841,9 @@ async function restoreByCode() {
     await cloudEnsureGuest();
     const { data, error } = await sb.rpc("load_recovery", { p_code: code });
     if (error || !data || !data.profile) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; return; }
-    if (!confirm("將載入帳號「" + data.profile.name + "」（資產 " + fmtWan(data.run.capital) + "），目前裝置的進度會被覆蓋，確定嗎？")) { msg.textContent = "已取消。"; return; }
+    const rb = el("restoreBackupBtn");
+    if (rb.dataset.armed !== code) { rb.dataset.armed = code; rb.textContent = "確定載入「" + data.profile.name + "」（資產 " + fmtWan(data.run.capital) + "）？再點一次確認"; msg.textContent = "目前裝置的進度會被覆蓋，請再點一次按鈕確認。"; return; }
+    rb.dataset.armed = ""; rb.textContent = "載入這個帳號";
     save = data;
     save.backupCode = code;
     persist();
