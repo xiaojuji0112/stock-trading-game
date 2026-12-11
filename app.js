@@ -2729,7 +2729,35 @@ function startSession(mode) {
 
 function curBar() { return S.bars[S.idx]; }
 function curPrice() { return curBar().c; }
-function visibleBars() { return S.bars.slice(0, S.idx + 1); }
+function visibleBars() {
+  if (!S.view) return S.bars.slice(0, S.idx + 1);
+  const end = Math.min(S.idx + 1, S.view.start + S.view.count);
+  return S.bars.slice(S.view.start, end);
+}
+function viewRange() {
+  const total = S.idx + 1;
+  if (!S.view) return { start: 0, count: total };
+  return { start: Math.max(0, Math.min(S.view.start, total - 1)), count: Math.max(10, Math.min(S.view.count, total)) };
+}
+function setView(start, count) {
+  const total = S.idx + 1;
+  count = Math.max(10, Math.min(count, total));
+  start = Math.max(0, Math.min(start, total - count));
+  S.view = (count >= total && start === 0) ? null : { start, count };
+  drawChart();
+}
+function followView() {
+  if (!S || !S.view) return;
+  if (S.view.start + S.view.count >= S.idx) S.view.start = Math.max(0, S.idx + 1 - S.view.count);
+}
+function zoomView(factor, centerFrac) {
+  if (!S) return;
+  const total = S.idx + 1;
+  const cur = viewRange();
+  const newCount = Math.round(cur.count * factor);
+  const center = cur.start + cur.count * (centerFrac == null ? 1 : centerFrac);
+  setView(Math.round(center - newCount * (centerFrac == null ? 1 : centerFrac)), newCount);
+}
 
 function logLine(text) {
   S.log.unshift(text);
@@ -2893,6 +2921,7 @@ function advance(n) {
   for (let k = 0; k < n; k++) {
     if (S.idx >= S.total - 1) { finishSession(); return; }
     S.idx++;
+    followView();
     accrueCosts(S.me);
     checkMaintenance(S.me, true);
     trackEquity(S.me);
@@ -3187,7 +3216,7 @@ function drawChart() {
     ctx.fillText("進階分析 · 近14根強弱 " + strength + " / 100", padL + 4, h - 6);
   }
   // 儲存幾何供滑鼠查詢
-  S._geom = { step, padL, barsLen: bars.length };
+  S._geom = { step, padL, barsLen: bars.length, start: viewRange().start };
 }
 
 function drawEquity() {
@@ -3585,12 +3614,49 @@ function bindEvents() {
     if (!S || !S._geom) return;
     const rect = el("chart").getBoundingClientRect();
     const mx = e.clientX - rect.left;
-    const i = Math.floor((mx - S._geom.padL) / S._geom.step);
-    if (i < 0 || i >= S._geom.barsLen) return;
+    const vi = Math.floor((mx - S._geom.padL) / S._geom.step);
+    if (vi < 0 || vi >= S._geom.barsLen) return;
+    const i = (S._geom.start || 0) + vi;
     const b = S.bars[i];
     const label = S.mode === "swing" ? "第 " + (i - S.startIdx + 1) + " 日" : barTimeLabel(i);
     el("barInfo").textContent = label + "　開 " + fmtPrice(b.o) + "　高 " + fmtPrice(b.h) + "　低 " + fmtPrice(b.l) + "　收 " + fmtPrice(b.c) + "　量 " + b.v.toLocaleString() + " 張";
   });
+
+  const chartEl = el("chart");
+  chartEl.style.touchAction = "none";
+  chartEl.addEventListener("wheel", e => {
+    if (!S) return;
+    e.preventDefault();
+    const rect = chartEl.getBoundingClientRect();
+    zoomView(e.deltaY < 0 ? 0.8 : 1.25, (e.clientX - rect.left) / rect.width);
+  }, { passive: false });
+  const pointers = new Map();
+  let pinchDist = 0, dragX = null, dragStart = 0;
+  chartEl.addEventListener("pointerdown", e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { dragX = e.clientX; dragStart = viewRange().start; }
+    if (pointers.size === 2) { const p = [...pointers.values()]; pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  });
+  chartEl.addEventListener("pointermove", e => {
+    if (!S || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const p = [...pointers.values()];
+      const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchDist > 0 && Math.abs(d - pinchDist) > 8) { zoomView(d > pinchDist ? 0.85 : 1.18, 0.5); pinchDist = d; }
+    } else if (pointers.size === 1 && dragX !== null && S.view) {
+      const rect = chartEl.getBoundingClientRect();
+      const barsPerPx = viewRange().count / rect.width;
+      setView(Math.round(dragStart - (e.clientX - dragX) * barsPerPx), viewRange().count);
+    }
+  });
+  const endPointer = e => { pointers.delete(e.pointerId); if (!pointers.size) { dragX = null; pinchDist = 0; } };
+  chartEl.addEventListener("pointerup", endPointer);
+  chartEl.addEventListener("pointercancel", endPointer);
+  chartEl.addEventListener("dblclick", () => { if (S) { S.view = null; drawChart(); } });
+  el("zoomInBtn") && el("zoomInBtn").addEventListener("click", () => zoomView(0.7));
+  el("zoomOutBtn") && el("zoomOutBtn").addEventListener("click", () => zoomView(1.4));
+  el("zoomResetBtn") && el("zoomResetBtn").addEventListener("click", () => { if (S) { S.view = null; drawChart(); } });
 
   el("againBtn").addEventListener("click", () => { startSession(); });
   el("backLobbyBtn").addEventListener("click", enterLobby);
