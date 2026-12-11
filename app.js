@@ -3624,7 +3624,14 @@ function updateForesightBtn() {
   const n = save.entitlements.foresight || 0;
   b.textContent = "🔮 遮天蔽日" + (n ? "（" + n + "）" : "");
   b.classList.toggle("hidden", n <= 0 && !(S && S.foresightUntil > S.idx));
-  const sw = el("swapBtn"); if (sw) sw.classList.toggle("hidden", !S || S.isDaily || (save.entitlements.swapstock || 0) <= 0 || S.me.qty !== 0 || (S.markers && S.markers.length > 0));
+  b.textContent = "🔮 遮天蔽日×" + n;
+  const sw = el("swapBtn");
+  const canSwap = S && !S.isDaily && (save.entitlements.swapstock || 0) > 0 && S.me.qty === 0 && !(S.markers && S.markers.length > 0);
+  if (sw) { sw.classList.toggle("hidden", !canSwap); sw.textContent = "🔄 換股×" + (save.entitlements.swapstock || 0); }
+  const ls = el("lifesaveInfo");
+  if (ls) { const ln = save.entitlements.lifesave || 0; ls.classList.toggle("hidden", ln <= 0); ls.textContent = "🛡️ 免死金牌×" + ln; }
+  const bar = el("itemBar");
+  if (bar) bar.classList.toggle("hidden", !((n > 0 || (S && S.foresightUntil > S.idx)) || canSwap || (save.entitlements.lifesave || 0) > 0));
 }
 
 /* ---------- 商店與戰績 ---------- */

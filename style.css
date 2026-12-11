@@ -1645,3 +1645,8 @@ main { height: auto !important; }
 /* ===== v53 商店餘額 ===== */
 .shop-balance { background: linear-gradient(90deg, rgba(245,197,66,.25), rgba(255,230,150,.08)); border: 1px solid #f5c542; color: #ffe9a8; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 15px; margin: 6px 0; text-align: center; }
 .shop-balance strong { font-size: 18px; }
+
+/* ===== v54 道具列 ===== */
+.item-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 2px 0; }
+.item-bar-label { font-size: 11px; color: #8fa0c9; font-weight: 700; }
+.item-info { font-size: 12px; color: #ffe9a8; border: 1px solid rgba(245,197,66,.5); border-radius: 999px; padding: 2px 8px; }
