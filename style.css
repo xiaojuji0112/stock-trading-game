@@ -1315,7 +1315,7 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 .review-title { font-size: 13px; margin: 4px 0 2px; }
 #reviewChart { height: 104px; }
 .review-stats { font-size: 11.5px; margin: 3px 0; gap: 4px 10px; }
-.trade-list { max-height: 62px; font-size: 11.5px; padding: 4px 8px; margin: 3px 0; }
+.trade-list { max-height: 96px; font-size: 11.5px; padding: 4px 8px; margin: 3px 0; }
 .trade-list h4 { font-size: 12px; margin: 1px 0 2px; }
 .result-card .rewards { font-size: 12.5px; margin: 3px 0; }
 .result-actions { display: flex; gap: 6px; margin-top: 4px; }
