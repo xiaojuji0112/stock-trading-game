@@ -1249,3 +1249,13 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #orderTab { justify-content: flex-start !important; }
   #tradeScreen .side-col { align-self: stretch; }
 }
+
+/* ===== v15.5 桌面等高與緊密排版 ===== */
+@media (min-width: 1024px) {
+  #tradeScreen .trade-layout { align-items: start; }
+  #tradeScreen .chart-card { height: 600px; }
+  #tradeScreen .side-col { height: auto; align-self: start; }
+  #orderTab { height: auto; }
+  .big-actions { margin-top: 0 !important; }
+  .pos-detail { margin-top: 10px; }
+}
