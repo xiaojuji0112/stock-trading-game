@@ -1351,3 +1351,4 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 #pnlEquity { display: inline-block; padding: 0 4px; }
 
 .brand-note { font-size: 10.5px; color: #9db4d8; margin: 1px 0 0; letter-spacing: .5px; }
+.brand p.brand-note { display: block !important; }
