@@ -1390,3 +1390,12 @@ main { width: 100%; box-sizing: border-box; }
   #missionList { overflow-y: auto; min-height: 0; }
   #lobbyChallengePage > .card { min-height: 0; }
 }
+
+/* ===== v22.8 桌面交易佈局強制 grid ===== */
+@media (min-width: 981px) {
+  #tradeScreen .trade-layout { display: grid !important; grid-template-columns: 3fr 2fr !important; grid-template-rows: minmax(0, 1fr) auto !important; align-items: stretch; }
+  #tradeScreen .chart-card { display: flex; flex-direction: column; height: auto !important; min-height: 0; }
+  #tradeScreen .chart-wrap { flex: 1 1 auto; min-height: 260px; }
+  #tradeScreen .side-col { min-height: 0; overflow-y: auto; }
+  #tradeScreen .bottom-controls { grid-column: 1 / -1; }
+}
