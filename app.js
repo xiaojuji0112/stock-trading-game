@@ -2436,7 +2436,7 @@ function generateStock(rng, usedNames, usedIds) {
   }
   usedIds.add(tw.id); usedNames.add(tw.name);
   const base = Math.max(5, Math.round(tw.base * (0.85 + rng() * 0.3) * 2) / 2);
-  const vol = 0.012 + Math.pow(rng(), 1.25) * 0.055;
+  const vol = (0.012 + Math.pow(rng(), 1.25) * 0.055) * (tw.emerging ? 1.8 : 1);
   const drift = (rng() - 0.42) * 0.0022;
   const bullBias = rng();
   let tag, tagClass;
@@ -2448,7 +2448,7 @@ function generateStock(rng, usedNames, usedIds) {
   else { tag = "景氣循環"; tagClass = ""; }
   const pattern = Math.floor(rng() * PATTERNS.length);
   const trendStrength = Math.round((0.6 + rng() * 0.9) * 100) / 100;
-  return { id: tw.id, name: tw.name, sector: tw.sector, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, pattern, trendStrength, tag, tagClass };
+  return { id: tw.id, name: tw.name, sector: tw.sector, emerging: !!tw.emerging, base, vol: Math.round(vol * 10000) / 10000, drift: Math.round(drift * 100000) / 100000, bullBias: Math.round(bullBias * 100) / 100, pattern, trendStrength, tag, tagClass };
 }
 function generateMarket(seed) {
   const rng = mulberry32(seed >>> 0);
@@ -4032,7 +4032,7 @@ const ACHIEVEMENTS = [
   { id:"bull_commander", icon:"🐂", name:"多頭總司令", title:"多頭總司令", desc:"做多單場獲利 +50%", coins:250, test:s=>(s.longBest50||0)>=1 },
   { id:"bear_commander", icon:"🐻", name:"空頭總司令", title:"空頭總司令", desc:"放空單場獲利 +30%", coins:250, test:s=>(s.shortBest30||0)>=1 },
   { id:"rollercoaster", icon:"🎢", name:"雲霄飛車", title:"雲霄飛車玩家", desc:"單場經歷漲停又跌停", coins:200, test:s=>(s.rollercoaster||0)>=1 },
-  { id:"emerging_hunter", icon:"🌱", name:"興櫃獵人", title:"興櫃獵人", desc:"交易興櫃股 10 次（無漲跌幅限制）", coins:150, test:s=>(s.emergingTrades||0)>=10 },
+  { id:"emerging_hunter", icon:"🌱", name:"興櫃獵人", title:"興櫃獵人", desc:"交易興櫃股 10 次（單日漲跌幅±50%）", coins:150, test:s=>(s.emergingTrades||0)>=10 },
   { id:"tutorial_done", icon:"👋", name:"歡迎來到股海", title:"股海新人", desc:"完成新手教學", coins:20, test:s=>!!save.tutorialDone },
   { id:"first_buy_item", icon:"🛒", name:"第一桶道具", title:"道具新手", desc:"購買任一道具 1 次", coins:20, test:s=>(s.shopBuys||0)>=1 },
   { id:"swap_master", icon:"🔄", name:"換股達人", title:"換股達人", desc:"使用換股券 5 次", coins:80, test:s=>(s.swapUses||0)>=5 },
