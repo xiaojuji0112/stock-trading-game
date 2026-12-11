@@ -1578,3 +1578,10 @@ main { display: flex !important; flex: 1 1 auto !important; min-height: 0 !impor
 #lobbyScreen { gap: 6px !important; }
 .lobby-scroll { margin: 0 !important; padding: 0 !important; }
 .board-card { margin: 0 !important; }
+
+/* ===== v44 排行榜貼齊導覽（徹底） ===== */
+.lobby-scroll, .lobby-scroll > *, #lobbyBoardPage, #lobbyChallengePage { margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+#lobbyBoardPage { display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; }
+#lobbyBoardPage.hidden { display: none !important; }
+.board-card { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; }
+.bottom-nav { margin-top: 0 !important; }
