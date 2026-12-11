@@ -3472,10 +3472,10 @@ function drawChart() {
   if (ch < 60) ch = 200;
   const { ctx, w, h } = setupCanvas(cv, ch);
   const bars = visibleBars();
-  const showVol = el("volToggle").checked;
-  const showMa = el("maToggle").checked;
+  const showVol = true;
+  const showMa = true;
   const padR = 56, padL = 6, padT = 30;
-  const showMacd = el("macdToggle") && el("macdToggle").checked;
+  const showMacd = true;
   const volH = showVol ? Math.max(14, Math.round(h * 0.12)) : 0;
   const macdH = showMacd ? Math.max(36, Math.round(h * 0.2)) : 0;
   const bottomPad = h < 220 ? 16 : 22;
@@ -4162,9 +4162,6 @@ function bindEvents() {
   el("playBtn").addEventListener("click", togglePlay);
   el("stepBtn").addEventListener("click", () => advance(1));
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
-  el("maToggle").addEventListener("change", drawChart);
-  el("volToggle").addEventListener("change", drawChart);
-  el("macdToggle").addEventListener("change", drawChart);
 
   el("marginToggleBtn").addEventListener("click", () => {
     marginOn = !marginOn;
