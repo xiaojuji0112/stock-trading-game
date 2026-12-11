@@ -1107,3 +1107,13 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #tradeScreen .bottom-controls { flex: none; }
   .chart-card { min-height: calc(var(--app-h, 100dvh) * 0.44); }
 }
+
+/* ===== v12.11 圖表頭與進度列固定 ===== */
+@media (max-width: 980px) {
+  .chart-card { display: flex; flex-direction: column; }
+  .chart-head { flex: none; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; min-height: 16px; margin-top: 4px; }
+  .progress-bar { flex: 1; height: 5px; }
+  .chart-wrap { flex: 1 1 auto; min-height: 0; }
+  .chart-toggles { flex: none; }
+}
