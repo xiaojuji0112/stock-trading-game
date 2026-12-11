@@ -140,7 +140,7 @@ const OPPONENTS = {
 
 const SHOP_ITEMS = [
   { id: "vip", name: "VIP 月卡（30 天）", priceTwd: 149, coins: 500, desc: "手續費再 5 折、每日登入領 10 啾吉幣、VIP 標示" },
-  { id: "pass", name: "對決通行證", priceTwd: 299, coins: 800, desc: "經驗值 2 倍、對決勝利獎勵加倍" },
+  { id: "pass", name: "對決通行證", priceTwd: 299, coins: 800, desc: "經驗值 2 倍、任務獎勵加倍" },
   { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
   { id: "frame", name: "金色頭像框", priceTwd: null, coins: 300, desc: "純造型，戰績分享更醒目" },
   { id: "noads", name: "移除廣告", priceTwd: 79, coins: 250, desc: "獎勵改為每日直接領取" }
@@ -150,7 +150,7 @@ const MISSIONS = [
   { id: "m_swing1", text: "完成 1 場波段場", reward: 30 },
   { id: "m_day1", text: "完成 1 場當沖場", reward: 30 },
   { id: "m_profit10", text: "任一場報酬率達 +10%", reward: 60 },
-  { id: "m_duelwin", text: "對決獲勝 1 次", reward: 60 },
+  { id: "m_stage3", text: "資產滾存到第 3 關", reward: 60 },
   { id: "m_streak3", text: "連續 3 場獲利結算", reward: 100 },
   { id: "m_swing20", text: "波段場單場報酬率達 +20%", reward: 120 }
 ];
@@ -185,6 +185,9 @@ function tickSize(p) {
 function roundTick(p) {
   const t = tickSize(p);
   return Math.round(p / t) * t;
+}
+function escapeHtml(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function fmt(n) {
   return "$" + Math.round(n).toLocaleString("en-US");
@@ -430,6 +433,50 @@ function dailyVipBonus() {
     persist();
   }
 }
+
+// ===== 帳號庫與排行榜（本機帳號 + 示範帳號；真人後端上線後改讀伺服器） =====
+const ACCOUNTS_KEY = "taro-stock-tycoon-accounts-v1";
+const DEMO_ACCOUNTS = [
+  { name: "阿哲", avatar: "🦊", capital: 3280000, stage: 14 },
+  { name: "小美", avatar: "🐰", capital: 2450000, stage: 11 },
+  { name: "老王", avatar: "🐻", capital: 1870000, stage: 9 },
+  { name: "阿凱", avatar: "🦁", capital: 1320000, stage: 7 },
+  { name: "婷婷", avatar: "🐱", capital: 1080000, stage: 5 },
+  { name: "阿豪", avatar: "🐯", capital: 860000, stage: 6 },
+  { name: "小芬", avatar: "🐼", capital: 640000, stage: 4 },
+  { name: "阿明", avatar: "🐸", capital: 420000, stage: 3 }
+];
+function loadAccounts() {
+  try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
+}
+function syncAccount() {
+  if (!save || !save.profile) return;
+  const acc = loadAccounts();
+  acc[save.profile.name] = {
+    avatar: save.profile.avatar,
+    capital: save.run.capital,
+    stage: save.run.stage,
+    best: save.run.best,
+    updated: Date.now()
+  };
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); } catch (e) {}
+}
+function renderLeaderboard() {
+  const acc = loadAccounts();
+  const rows = Object.keys(acc).map(name => ({ name, avatar: acc[name].avatar, capital: acc[name].capital, stage: acc[name].stage, demo: false, me: save && save.profile && name === save.profile.name }));
+  for (const d of DEMO_ACCOUNTS) {
+    if (!acc[d.name]) rows.push({ name: d.name, avatar: d.avatar, capital: d.capital, stage: d.stage, demo: true, me: false });
+  }
+  rows.sort((a, b) => b.capital - a.capital);
+  el("leaderboardList").innerHTML = rows.map((r, i) =>
+    '<div class="board-row' + (r.me ? " me" : "") + '">' +
+    '<span class="board-rank">' + (i + 1) + '</span>' +
+    '<span class="board-name">' + r.avatar + " " + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+    '<span class="board-stage">第 ' + (r.stage + 1) + ' 關</span>' +
+    '<span class="board-cap">' + fmt(r.capital) + '</span></div>'
+  ).join("");
+}
+
 function renderLobby() {
   ensureMarket();
   const p = save.profile;
@@ -439,7 +486,10 @@ function renderLobby() {
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
   el("marketSeedLabel").textContent = "#" + (save.marketSeed % 100000);
-  el("statRating").textContent = save.rating + "（" + ratingTier(save.rating) + "）";
+  syncAccount();
+  renderLeaderboard();
+  el("statCapital").textContent = fmtWan(save.run.capital);
+  el("statStage").textContent = "第 " + (save.run.stage + 1) + " 關";
   const run = save.run;
   el("runInfo").innerHTML = run.finished
     ? "已破產（第 " + run.stage + " 關 · 最高 " + fmt(run.best) + "），點「重置資產」回到 100 萬。"
@@ -452,7 +502,6 @@ function renderLobby() {
       : " · 今日尚未挑戰");
   el("statBestSwing").textContent = save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing);
   el("statBestDay").textContent = save.stats.bestDay === null ? "-" : pct(save.stats.bestDay);
-  el("statDuel").textContent = save.stats.duelWin + " 勝 " + save.stats.duelLose + " 敗";
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
   renderMissions();
@@ -501,7 +550,7 @@ function missionDone(id) {
     case "m_swing1": return st.swingPlayed >= 1;
     case "m_day1": return st.dayPlayed >= 1;
     case "m_profit10": return st.profit10;
-    case "m_duelwin": return st.duelWin >= 1;
+    case "m_stage3": return save.run.stage >= 3;
     case "m_streak3": return st.winStreak >= 3;
     case "m_swing20": return st.swing20;
   }
@@ -629,11 +678,11 @@ function startSession(mode) {
     S.oppRng = mulberry32(seed ^ 0x9e3779b9);
   }
   show("tradeScreen");
-  el("duelCard").classList.toggle("hidden", !S.opp);
-  el("duelEmpty").classList.toggle("hidden", !!S.opp);
+  if (el("duelCard")) el("duelCard").classList.toggle("hidden", !S.opp);
+  if (el("duelEmpty")) el("duelEmpty").classList.toggle("hidden", !!S.opp);
   if (S.opp) {
-    el("duelMeName").textContent = save.profile.name;
-    el("duelOppName").textContent = S.oppCfg.avatar + " " + S.oppCfg.name;
+    if (el("duelMeName")) el("duelMeName").textContent = save.profile.name;
+    if (el("duelOppName")) el("duelOppName").textContent = S.oppCfg.avatar + " " + S.oppCfg.name;
   }
   el("eventBox").textContent = "";
   el("eventBox").classList.add("hidden");
@@ -1170,7 +1219,7 @@ function renderTrade() {
   const chg = price / baseRef - 1;
   el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id;
   el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : "當沖場 · 5分K") +
-    " · " + progressLabel() + " · 情境 " + S.seedLabel + (S.opp ? " · 對決 " + S.oppCfg.name : "");
+    " · " + progressLabel() + " · 情境 " + S.seedLabel;
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
   chEl.textContent = pct(chg) + (S.mode === "swing" ? "（較昨收）" : "（較昨收）");
@@ -1342,7 +1391,7 @@ function renderShop() {
 }
 function buyItem(item) {
   if (save.coins < item.coins) {
-    el("shopMsg").textContent = "啾吉幣不足，先完成任務或對決賺幣吧。";
+    el("shopMsg").textContent = "啾吉幣不足，先完成任務賺幣吧。";
     return;
   }
   save.coins -= item.coins;
@@ -1413,13 +1462,10 @@ function bindEvents() {
   document.querySelectorAll("#tradeTabs .tab").forEach(t => {
     t.addEventListener("click", () => {
       document.querySelectorAll("#tradeTabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      ["orderTab", "accountTab", "duelTab", "logTab"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ttab));
+      ["orderTab", "accountTab", "logTab"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ttab));
     });
   });
-  segBind("duelSeg", "duel", v => {
-    lobbyDuel = v;
-    if (v !== "off") el("blindToggle").checked = true; // 對決預設盲測，純比盤感
-  });
+  lobbyDuel = "off";
   let resetArmed = false;
   function resetCapital() {
     save.run = { stage: 0, capital: 1000000, best: save.run.best, bestStage: save.run.bestStage, finished: false };

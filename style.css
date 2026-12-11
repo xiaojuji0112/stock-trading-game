@@ -937,3 +937,28 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .chart-card { height: 52dvh; flex: none; }
   .side-col { flex: 1 1 auto; min-height: 0; }
 }
+
+/* ===== v11 排行榜 + 排版修復 ===== */
+.career-card { padding: 10px 14px; }
+.settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.settings-row .check-row { margin: 0; }
+.settings-row input[type="text"] { width: 92px; }
+.board-card h3 { margin: 0 0 8px; }
+.board-list { display: flex; flex-direction: column; }
+.board-row { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid var(--border, #26314d); font-size: 14px; }
+.board-row.me { background: rgba(255, 201, 60, .12); border-radius: 8px; }
+.board-rank { font-weight: 800; color: #ffc93c; text-align: center; }
+.board-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-me { font-size: 11px; background: #ffc93c; color: #1a1400; border-radius: 6px; padding: 1px 5px; font-weight: 700; }
+.board-demo { font-size: 11px; color: #8fa3c8; border: 1px solid #33415e; border-radius: 6px; padding: 1px 5px; }
+.board-stage { color: #8fa3c8; font-size: 12.5px; white-space: nowrap; }
+.board-cap { font-weight: 700; white-space: nowrap; }
+.board-note { margin-top: 8px; }
+.chart-head .trade-sub, #tradeSub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 980px) {
+  .chart-card { height: 50dvh; }
+  .controls { display: grid; grid-template-columns: 1.05fr 1fr 1.15fr .55fr .55fr .55fr 1.15fr; gap: 6px; }
+  .controls button, .controls .seg button { min-width: 0; white-space: nowrap; overflow: hidden; font-size: 12.5px; padding: 0 2px; }
+  .controls .seg { display: contents; }
+  .trade-msg { flex: none; }
+}
