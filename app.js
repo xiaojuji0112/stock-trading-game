@@ -3370,7 +3370,14 @@ function renderTrendInfo() {
   const ls2 = limitState();
   if (ls2 === "up") text += " · 🔒漲停鎖死";
   else if (ls2 === "down") text += " · 🔒跌停鎖死";
-  el("trendInfo").textContent = text;
+  const ti = el("trendInfo");
+  ti.textContent = text;
+  const ls3 = limitState();
+  ti.classList.toggle("limit-up", ls3 === "up");
+  ti.classList.toggle("limit-down", ls3 === "down");
+  const tp = el("tradePrice"), tc = el("tradeChange");
+  if (tp) tp.classList.toggle("limit-up", ls3 === "up"), tp.classList.toggle("limit-down", ls3 === "down");
+  if (tc) tc.classList.toggle("limit-up", ls3 === "up"), tc.classList.toggle("limit-down", ls3 === "down");
 }
 function updateEstimate() {
   if (!S) return;
