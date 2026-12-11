@@ -1,5 +1,5 @@
 "use strict";
-/* 芋圓股市大亨 v3：波段場（6個月日K）/ 當沖場（一整天5分K）/ 對決模式
+/* 啾吉股海人生 v3：波段場（6個月日K）/ 當沖場（一整天5分K）/ 對決模式
    原創設計：玩法概念參考市面K線訓練遊戲，程式、美術與文案皆為原創。
    正式營運時帳號、排行榜、付費驗證改由後端處理，見 BACKEND_PLAN.md */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
@@ -1436,7 +1436,7 @@ function bindEvents() {
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
-    const text = "我在《芋圓股市大亨》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
+    const text = "我在《啾吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       (S.opp ? "，對決 " + S.oppCfg.name + (meRet > equityOf(S.opp, curPrice()) / S.startCash - 1 ? " 獲勝！" : " 惜敗") : "") +
       "。情境代碼 " + S.seedLabel + "，來挑戰同一段行情：https://yuum1bb.github.io/stock-trading-game/";
