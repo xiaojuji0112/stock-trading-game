@@ -3245,35 +3245,50 @@ function limitState() {
   return null;
 }
 
-/* ---------- 音效（WebAudio 合成，無外部音檔） ---------- */
-let audioCtx = null;
-function sndCtx() {
-  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
+/* ---------- 音效（合成 WAV 經 Audio 播放，iOS 相容） ---------- */
+function makeWav(notes) {
+  const sr = 22050;
+  let total = 0;
+  for (const n of notes) total = Math.max(total, n.t + n.d);
+  const len = Math.ceil(sr * total);
+  const buf = new Int16Array(len);
+  for (const n of notes) {
+    const start = Math.floor(n.t * sr), cnt = Math.floor(n.d * sr);
+    for (let i = 0; i < cnt && start + i < len; i++) {
+      const tt = i / sr;
+      let s;
+      if (n.type === "square") s = Math.sign(Math.sin(2 * Math.PI * n.f * tt)) * 0.6;
+      else if (n.type === "saw") s = 2 * ((n.f * tt) % 1) - 1;
+      else s = Math.sin(2 * Math.PI * n.f * tt);
+      const env = Math.min(1, i / (sr * 0.008)) * Math.exp(-3 * tt / n.d);
+      buf[start + i] += Math.max(-1, Math.min(1, s * env * (n.v || 0.5))) * 32767;
+    }
+  }
+  const bytes = new Uint8Array(44 + len * 2);
+  const dv = new DataView(bytes.buffer);
+  const wstr = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); dv.setUint32(4, 36 + len * 2, true); wstr(8, "WAVE"); wstr(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  wstr(36, "data"); dv.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, buf[i], true);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return "data:audio/wav;base64," + btoa(bin);
 }
-function tone(freq, t0, dur, type, vol) {
-  const ctx = sndCtx(); if (!ctx) return;
-  if (ctx.state !== "running") { ctx.resume(); }
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type || "sine"; o.frequency.value = freq;
-  const t = ctx.currentTime + t0;
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(vol || 0.12, t + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(t); o.stop(t + dur + 0.02);
-}
-document.addEventListener("pointerdown", () => { const c = sndCtx(); if (c && c.state !== "running") c.resume(); }, { passive: true });
+const SOUNDS = {
+  buy: makeWav([{ f: 1318, t: 0, d: 0.09, type: "square", v: 0.35 }, { f: 1760, t: 0.07, d: 0.16, type: "square", v: 0.35 }]),
+  sell: makeWav([{ f: 1760, t: 0, d: 0.09, type: "square", v: 0.35 }, { f: 1318, t: 0.07, d: 0.16, type: "square", v: 0.35 }]),
+  error: makeWav([{ f: 220, t: 0, d: 0.18, type: "saw", v: 0.4 }]),
+  tick: makeWav([{ f: 880, t: 0, d: 0.05, v: 0.25 }]),
+  win: makeWav([{ f: 1046, t: 0, d: 0.12, v: 0.5 }, { f: 1318, t: 0.1, d: 0.12, v: 0.5 }, { f: 1568, t: 0.2, d: 0.22, v: 0.5 }]),
+  lose: makeWav([{ f: 392, t: 0, d: 0.16, v: 0.45 }, { f: 330, t: 0.14, d: 0.24, v: 0.45 }]),
+  click: makeWav([{ f: 660, t: 0, d: 0.06, v: 0.35 }])
+};
 function playSound(kind) {
   if (save.soundOn === false) return;
-  if (kind === "buy") { tone(1318, 0, 0.09, "square", 0.05); tone(1760, 0.07, 0.14, "square", 0.05); }
-  else if (kind === "sell") { tone(1760, 0, 0.09, "square", 0.05); tone(1318, 0.07, 0.14, "square", 0.05); }
-  else if (kind === "error") { tone(220, 0, 0.16, "sawtooth", 0.06); }
-  else if (kind === "tick") { tone(880, 0, 0.04, "sine", 0.03); }
-  else if (kind === "win") { tone(1046, 0, 0.12, "triangle", 0.1); tone(1318, 0.1, 0.12, "triangle", 0.1); tone(1568, 0.2, 0.2, "triangle", 0.1); }
-  else if (kind === "lose") { tone(392, 0, 0.15, "triangle", 0.09); tone(330, 0.13, 0.22, "triangle", 0.09); }
-  else if (kind === "click") { tone(660, 0, 0.05, "sine", 0.04); }
+  const src = SOUNDS[kind]; if (!src) return;
+  try { const au = new Audio(src); au.volume = 1; au.play().catch(() => {}); } catch (e) {}
 }
 function myTrade(side) {
   if (!S || S.finished) return;
