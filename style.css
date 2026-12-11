@@ -1773,3 +1773,7 @@ body.playing .chart-card { flex: 1 1 auto; }
 .unified-panel .pos-detail:empty { display: none; }
 .unified-panel .bottom-controls { margin-top: 4px !important; }
 .unified-panel .big-actions { margin: 2px 0 0; }
+
+/* ===== v82 面板不拉伸、間距歸零 ===== */
+.unified-panel .tab-page { flex: none !important; }
+.unified-panel { justify-content: flex-start !important; }

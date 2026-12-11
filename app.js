@@ -3824,7 +3824,7 @@ function renderTrade() {
   const cb = S.bars[S.idx];
   el("barInfo").textContent = progressLabel() + "　開 " + fmtPrice(cb.o) + "　高 " + fmtPrice(cb.h) + "　低 " + fmtPrice(cb.l) + "　收 " + fmtPrice(cb.c) + "　量 " + cb.v.toLocaleString() + " 張";
   // 情境變形面板：空倉隱藏平倉、持倉顯示
-  const hasPos = S.me.shares !== 0;
+  const hasPos = S.me.qty !== 0;
   el("flatBtn").classList.toggle("hidden", !hasPos);
   el("tradeActions").classList.toggle("two-col", !hasPos);
 
