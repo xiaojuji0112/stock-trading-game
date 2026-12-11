@@ -2888,6 +2888,8 @@ function myTrade(side) {
   if (r.ok) {
     logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
     checkMaintenance(S.me, true);
+    // 成交後股數欄自動跳到目前倉位股數，方便直接平倉/減碼
+    if (S.me.qty !== 0) el("qtyInput").value = Math.abs(S.me.qty);
   }
   renderTrade();
 }
@@ -3701,8 +3703,10 @@ function bindEvents() {
 function setQtyByCash(frac) {
   if (!S) return;
   const price = curPrice();
-  // 一律以「可用資金」可買股數為基準（融資開則以融資可買計）
-  let q = Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
+  // 有倉位時以倉位股數為基準（方便平倉/減碼）；空手時以可用資金可買股數為基準
+  let q = S.me.qty !== 0
+    ? Math.floor(Math.abs(S.me.qty) * frac)
+    : Math.floor((marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) * frac);
   if (q < 1) q = 1;
   el("qtyInput").value = q;
   updateEstimate();
