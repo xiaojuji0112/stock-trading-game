@@ -2494,7 +2494,7 @@ const MISSIONS = [
   { id: "m_swing20", text: "波段場單場報酬率達 +20%", reward: 120 }
 ];
 
-const SWING_WARMUP = 20;
+const SWING_WARMUP = 45;
 const SWING_DAYS = 120;
 const DAY_BARS = 54; // 09:00-13:30 每5分鐘一根
 
