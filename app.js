@@ -3,7 +3,7 @@
    原創設計：程式、美術與文案皆為原創；帳號與排行榜由 Supabase 雲端處理。 */
 const SAVE_KEY = "taro-stock-tycoon-save-v3";
 
-const AVATARS = ["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12", "🐰", "🐂", "🐻", "🦊", "🐯", "🦁", "🐱", "🐶", "🐼", "🐨", "🐷", "🐸", "🐵", "🐔", "🦉", "🐢", "🐍", "🦓", "🐙", "🦈", "🐳", "🦅", "🐺", "🦌", "🐘", "🦒", "🦩", "🐝", "🦋", "🦛", "🦏", "🐊"];
+const AVATARS = ["f1","f2","f3","f4","f5","f6","f7","f8","f9","f10","m1","m2","m3","m4","m5","m6","m7","m8","m9","m10", "🐰", "🐂", "🐻", "🦊", "🐯", "🦁", "🐱", "🐶", "🐼", "🐨", "🐷", "🐸", "🐵", "🐔", "🦉", "🐢", "🐍", "🦓", "🐙", "🦈", "🐳", "🦅", "🐺", "🦌", "🐘", "🦒", "🦩", "🐝", "🦋", "🦛", "🦏", "🐊"];
 /* ---------- 可愛人物頭像（SVG） ---------- */
 function chibiSVG(skin, hair, style, acc) {
   const hairTop = {
@@ -43,8 +43,8 @@ const CHARACTERS = {
   c11: chibiSVG("#ffd9b3", "#ff8c42", "bun", "star"),
   c12: chibiSVG("#ffe3c2", "#8a5a2b", "long", "glasses")
 };
-function avatarHtml(v) { return CHARACTERS[v] || escapeHtml(v || "🐰"); }
-function setAvatarEl(elm, v) { if (!elm) return; if (CHARACTERS[v]) elm.innerHTML = CHARACTERS[v]; else elm.textContent = v || "🐰"; }
+function avatarHtml(v) { if (typeof AVATAR_IMGS !== "undefined" && AVATAR_IMGS[v]) return '<img class="avatar-img" src="' + AVATAR_IMGS[v] + '" alt="">'; if (CHARACTERS[v]) return CHARACTERS[v]; return escapeHtml(v || "🐰"); }
+function setAvatarEl(elm, v) { if (!elm) return; elm.innerHTML = avatarHtml(v); }
 
 const TIERS = [
   { min: 0, name: "青銅交易員" },
@@ -2738,7 +2738,7 @@ function renderAvatars() {
   for (const a of AVATARS) {
     const b = document.createElement("button");
     b.type = "button";
-    if (CHARACTERS[a]) b.innerHTML = CHARACTERS[a]; else b.textContent = a;
+    b.innerHTML = avatarHtml(a);
     if (a === selectedAvatar) b.classList.add("selected");
     b.addEventListener("click", () => { selectedAvatar = a; renderAvatars(); });
     g.appendChild(b);
