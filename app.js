@@ -3748,7 +3748,16 @@ function drawChart() {
   ctx.font = "10px sans-serif";
   ctx.textAlign = "center";
   let lastPat = null;
-  for (const pt of pats) {
+  const seenNames = new Set();
+  const drawPats = [];
+  for (let k = pats.length - 1; k >= 0 && drawPats.length < 6; k--) {
+    const pt = pats[k];
+    if (seenNames.has(pt.name)) continue;
+    if (pt.name === "十字星" && pt.i < S.idx - 5) continue;
+    seenNames.add(pt.name);
+    drawPats.unshift(pt);
+  }
+  for (const pt of drawPats) {
     const vi = pt.i - vStart;
     if (vi < 0 || vi >= bars.length) continue;
     const b = S.bars[pt.i];
