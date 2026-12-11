@@ -962,3 +962,17 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .controls .seg { display: contents; }
   .trade-msg { flex: none; }
 }
+
+/* ===== v11.1 訊息不裁切 + 排行榜一屏 ===== */
+@media (max-width: 980px) {
+  .big-actions { margin-top: 8px !important; }
+  .trade-msg { height: 18px; line-height: 18px; flex: none; }
+  .pnl-strip { padding: 6px 10px; }
+  .board-row { padding: 4px 8px; font-size: 13.5px; }
+  .board-card h3 { margin-bottom: 4px; font-size: 15px; }
+  .board-note { margin-top: 5px; font-size: 11.5px; }
+  .career-card { padding: 8px 12px; }
+  .settings-row { margin-top: 5px; }
+  .player-bar { padding: 10px 12px; }
+  .assign-note { margin: 4px 0 6px; }
+}

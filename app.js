@@ -442,9 +442,7 @@ const DEMO_ACCOUNTS = [
   { name: "老王", avatar: "🐻", capital: 1870000, stage: 9 },
   { name: "阿凱", avatar: "🦁", capital: 1320000, stage: 7 },
   { name: "婷婷", avatar: "🐱", capital: 1080000, stage: 5 },
-  { name: "阿豪", avatar: "🐯", capital: 860000, stage: 6 },
-  { name: "小芬", avatar: "🐼", capital: 640000, stage: 4 },
-  { name: "阿明", avatar: "🐸", capital: 420000, stage: 3 }
+  { name: "阿豪", avatar: "🐯", capital: 860000, stage: 6 }
 ];
 function loadAccounts() {
   try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
