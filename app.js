@@ -3311,9 +3311,7 @@ function renderTrade() {
     pdEl.innerHTML = "<b>持倉明細</b><br>" + (m.qty > 0 ? "多單 " + m.qty + " 股 · 成本 " + fmtPrice(m.avgCost) + "<br>市值 " + fmt(m.qty * price) + " · 未實現 " + fmt(pnl2) : m.qty < 0 ? "空單 " + (-m.qty) + " 股 · 成本 " + fmtPrice(m.avgCost) + "<br>市值 " + fmt(-m.qty * price) + " · 未實現 " + fmt(pnl2) : "目前空手") + "<br>現金 " + fmt(m.cash) + (m.loan > 0 ? "<br>融資餘額 " + fmt(m.loan) + " · 累計利息 " + fmt(m.interestPaid) : "") + (m.qty < 0 ? "<br>融券保證金 " + fmt(m.shortMargin) : "");
   }
   el("pnlEquity").textContent = fmtWan(eq);
-  const pnlRet = el("pnlReturn");
-  pnlRet.textContent = pct(ret);
-  pnlRet.className = "pnl-return " + (ret >= 0 ? "up" : "down");
+  el("pnlEquity").className = ret >= 0 ? "up" : "down";
   const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
   const unrealEl = el("pnlUnreal");
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
