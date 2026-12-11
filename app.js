@@ -4202,7 +4202,6 @@ function bindEvents() {
   });
   el("playBtn").addEventListener("click", togglePlay);
   el("stepBtn").addEventListener("click", () => advance(1));
-  el("step10Btn").addEventListener("click", () => advance(10));
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
   el("maToggle").addEventListener("change", drawChart);
   el("volToggle").addEventListener("change", drawChart);
