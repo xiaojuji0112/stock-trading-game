@@ -1718,3 +1718,7 @@ body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; 
 .bottom-controls .seg { flex-wrap: nowrap !important; min-width: 0; }
 .bottom-controls .seg button { min-width: 0; padding: 8px 2px; white-space: nowrap; }
 .bottom-controls > button { padding: 10px 4px; white-space: nowrap; overflow: hidden; }
+
+/* ===== v70 控制列四等分 ===== */
+.bottom-controls { display: grid !important; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+.bottom-controls > button, .bottom-controls > .seg { width: 100%; min-width: 0; }
