@@ -2800,7 +2800,7 @@ async function cloudEnsureGuest() {
 }
 async function cloudSync() {
   if (!sb || !cloudUser || !save || !save.profile) return;
-  await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, updated_at: new Date().toISOString() });
+  await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() });
   cloudFetchBoard();
 }
 async function cloudFetchBoard() {
