@@ -1562,3 +1562,10 @@ main { width: 100%; box-sizing: border-box; }
 .bottom-nav { margin: 2px 0 0 !important; }
 .mode-tab { padding: 8px 6px !important; }
 .player-card { padding: 8px 10px !important; }
+
+/* ===== v42 排行榜貼齊底部導覽 ===== */
+#lobbyScreen { display: flex !important; flex-direction: column !important; height: 100% !important; min-height: 0; }
+#lobbyScreen > .player-card, #lobbyScreen > .mode-tabs, #lobbyScreen > .career-card, #lobbyScreen > .bottom-nav { flex: none !important; }
+#lobbyScreen > .lobby-scroll { flex: 1 1 auto !important; min-height: 0 !important; }
+#lobbyBoardPage { height: 100%; }
+.board-card { height: 100%; display: flex; flex-direction: column; }
