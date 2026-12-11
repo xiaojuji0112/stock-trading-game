@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="木吉股海">
-<link rel="stylesheet" href="style.css?v=20261211-251">
+<link rel="stylesheet" href="style.css?v=20261211-252">
 </head>
 <body>
 <header class="topbar">
@@ -174,6 +174,23 @@
           <div id="barInfo" class="chart-overlay bar-info"></div>
           <div id="patternTag" class="chart-overlay pattern-tag hidden"></div>
           <div id="eventBox" class="chart-overlay event-overlay hidden"></div>
+        </div>
+      </section>
+      <aside class="card unified-panel">
+        <div class="tab-page" id="orderTab">
+          <div class="item-bar" id="itemBar">
+            <span class="item-bar-label">道具</span>
+            <button id="foresightBtn" class="item-btn" type="button">遮天蔽日 ×0</button>
+            <button id="swapBtn" class="item-btn" type="button">換股 ×0</button>
+            <span id="lifesaveInfo" class="item-info"></span>
+          </div>
+          <div class="pnl-strip">
+            <div class="pnl-cell"><span>資產</span><strong id="pnlEquity">$1,000,000</strong></div>
+            <div class="pnl-cell"><span>未實現</span><strong id="pnlUnreal">$0</strong></div>
+            <div class="pnl-cell"><span>倉位</span><strong id="pnlPos">空手</strong></div>
+            <div class="pnl-cell"><span>可用</span><strong id="pnlCash">$1,000,000</strong></div>
+            <div class="pnl-cell"><span>維持率</span><strong id="pnlMaint">-</strong></div>
+          </div>
           <div class="qty-row">
             <button id="qtyMinus" class="qty-btn" type="button">−</button>
             <input id="qtyInput" type="number" min="1" step="1" value="1000">
@@ -192,20 +209,15 @@
             <button id="flatBtn" class="big-btn flat-big" type="button">平倉</button>
             <button id="buyBtn" class="big-btn buy-big" type="button">▲ 買進</button>
           </div>
-          <p class="muted small order-hint">買進：空手/多單時買進（融資開則融資買進），空單時回補。賣出：多單時賣出，空手/空單時融券賣出（做空）。維持率低於 130% 追繳、120% 強制平倉。</p>
           <p id="tradeMsg" class="trade-msg"></p>
         </div>
-
-
         <div class="bottom-controls">
-        <button id="playBtn" class="primary-btn" type="button">▶ 播放</button>
-        <button id="stepBtn" class="ghost-btn" type="button">下一根</button>
-        <button id="speedBtn" class="ghost-btn" type="button">1x</button>
-        <button id="finishBtn" class="ghost-btn danger" type="button">結算本關</button>
-      </div>
+          <button id="playBtn" class="primary-btn" type="button">▶ 播放</button>
+          <button id="stepBtn" class="ghost-btn" type="button">下一根</button>
+          <button id="speedBtn" class="ghost-btn" type="button">1x</button>
+          <button id="finishBtn" class="ghost-btn danger" type="button">結算本關</button>
+        </div>
       </aside>
-
-      
     </div>
   </section>
 
@@ -282,7 +294,7 @@
 
 <footer class="footer">木吉股海人生 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="avatars-data.js?v=20261211-251"></script>
-<script src="app.js?v=20261211-251"></script>
+  <script src="avatars-data.js?v=20261211-252"></script>
+<script src="app.js?v=20261211-252"></script>
 </body>
 </html>
