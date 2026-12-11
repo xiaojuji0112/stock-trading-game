@@ -1616,3 +1616,7 @@ main { height: auto !important; }
   #lobbyScreen:not(.hidden) > .bottom-nav { grid-row: 5; }
   #lobbyScreen.page-challenge > .lobby-scroll { grid-row: 1 / 5; }
 }
+
+/* ===== v50 場次按鈕進入標示 ===== */
+.mode-cta { display: inline-block; margin-top: 4px; background: linear-gradient(90deg,#f5c542,#ffd970); color: #1a1405; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 3px 12px; animation: ctaPulse 1.6s ease-in-out infinite; }
+@keyframes ctaPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
