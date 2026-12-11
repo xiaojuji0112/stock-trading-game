@@ -3795,7 +3795,7 @@ function renderTrade() {
   el("progressFill").style.width = (done / totalPlayable * 100) + "%";
   el("progressLabel").textContent = "進度 " + done + " / " + totalPlayable + " 根";
   const cb = S.bars[S.idx];
-  el("barInfo").textContent = progressLabel() + "　開 " + fmtPrice(cb.o) + "　高 " + fmtPrice(cb.h) + "　低 " + fmtPrice(cb.l) + "　收 " + fmtPrice(cb.c) + "　量 " + cb.v.toLocaleString() + " 張";
+  el("barInfo").textContent = progressLabel() + " 開" + fmtPrice(cb.o) + " 高" + fmtPrice(cb.h) + " 低" + fmtPrice(cb.l) + " 收" + fmtPrice(cb.c);
   // 情境變形面板：空倉隱藏平倉、持倉顯示
   const hasPos = S.me.qty !== 0;
   el("flatBtn").classList.toggle("hidden", !hasPos);
@@ -4332,7 +4332,7 @@ function bindEvents() {
     const i = (S._geom.start || 0) + vi;
     const b = S.bars[i];
     const label = S.mode === "swing" ? "第 " + (i - S.startIdx + 1) + " 日" : barTimeLabel(i);
-    el("barInfo").textContent = label + "　開 " + fmtPrice(b.o) + "　高 " + fmtPrice(b.h) + "　低 " + fmtPrice(b.l) + "　收 " + fmtPrice(b.c) + "　量 " + b.v.toLocaleString() + " 張";
+    el("barInfo").textContent = label + " 開" + fmtPrice(b.o) + " 高" + fmtPrice(b.h) + " 低" + fmtPrice(b.l) + " 收" + fmtPrice(b.c);
   });
 
   const chartEl = el("chart");
