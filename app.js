@@ -2770,6 +2770,7 @@ function restoreSessionSnap() {
   } catch (e) { return false; }
 }
 function enterLobby() {
+  if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
   stopPlay();
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   show("lobbyScreen");
