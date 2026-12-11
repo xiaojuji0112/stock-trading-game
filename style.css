@@ -1758,3 +1758,6 @@ body.playing .chart-card { flex: 1 1 auto; }
 .unified-panel .bottom-controls > button { flex: 1 1 0 !important; }
 .unified-panel .bottom-controls > .seg { flex: 1 1 0 !important; display: flex !important; }
 .unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; min-width: 0; }
+
+/* ===== v76 平倉按鈕隱藏修正 ===== */
+#flatBtn.hidden { display: none !important; }
