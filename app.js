@@ -2775,6 +2775,7 @@ function restoreSessionSnap() {
   } catch (e) { return false; }
 }
 function enterLobby() {
+  const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
   if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
   stopPlay();
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -4492,7 +4493,13 @@ function bindEvents() {
     else if (delArmed === 2) { btn.textContent = "最後確認！再按一下刪除"; el("lobbyMsg").textContent = "⚠ 真的要刪除嗎？再按一下就刪除了。"; }
     else {
       btn.textContent = "刪除中…";
-      try { if (sb && cloudUser) await sb.rpc("delete_my_account"); } catch (e) {}
+      if (sb && cloudUser) {
+        const { error } = await sb.rpc("delete_my_account");
+        if (error) {
+          try { await sb.from("profiles").delete().eq("id", cloudUser.id); } catch (e) {}
+          try { await sb.from("saves").delete().eq("user_id", cloudUser.id); } catch (e) {}
+        }
+      }
       try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
       if (sb) { try { await sb.auth.signOut(); } catch (e) {} cloudUser = null; }
       save = defaultSave(); delArmed = 0; btn.textContent = "刪除帳號";

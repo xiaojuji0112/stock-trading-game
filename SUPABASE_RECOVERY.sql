@@ -47,3 +47,8 @@ begin
   delete from public.profiles where id = auth.uid();
 end; $$;
 grant execute on function public.delete_my_account() to authenticated;
+
+drop policy if exists "own profile delete" on public.profiles;
+create policy "own profile delete" on public.profiles for delete using (auth.uid() = id);
+drop policy if exists "own save delete" on public.saves;
+create policy "own save delete" on public.saves for delete using (auth.uid() = user_id);
