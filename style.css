@@ -1761,3 +1761,6 @@ body.playing .chart-card { flex: 1 1 auto; }
 
 /* ===== v76 平倉按鈕隱藏修正 ===== */
 #flatBtn.hidden { display: none !important; }
+
+/* ===== v77 型態標籤 ===== */
+.pattern-tag { left: 8px; bottom: 8px; top: auto; right: auto; background: rgba(245,197,66,.16); border: 1px solid rgba(245,197,66,.5); color: #ffd166; font-size: 12px; padding: 3px 8px; border-radius: 999px; }

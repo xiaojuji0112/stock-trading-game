@@ -3509,6 +3509,44 @@ function setupCanvas(cv, h) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w, h };
 }
+
+/* ---------- K線型態辨識 ---------- */
+function detectPatterns(bars, upto) {
+  const out = [];
+  const body = b => Math.abs(b.c - b.o);
+  const range = b => Math.max(0.0001, b.h - b.l);
+  const isR = b => b.c > b.o, isG = b => b.c < b.o;
+  const avgBody = i => { let s = 0, n = 0; for (let k = Math.max(0, i - 10); k < i; k++) { s += body(bars[k]); n++; } return n ? s / n : body(bars[i]); };
+  const zonePos = i => { let hi = -Infinity, lo = Infinity; for (let k = Math.max(0, i - 20); k <= i; k++) { hi = Math.max(hi, bars[k].h); lo = Math.min(lo, bars[k].l); } return hi > lo ? (bars[i].c - lo) / (hi - lo) : 0.5; };
+  for (let i = 2; i <= upto; i++) {
+    const b = bars[i], p1 = bars[i - 1], p2 = bars[i - 2];
+    // 紅三兵 / 三隻烏鴉
+    if (isR(b) && isR(p1) && isR(p2) && b.c > p1.c && p1.c > p2.c && p1.o > p2.o && b.o > p1.o) out.push({ i, name: "紅三兵", bull: true });
+    else if (isG(b) && isG(p1) && isG(p2) && b.c < p1.c && p1.c < p2.c && p1.o < p2.o && b.o < p1.o) out.push({ i, name: "三隻烏鴉", bull: false });
+    // 低檔長紅 / 高檔長黑
+    else if (isR(b) && body(b) > avgBody(i) * 2 && zonePos(i) < 0.35) out.push({ i, name: "低檔長紅", bull: true });
+    else if (isG(b) && body(b) > avgBody(i) * 2 && zonePos(i) > 0.65) out.push({ i, name: "高檔長黑", bull: false });
+    // 孤島晨星：跳空下 + 小實體 + 跳空上
+    else if (p1.h < p2.l && body(p1) < avgBody(i) * 0.6 && b.l > p1.h && isR(b)) out.push({ i, name: "孤島晨星", bull: true });
+    // 晨星 / 夜星
+    else if (isG(p2) && body(p2) > avgBody(i) && body(p1) < avgBody(i) * 0.5 && isR(b) && b.c > (p2.o + p2.c) / 2) out.push({ i, name: "晨星", bull: true });
+    else if (isR(p2) && body(p2) > avgBody(i) && body(p1) < avgBody(i) * 0.5 && isG(b) && b.c < (p2.o + p2.c) / 2) out.push({ i, name: "夜星", bull: false });
+    // 破底翻：前一根跌破近10根低點，本根紅K收回
+    else if (i >= 11 && isR(b) && (() => { let lo = Infinity; for (let k = i - 11; k < i - 1; k++) lo = Math.min(lo, bars[k].l); return p1.l < lo && b.c > lo; })()) out.push({ i, name: "破底翻", bull: true });
+    // 吞噬
+    else if (isR(b) && isG(p1) && b.c >= p1.o && b.o <= p1.c) out.push({ i, name: "多頭吞噬", bull: true });
+    else if (isG(b) && isR(p1) && b.c <= p1.o && b.o >= p1.c) out.push({ i, name: "空頭吞噬", bull: false });
+    // 錘子線 / 射擊之星
+    else if (body(b) > 0 && (Math.min(b.o, b.c) - b.l) >= body(b) * 2 && (b.h - Math.max(b.o, b.c)) <= body(b) * 0.6 && zonePos(i) < 0.35) out.push({ i, name: "錘子線", bull: true });
+    else if (body(b) > 0 && (b.h - Math.max(b.o, b.c)) >= body(b) * 2 && (Math.min(b.o, b.c) - b.l) <= body(b) * 0.6 && zonePos(i) > 0.65) out.push({ i, name: "射擊之星", bull: false });
+    // 跳空
+    else if (b.l > p1.h) out.push({ i, name: "向上跳空", bull: true });
+    else if (b.h < p1.l) out.push({ i, name: "向下跳空", bull: false });
+    // 十字星
+    else if (body(b) <= range(b) * 0.1 && range(b) > avgBody(i) * 0.8) out.push({ i, name: "十字星", bull: null });
+  }
+  return out;
+}
 function drawChart() {
   const cv = el("chart");
   let ch = cv.clientHeight;
@@ -3703,6 +3741,29 @@ function drawChart() {
     ctx.lineTo(mx - 4, my + (buySide ? 3 : -3));
     ctx.lineTo(mx + 4, my + (buySide ? 3 : -3));
     ctx.closePath(); ctx.fill();
+  }
+  // K線型態標示（畫在K線下方）
+  const pats = detectPatterns(S.bars, S.idx);
+  const vStart = viewRange().start;
+  ctx.font = "10px sans-serif";
+  ctx.textAlign = "center";
+  let lastPat = null;
+  for (const pt of pats) {
+    const vi = pt.i - vStart;
+    if (vi < 0 || vi >= bars.length) continue;
+    const b = S.bars[pt.i];
+    const lx = x(vi);
+    const ly = Math.min(y(b.l) + 16, padT + priceH - 2);
+    ctx.fillStyle = pt.bull === true ? "#ffd166" : pt.bull === false ? "#6ee7ff" : "#c9d4ff";
+    ctx.fillText(pt.name, lx, ly);
+    ctx.fillRect(lx - 0.5, y(b.l) + 3, 1, 6);
+    if (pt.i >= S.idx - 2) lastPat = pt;
+  }
+  ctx.textAlign = "left";
+  const tagEl = el("patternTag");
+  if (tagEl) {
+    if (lastPat) { tagEl.textContent = "型態：" + lastPat.name + (lastPat.bull === true ? "（偏多）" : lastPat.bull === false ? "（偏空）" : "（多空拉鋸）"); tagEl.classList.remove("hidden"); }
+    else tagEl.classList.add("hidden");
   }
   // 進階分析：強弱指標
   if (save.entitlements.analysis) {
