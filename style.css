@@ -1457,3 +1457,19 @@ main { width: 100%; box-sizing: border-box; }
 /* ===== v26.1 圖表控制列防折行 ===== */
 .chart-toggles button { white-space: nowrap; }
 #barInfo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+
+/* ===== v27 下單面板縮緊 ===== */
+#orderTab { display: flex; flex-direction: column; justify-content: flex-start !important; gap: 5px !important; }
+.side-col.card { height: auto !important; }
+.pnl-strip { padding: 4px 2px !important; }
+.qty-row { margin: 0 !important; }
+.margin-row { margin: 0 !important; }
+.big-actions { margin: 0 !important; }
+.trade-msg { margin: 0 !important; }
+.pos-detail:empty { display: none; }
+@media (max-width: 767px) {
+  .qty-row button, .qty-row input { height: 32px; }
+  .big-actions .big-btn { height: 40px; }
+  .pnl-strip .pnl-cell strong { font-size: 12.5px; }
+  .pnl-strip .pnl-cell:first-child strong { font-size: 14px; }
+}
