@@ -2543,7 +2543,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
       + '<span class="ri-stat"><em>木吉幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
-  el("resetCapitalBtn").classList.toggle("reset-alert", run.finished);
+  const rcb = el("resetCapitalBtn"); if (rcb) rcb.remove();
   const ds = dailySetup();
   el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
     (save.daily.date === ds.key && save.daily.ret !== null
@@ -2684,7 +2684,7 @@ function startSession(mode) {
     sessionCash = 1000000;
   } else {
     if (save.run.finished) {
-      el("lobbyMsg").textContent = "你已破產，請先點「重置資產」回到 100 萬再開始。";
+      save.run.capital = 1000000; save.run.finished = false; persist();
       return;
     }
     sessionCash = save.run.capital;
@@ -2984,8 +2984,9 @@ function finishSession() {
       save.run.capital = Math.round(S.startCash);
       runNote = "免死金牌發動！本場破產結算作廢，資產回溯到本場開始前的 " + fmt(save.run.capital) + "，下一場以此資產開始。（免死金牌剩 " + save.entitlements.lifesave + "）";
     } else if (save.run.capital < 10000) {
-      save.run.finished = true;
-      runNote = "破產：結算資產 " + fmt(save.run.capital) + "，低於 1 萬。可重置 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
+      save.run.capital = 1000000;
+      save.run.bankrupt = (save.run.bankrupt || 0) + 1;
+      runNote = "破產！結算資產低於 1 萬，系統已自動補足 100 萬，下一場以 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
     } else {
       runNote = "結算完成，個人資產滾存為 " + fmt(save.run.capital) + "，下一場以此資產開始。";
     }
@@ -3001,7 +3002,7 @@ function finishSession() {
       dailyNote = "每日挑戰練習完成（今日正式成績 " + pct(save.daily.ret) + " 已記錄，不覆寫）。";
     }
   }
-  el("resultResetBtn").classList.toggle("hidden", !(S.isRun && save.run.finished));
+  const rrb = el("resultResetBtn"); if (rrb) rrb.remove();
   S._extraNotes = [runNote, dailyNote, S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; }
   save.coins += coins;
@@ -3564,22 +3565,7 @@ function bindEvents() {
       ["orderTab", "accountTab", "logTab"].forEach(id => el(id).classList.toggle("hidden", id !== t.dataset.ttab));
     });
   });
-  let resetArmed = false;
-  function resetCapital() {
-    save.run = { stage: 0, capital: 1000000, best: save.run.best, bestStage: save.run.bestStage, finished: false };
-    persist();
-    resetArmed = false;
-    el("resetCapitalBtn").textContent = "重置資產";
-    renderLobby();
-    el("lobbyMsg").textContent = "資產已重置為 100 萬。";
-  }
-  el("resetCapitalBtn").addEventListener("click", () => {
-    if (save.run.finished || resetArmed) { resetCapital(); return; }
-    resetArmed = true;
-    el("resetCapitalBtn").textContent = "確定重置？再按一次";
-    setTimeout(() => { resetArmed = false; el("resetCapitalBtn").textContent = "重置資產"; }, 3000);
-  });
-  el("resultResetBtn").addEventListener("click", () => { resetCapital(); enterLobby(); });
+
   el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession("swing"); });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
