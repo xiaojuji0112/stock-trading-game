@@ -93,7 +93,7 @@ const OPPONENTS = {
 };
 
 const SHOP_ITEMS = [
-  { id: "vip", name: "VIP 月卡（30 天）", priceTwd: 149, coins: 500, desc: "手續費再 5 折、每日登入領 10 芋圓幣、VIP 標示" },
+  { id: "vip", name: "VIP 月卡（30 天）", priceTwd: 149, coins: 500, desc: "手續費再 5 折、每日登入領 10 啾吉幣、VIP 標示" },
   { id: "pass", name: "對決通行證", priceTwd: 299, coins: 800, desc: "經驗值 2 倍、對決勝利獎勵加倍" },
   { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
   { id: "frame", name: "金色頭像框", priceTwd: null, coins: 300, desc: "純造型，戰績分享更醒目" },
@@ -457,7 +457,7 @@ function renderMissions() {
     row.className = "mission-row";
     const claimed = save.missionsClaimed[m.id];
     const done = missionDone(m.id);
-    row.innerHTML = "<span>" + (claimed ? "✅ " : done ? "🎁 " : "⬜ ") + m.text + "（獎勵 " + m.reward + " 芋圓幣）</span>";
+    row.innerHTML = "<span>" + (claimed ? "✅ " : done ? "🎁 " : "⬜ ") + m.text + "（獎勵 " + m.reward + " 啾吉幣）</span>";
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = claimed ? "已領取" : "領取";
@@ -1037,9 +1037,11 @@ function drawChart() {
     };
     line(dif, "#ffd166");
     line(dea, "#6ee7ff");
-    ctx.fillStyle = "#8fa0c9";
     ctx.font = "11px sans-serif";
-    ctx.fillText("MACD", padL + 4, midY + 4);
+    ctx.fillStyle = "rgba(13,20,40,0.85)";
+    ctx.fillRect(padL + 2, macdTop + 2, 38, 14);
+    ctx.fillStyle = "#8fa0c9";
+    ctx.fillText("MACD", padL + 5, macdTop + 13);
   }
   // 買賣標記
   for (const mk of S.markers) {
@@ -1227,7 +1229,7 @@ function renderResult(meRet, oppRet, duelWin, coins, xp) {
     ? "<p>對決 " + S.oppCfg.avatar + " " + S.oppCfg.name + "：" + (duelWin ? "🏆 你贏了！" : "對手獲勝") +
       "（你 " + pct(meRet) + " vs 對手 " + pct(oppRet) + "）</p>"
     : "";
-  el("resultRewards").innerHTML = "獎勵：+" + coins + " 芋圓幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
+  el("resultRewards").innerHTML = "獎勵：+" + coins + " 啾吉幣 · +" + xp + " 經驗值（目前 " + tierOf(save.xp).name + " Lv " + levelOf(save.xp) + "）" +
     (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
   drawEquity();
@@ -1261,7 +1263,7 @@ function renderShop() {
       (item.priceTwd ? " · 正式價 NT$" + item.priceTwd : "") + "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = owned ? "已開通" : item.coins + " 芋圓幣";
+    b.textContent = owned ? "已開通" : item.coins + " 啾吉幣";
     b.disabled = owned;
     b.addEventListener("click", () => buyItem(item));
     row.appendChild(b);
@@ -1270,7 +1272,7 @@ function renderShop() {
 }
 function buyItem(item) {
   if (save.coins < item.coins) {
-    el("shopMsg").textContent = "芋圓幣不足，先完成任務或對決賺幣吧。";
+    el("shopMsg").textContent = "啾吉幣不足，先完成任務或對決賺幣吧。";
     return;
   }
   save.coins -= item.coins;
@@ -1325,7 +1327,7 @@ function bindEvents() {
     save.lastAdDate = today;
     save.coins += 20;
     persist();
-    el("shopMsg").textContent = "已領取 20 芋圓幣（模擬廣告）。";
+    el("shopMsg").textContent = "已領取 20 啾吉幣（模擬廣告）。";
     renderLobby();
   });
 

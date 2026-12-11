@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>啾吉股海人生｜K線交易對決遊戲</title>
 <meta name="description" content="選一檔股票，用 6 個月日K線玩波段，或用一整天 5 分K線玩當沖，和電腦高手對決比報酬率。">
-<link rel="stylesheet" href="style.css?v=20261211-74">
+<link rel="stylesheet" href="style.css?v=20261211-75">
 </head>
 <body>
 <header class="topbar">
@@ -70,7 +70,7 @@
         </div>
       </div>
       <div class="player-stats">
-        <div class="stat"><span>芋圓幣</span><strong id="statCoins">100</strong></div>
+        <div class="stat"><span>啾吉幣</span><strong id="statCoins">100</strong></div>
         <div class="stat"><span>段位積分</span><strong id="statRating">1000</strong></div>
         <div class="stat"><span>波段最佳</span><strong id="statBestSwing">-</strong></div>
         <div class="stat"><span>當沖最佳</span><strong id="statBestDay">-</strong></div>
@@ -127,14 +127,15 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h3>闖關模式 · 資產滾存挑戰</h3>
-      <div id="runInfo" class="run-info"></div>
-      <div class="seg" id="runSeg">
-        <button type="button" data-run="off" class="active">一般模式</button>
-        <button type="button" data-run="on">闖關模式</button>
+      <div class="run-section">
+        <div class="run-head">
+          <span class="field-label">闖關模式 · 資產滾存</span>
+          <div class="seg" id="runSeg">
+            <button type="button" data-run="off" class="active">一般模式</button>
+            <button type="button" data-run="on">闖關模式</button>
+          </div>
+        </div>
+        <div id="runInfo" class="run-info"></div>
       </div>
     </div>
     </div>
@@ -142,7 +143,6 @@
     <div id="lobbyChallengePage" class="lobby-page hidden">
     <div class="card">
       <h3>每日挑戰</h3>
-      <p class="muted">每天一檔盲測題（中午 12 點換題），只比報酬率，不影響闖關資產。每日第一次成績會被記錄。</p>
       <div id="dailyInfo" class="run-info"></div>
       <button id="dailyBtn" class="primary-btn big" type="button">挑戰今日題目</button>
     </div>
@@ -310,9 +310,9 @@
 <div id="shopModal" class="modal hidden">
   <div class="modal-card">
     <h3>商店</h3>
-    <p class="muted small">營運模擬版：可用遊戲內芋圓幣體驗購買流程。正式上線後，真實付費會透過後端與金流驗證開通；虛擬幣不可兌換現金。</p>
+    <p class="muted small">營運模擬版：可用遊戲內啾吉幣體驗購買流程。正式上線後，真實付費會透過後端與金流驗證開通；虛擬幣不可兌換現金。</p>
     <div id="shopList"></div>
-    <button id="adRewardBtn" class="ghost-btn big" type="button">看獎勵廣告領 20 芋圓幣（模擬）</button>
+    <button id="adRewardBtn" class="ghost-btn big" type="button">看獎勵廣告領 20 啾吉幣（模擬）</button>
     <p id="shopMsg" class="trade-msg"></p>
     <button id="closeShopBtn" class="primary-btn" type="button">關閉</button>
   </div>
@@ -336,7 +336,7 @@
       <li>選一檔股票，按「開始交易」。K線會逐根出現，你只能看到已經發生的走勢。</li>
       <li>在每根K線收盤時決定買賣：按播放自動推進，或按「下一根」自己控制節奏。</li>
       <li>波段場只能做多；當沖場可以放空，13:30 收盤會強制平倉結算。</li>
-      <li>對決模式中，電腦高手和你操作同一段行情，結算比報酬率；贏了有額外芋圓幣與經驗值。</li>
+      <li>對決模式中，電腦高手和你操作同一段行情，結算比報酬率；贏了有額外啾吉幣與經驗值。</li>
       <li>盲測模式會隱藏股票名稱，結算才揭曉，適合練盤感。情境代碼相同，行情就相同，可以和朋友比同一場。</li>
     </ol>
     <p class="muted">費用規則：手續費 0.1425%（最低 20 元，VIP 再 5 折）；波段賣出證交稅 0.3%，當沖賣出 0.15%。漲跌停 ±10%。</p>
@@ -345,6 +345,6 @@
 </div>
 
 <footer class="footer">啾吉股海人生 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-<script src="app.js?v=20261211-74"></script>
+<script src="app.js?v=20261211-75"></script>
 </body>
 </html>

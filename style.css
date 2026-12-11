@@ -786,3 +786,20 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   #tradeScreen .trade-head h3 { font-size: 14px; }
   .brand h1 { font-size: 15px; }
 }
+
+/* ===== v7.4 大廳模式頁合併 + 任務列防重疊 ===== */
+.run-section { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+.run-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.run-head .field-label { margin: 0; flex: none; }
+#runSeg { display: flex; gap: 5px; flex: 1 1 auto; max-width: 280px; }
+#runSeg button { flex: 1; padding: 7px 6px; font-size: 13px; }
+.run-info { margin: 6px 0 0; padding: 6px 9px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duelSeg { grid-template-columns: repeat(4, 1fr); }
+#duelSeg button { padding: 6px 3px; font-size: 11.5px; white-space: nowrap; }
+.cash-fixed { font-size: 12.5px; }
+#missionList { grid-template-rows: none; grid-auto-rows: minmax(46px, 1fr); }
+.mission-row { flex-direction: row; align-items: center; gap: 6px; padding: 6px 8px; }
+.mission-row span { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.3; }
+.mission-row button { flex: none; }
+.pnl-cell { padding-right: 4px; }
+.pnl-main { flex: none; margin-right: 6px; }
