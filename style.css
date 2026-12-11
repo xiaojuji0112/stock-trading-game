@@ -1650,3 +1650,8 @@ main { height: auto !important; }
 .item-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 2px 0; }
 .item-bar-label { font-size: 11px; color: #8fa0c9; font-weight: 700; }
 .item-info { font-size: 12px; color: #ffe9a8; border: 1px solid rgba(245,197,66,.5); border-radius: 999px; padding: 2px 8px; }
+
+/* ===== v59 彈窗關閉鈕統一右上 ===== */
+.modal-card { position: relative; }
+.modal-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line, #334); background: rgba(255,255,255,.06); color: #dfe6ff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.modal-head { position: static; }

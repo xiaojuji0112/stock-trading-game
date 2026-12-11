@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="木吉股海">
-<link rel="stylesheet" href="style.css?v=20261211-214">
+<link rel="stylesheet" href="style.css?v=20261211-215">
 </head>
 <body>
 <header class="topbar">
@@ -286,7 +286,7 @@
   </div>
 <div id="achModal" class="modal hidden">
     <div class="modal-card">
-      <div class="modal-head"><h3>🏅 成就與稱號</h3><button id="achCloseBtn" class="ghost-btn small-btn" type="button">關閉</button></div>
+      <div class="modal-head"><h3>🏅 成就與稱號</h3><button id="achCloseBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
       <p id="achCount" class="muted small"></p>
       <div id="achList" class="ach-list"></div>
     </div>
@@ -308,22 +308,24 @@
 
   <div id="shopModal" class="modal hidden">
   <div class="modal-card">
+    <button id="closeShopBtn" class="modal-close" type="button" aria-label="關閉">✕</button>
     <h3>商店</h3>
     <div class="shop-balance">🪙 我的木吉幣：<strong id="shopCoins">0</strong></div>
     <p class="muted small">營運模擬版：可用遊戲內木吉幣體驗購買流程。正式上線後，真實付費會透過後端與金流驗證開通；虛擬幣不可兌換現金。</p>
     <div id="shopList"></div>
     <button id="adRewardBtn" class="ghost-btn big" type="button">看獎勵廣告領 20 木吉幣（模擬）</button>
     <p id="shopMsg" class="trade-msg"></p>
-    <button id="closeShopBtn" class="primary-btn" type="button">關閉</button>
+
   </div>
 </div>
 
 <!-- 戰績 Modal -->
 <div id="recordsModal" class="modal hidden">
   <div class="modal-card">
+    <button id="closeRecordsBtn" class="modal-close" type="button" aria-label="關閉">✕</button>
     <h3>我的戰績</h3>
     <div id="recordsList"></div>
-    <button id="closeRecordsBtn" class="primary-btn" type="button">關閉</button>
+
   </div>
 </div>
 
@@ -347,6 +349,6 @@
 
 <footer class="footer">木吉股海人生 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=20261211-214"></script>
+  <script src="app.js?v=20261211-215"></script>
 </body>
 </html>
