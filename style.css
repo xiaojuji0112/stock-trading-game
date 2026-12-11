@@ -1244,3 +1244,9 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none !important; }
   #missionList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: stretch; }
 }
 body:has(#resultScreen:not(.hidden)) .footer { display: block !important; }
+
+/* ===== v20.1 交易畫面防橫向溢出 ===== */
+#tradeScreen, #tradeScreen .trade-layout, #tradeScreen .chart-card, #tradeScreen .side-col { max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
+.pnl-strip, .pnl-strip > *, .margin-row, .margin-row > * { min-width: 0; }
+.pnl-strip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-head, .bar-info { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
