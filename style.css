@@ -1620,3 +1620,24 @@ main { height: auto !important; }
 /* ===== v50 場次按鈕進入標示 ===== */
 .mode-cta { display: inline-block; margin-top: 4px; background: linear-gradient(90deg,#f5c542,#ffd970); color: #1a1405; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 3px 12px; animation: ctaPulse 1.6s ease-in-out infinite; }
 @keyframes ctaPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* ===== v51 商店新品 ===== */
+.gold-frame { border: 1.5px solid #f5c542 !important; box-shadow: 0 0 8px rgba(245,197,66,.55); border-radius: 999px; padding: 1px 8px; }
+
+/* ===== v52 指定股票 ===== */
+.pick-stock { display: flex; flex-direction: column; gap: 4px; }
+.pick-toggle { font-size: 12.5px; color: #aebadd; display: flex; align-items: center; gap: 6px; }
+#pickStockInput { background: #101830; border: 1px solid #2a3a63; color: #e6ecfa; border-radius: 8px; padding: 7px 10px; font-size: 13px; width: 100%; box-sizing: border-box; }
+
+/* ===== v52b 大廳列數修正 ===== */
+@media (max-width: 1023px) {
+  #lobbyScreen:not(.hidden) { grid-template-rows: auto auto auto auto 1fr auto !important; }
+  #lobbyScreen:not(.hidden) > .player-card { grid-row: 1; }
+  #lobbyScreen:not(.hidden) > .mode-tabs { grid-row: 2; }
+  #lobbyScreen:not(.hidden) > .pick-stock { grid-row: 3; }
+  #lobbyScreen:not(.hidden) > .career-card { grid-row: 4; }
+  #lobbyScreen:not(.hidden) > .lobby-scroll { grid-row: 5; }
+  #lobbyScreen:not(.hidden) > .bottom-nav { grid-row: 6; }
+  #lobbyScreen.page-challenge > .lobby-scroll { grid-row: 1 / 6; }
+  #lobbyScreen.page-challenge > .pick-stock { display: none; }
+}

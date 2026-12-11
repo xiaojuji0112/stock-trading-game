@@ -2106,7 +2106,11 @@ const SHOP_ITEMS = [
   { id: "noads", name: "去廣告", priceTwd: 79, coins: 250, desc: "永久移除廣告，獎勵改為每日直接領取" },
   { id: "lifesave", name: "免死金牌", priceTwd: 149, coins: 200, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
   { id: "analysis", name: "進階分析包", priceTwd: 99, coins: 300, desc: "K線下方顯示強弱指標與籌碼提示" },
-  { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線走勢（一次性）" }
+  { id: "foresight", name: "遮天蔽日", priceTwd: 199, coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
+  { id: "swapstock", name: "換股券", priceTwd: 49, coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
+  { id: "xpboost", name: "經驗加倍卡", priceTwd: 59, coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
+  { id: "dailyretry", name: "每日挑戰重玩券", priceTwd: 39, coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
+  { id: "goldframe", name: "金色頭像框", priceTwd: 129, coins: 500, desc: "永久造型：名字旁金色發光框，排行榜也看得到" }
 ];
 
 const MISSIONS = [
@@ -2495,7 +2499,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
+      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + r.avatar + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + (r.guest ? ' <span class="board-demo">遊客</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmt(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -2690,6 +2694,12 @@ function startSession(mode) {
   if (mode) lobbyMode = mode;
   const list = currentStocks();
   let stock = list[Math.floor(Math.random() * list.length)];
+  const pickT = el("pickStockToggle"), pickI = el("pickStockInput");
+  if (pickT && pickT.checked && pickI && pickI.value.trim()) {
+    const q = pickI.value.trim();
+    const found = list.find(s => String(s.id) === q || s.name === q || (s.id + " " + s.name) === q);
+    if (found) stock = found;
+  }
   if (list.length > 1 && stock.id === save.lastStockId) stock = list[(list.indexOf(stock) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length];
   save.lastStockId = stock.id;
   persist();
@@ -2919,6 +2929,11 @@ function myTrade(side) {
     if (side === "marginBuy") save.stats.marginTrades = (save.stats.marginTrades || 0) + 1;
     if (side === "short") save.stats.shortTrades = (save.stats.shortTrades || 0) + 1;
     if (limitState()) save.stats.limitTrades = (save.stats.limitTrades || 0) + 1;
+    if (S.stock.id === "2330" || S.stock.id === 2330) save.stats.tsmcTrades = (save.stats.tsmcTrades || 0) + 1;
+    if (curPrice() >= 1000) save.stats.highPriceTrades = (save.stats.highPriceTrades || 0) + 1;
+    if (S.stock.sector && (S.stock.sector.includes("半導體") || S.stock.sector.includes("電子"))) save.stats.techTrades = (save.stats.techTrades || 0) + 1;
+    if (S.stock.sector && S.stock.sector.includes("金融")) save.stats.finTrades = (save.stats.finTrades || 0) + 1;
+    if (S.stock.sector && S.stock.sector.includes("航運")) save.stats.shipTrades = (save.stats.shipTrades || 0) + 1;
   }
   renderTrade();
 }
@@ -3027,7 +3042,7 @@ function finishSession() {
   let dailyNote = "";
   if (S.isDaily) {
     const key = dailyKey();
-    if (save.daily.date !== key || save.daily.ret === null) {
+    if (save.daily.date !== key || save.daily.ret === null || meRet > save.daily.ret) {
       save.daily = { date: key, ret: meRet };
       dailyNote = "每日挑戰成績已記錄：" + pct(meRet) + "（" + key + " 題目）。";
     } else {
@@ -3040,11 +3055,15 @@ function finishSession() {
   if (meRet >= 0.3) save.stats.sCount = (save.stats.sCount || 0) + 1;
   if (meRet >= 0.15) save.stats.aCount = (save.stats.aCount || 0) + 1;
   if (meRet >= 1) save.stats.bigWin = (save.stats.bigWin || 0) + 1;
+  const hadCrash = S.bars.slice(S.startIdx, S.idx + 1).some((b, i, arr) => i > 0 && (b.c / arr[i - 1].c - 1) <= -0.08);
+  if (hadCrash && meRet > 0) save.stats.crashSurvive = (save.stats.crashSurvive || 0) + 1;
+  if (hadCrash) save.stats.crashSeen = (save.stats.crashSeen || 0) + 1;
   if (S.isDaily) { save.stats.dailyPlays = (save.stats.dailyPlays || 0) + 1; if (meRet > 0) save.stats.dailyWins = (save.stats.dailyWins || 0) + 1; }
   if ((save.stats.winStreak || 0) > (save.stats.bestStreak || 0)) save.stats.bestStreak = save.stats.winStreak;
   checkAchievements();
   S._extraNotes = [runNote, dailyNote, S.me.interestPaid > 0 ? "本場融資利息與借券費合計 " + fmt(S.me.interestPaid) + "。" : ""].filter(Boolean);
   if (save.entitlements.pass) { xp *= 2; }
+  if ((save.xpBoostLeft || 0) > 0) { xp *= 2; save.xpBoostLeft--; S._extraNotes.push("經驗加倍卡生效（剩 " + save.xpBoostLeft + " 場）。"); }
   save.coins += coins;
   save.xp += xp;
   if (S.mode === "swing") {
@@ -3486,7 +3505,17 @@ const ACHIEVEMENTS = [
   { id:"play300", icon:"🏛️", name:"股海元老", title:"股海元老", desc:"完成 300 場對局", coins:500, test:s=>(s.swingPlayed+s.dayPlayed)>=300 },
   { id:"rich_coins", icon:"🪙", name:"木吉富翁", title:"木吉富翁", desc:"持有木吉幣 1000 枚", coins:0, test:(s,sv)=>sv.coins>=1000 },
   { id:"allround", icon:"🌈", name:"全能操盤手", title:"全能操盤手", desc:"波段與當沖各完成 20 場", coins:200, test:s=>s.swingPlayed>=20&&s.dayPlayed>=20 },
-  { id:"legend", icon:"👑", name:"木吉傳奇", title:"木吉傳奇", desc:"解鎖其他 30 個成就", coins:1000, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=30 }
+  { id:"legend", icon:"👑", name:"木吉傳奇", title:"木吉傳奇", desc:"解鎖其他 30 個成就", coins:1000, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=30 },
+  { id:"tsmc1", icon:"🏭", name:"護國神山股東", title:"護國神山股東", desc:"交易台積電（2330）1 次", coins:60, test:s=>(s.tsmcTrades||0)>=1 },
+  { id:"tsmc10", icon:"⛰️", name:"神山常客", title:"神山常客", desc:"交易台積電 10 次", coins:150, test:s=>(s.tsmcTrades||0)>=10 },
+  { id:"highprice", icon:"💎", name:"千金股獵人", title:"千金股獵人", desc:"交易股價 1000 元以上股票 1 次", coins:80, test:s=>(s.highPriceTrades||0)>=1 },
+  { id:"ai_trend", icon:"🤖", name:"AI 浪潮", title:"AI 浪潮玩家", desc:"交易半導體/電子股 20 次", coins:120, test:s=>(s.techTrades||0)>=20 },
+  { id:"fin_king", icon:"🏦", name:"金融股大戶", title:"金融股大戶", desc:"交易金融股 20 次", coins:120, test:s=>(s.finTrades||0)>=20 },
+  { id:"ship_king", icon:"🚢", name:"航運王", title:"航運王", desc:"交易航運股 20 次", coins:120, test:s=>(s.shipTrades||0)>=20 },
+  { id:"crash_seen", icon:"📉", name:"見證崩盤", title:"崩盤見證者", desc:"經歷單日跌幅 8% 以上的場次", coins:60, test:s=>(s.crashSeen||0)>=1 },
+  { id:"crash_survive", icon:"🦾", name:"崩盤倖存者", title:"崩盤倖存者", desc:"崩盤場次仍獲利結算", coins:200, test:s=>(s.crashSurvive||0)>=1 },
+  { id:"limit_hunter2", icon:"🚀", name:"漲停敢死隊", title:"漲停敢死隊", desc:"漲跌停成交 25 次", coins:250, test:s=>s.limitTrades>=25 },
+  { id:"night_owl", icon:"🦉", name:"夜貓操盤手", title:"夜貓操盤手", desc:"完成 200 場對局", coins:300, test:s=>(s.swingPlayed+s.dayPlayed)>=200 }
 ];
 function achTitle() {
   if (!save || !save.titleId) return "";
@@ -3565,10 +3594,23 @@ function togglePlay() {
   }, interval / playSpeed);
 }
 
+function useSwapStock() {
+  if (!S || S.finished || S.isDaily) return;
+  if (S.me.qty !== 0 || (S.markers && S.markers.length)) { el("tradeMsg").textContent = "已開始交易，無法換股。"; return; }
+  if ((save.entitlements.swapstock || 0) <= 0) { el("tradeMsg").textContent = "沒有換股券，先到商店購買。"; return; }
+  save.entitlements.swapstock--; persist();
+  startSession(S.mode);
+  el("tradeMsg").textContent = "已使用換股券，換一檔新股票。";
+}
 function useForesight() {
   if (!S || S.finished) return;
   if ((save.entitlements.foresight || 0) <= 0) { el("tradeMsg").textContent = "沒有遮天蔽日，先到商店購買。"; return; }
   if (S.idx >= S.bars.length - 1) { el("tradeMsg").textContent = "已是最後一根，無法預知。"; return; }
+  if (S.foresightUsed) { el("tradeMsg").textContent = "遮天蔽日每場限用 1 次。"; return; }
+  const today = new Date().toISOString().slice(0, 10);
+  if (save.foresightDate !== today) { save.foresightDate = today; save.foresightToday = 0; }
+  if ((save.foresightToday || 0) >= 3) { el("tradeMsg").textContent = "遮天蔽日每日上限 3 次，明天再用。"; return; }
+  S.foresightUsed = true; save.foresightToday = (save.foresightToday || 0) + 1;
   save.entitlements.foresight--;
   S.foresightUntil = Math.min(S.bars.length - 1, S.idx + 10); save.stats.foresightUses = (save.stats.foresightUses || 0) + 1;
   persist();
@@ -3582,6 +3624,7 @@ function updateForesightBtn() {
   const n = save.entitlements.foresight || 0;
   b.textContent = "🔮 遮天蔽日" + (n ? "（" + n + "）" : "");
   b.classList.toggle("hidden", n <= 0 && !(S && S.foresightUntil > S.idx));
+  const sw = el("swapBtn"); if (sw) sw.classList.toggle("hidden", !S || S.isDaily || (save.entitlements.swapstock || 0) <= 0 || S.me.qty !== 0 || (S.markers && S.markers.length > 0));
 }
 
 /* ---------- 商店與戰績 ---------- */
@@ -3698,7 +3741,14 @@ function bindEvents() {
     });
   });
 
-  el("dailyBtn").addEventListener("click", () => { pendingDaily = true; startSession("swing"); });
+  el("dailyBtn").addEventListener("click", () => {
+    const ds = dailySetup();
+    if (save.daily.date === ds.key && save.daily.ret !== null) {
+      if ((save.entitlements.dailyretry || 0) > 0) { save.entitlements.dailyretry--; persist(); }
+      else { el("lobbyMsg").textContent = "今日挑戰已完成，明天中午換新題（或到商店買重玩券）。"; return; }
+    }
+    pendingDaily = true; startSession("swing");
+  });
   segBind("speedSeg", "speed", v => {
     playSpeed = parseInt(v, 10);
     if (playTimer) { stopPlay(); togglePlay(); }
@@ -3728,6 +3778,7 @@ function bindEvents() {
     updateEstimate();
   });
   const fb = el("foresightBtn"); if (fb) fb.addEventListener("click", useForesight);
+  const swb = el("swapBtn"); if (swb) swb.addEventListener("click", useSwapStock);
   el("buyBtn").addEventListener("click", () => {
     if (!S) return;
     if (S.me.qty < 0) myTrade("cover");
@@ -3819,6 +3870,12 @@ function bindEvents() {
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("switchAcctBtn") && el("switchAcctBtn").addEventListener("click", () => { stopPlay(); show("createScreen"); });
+  const pt = el("pickStockToggle");
+  if (pt) {
+    const dl = el("stockList");
+    if (dl && !dl.children.length) dl.innerHTML = TW_STOCKS.map(s => '<option value="' + s.id + ' ' + s.name + '">').join("");
+    pt.addEventListener("change", () => el("pickStockInput").classList.toggle("hidden", !pt.checked));
+  }
   document.querySelectorAll(".board-tab").forEach(b => b.addEventListener("click", () => {
     window.__boardMode = b.dataset.board;
     document.querySelectorAll(".board-tab").forEach(x => x.classList.toggle("active", x === b));

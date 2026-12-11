@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="木吉股海">
-<link rel="stylesheet" href="style.css?v=20261211-204">
+<link rel="stylesheet" href="style.css?v=20261211-208">
 </head>
 <body>
 <header class="topbar">
@@ -101,7 +101,11 @@
       <button id="modeSwingBtn" class="mode-tab active" type="button">波段場<span>6 個月日K · 隨機股票</span><span class="mode-cta">▶ 點擊直接進入操盤</span></button>
       <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K · 隨機股票</span><span class="mode-cta">▶ 點擊直接進入操盤</span></button>
     </div>
-    <p class="assign-note">點場次直接開始，股票由系統從台股股票庫隨機指派。</p>
+    <div class="pick-stock">
+      <label class="pick-toggle"><input type="checkbox" id="pickStockToggle"> 指定股票（不勾選則隨機指派）</label>
+      <input id="pickStockInput" list="stockList" placeholder="輸入代號或名稱，如 2330 / 台積電" class="hidden">
+      <datalist id="stockList"></datalist>
+    </div>
 
     <div class="card career-card">
       <div id="runInfo" class="run-info"></div>
@@ -178,6 +182,7 @@
             <button id="zoomInBtn" class="ghost-btn small-btn" type="button" title="放大 K 線">🔍＋</button>
             <button id="zoomResetBtn" class="ghost-btn small-btn" type="button" title="還原全圖">⟲ 全圖</button>
             <button id="foresightBtn" type="button" class="foresight-btn hidden">🔮 遮天蔽日</button>
+            <button id="swapBtn" type="button" class="foresight-btn hidden">🔄 換股</button>
           <label class="check-row"><input id="volToggle" type="checkbox" checked> 成交量</label>
           <label class="check-row"><input id="macdToggle" type="checkbox" checked> MACD</label>
           <span id="barInfo" class="bar-info">點K線看開高低收</span>
@@ -337,6 +342,6 @@
 
 <footer class="footer">木吉股海人生 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=20261211-204"></script>
+  <script src="app.js?v=20261211-208"></script>
 </body>
 </html>
