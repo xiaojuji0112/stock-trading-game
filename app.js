@@ -3855,7 +3855,7 @@ function renderTrade() {
   const price = curPrice();
   const baseRef = S.mode === "swing" ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
-  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·無漲跌幅限制）" : "");
+  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·單日漲跌幅±50%）" : "");
   el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : "當沖場 · 5分K") +
     " · " + progressLabel();
   el("tradePrice").textContent = fmtPrice(price);
