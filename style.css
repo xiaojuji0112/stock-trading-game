@@ -1041,3 +1041,9 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #lobbyChallengePage .card { padding: 10px 12px; }
   #lobbyChallengePage h3 { margin: 0 0 6px; font-size: 15px; }
 }
+
+/* ===== v12.3 融資資訊行防截斷 ===== */
+@media (max-width: 980px) {
+  .margin-row .estimate, #tradeEstimate { font-size: 11.5px; }
+  #repayBtn { padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+}
