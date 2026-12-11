@@ -1356,3 +1356,23 @@ main { width: 100%; box-sizing: border-box; }
   #createScreen .avatar-grid button { font-size: 15px; }
   #createScreen input[type="text"] { padding: 6px 10px; }
 }
+
+/* ===== v22.4 桌面矮視窗創角壓縮 ===== */
+@media (min-width: 981px) {
+  #createScreen .card { display: flex; flex-direction: column; }
+  #continueBtn { order: 7; }
+  #createScreen .auth-box { order: 8; }
+  #createError { order: 9; }
+}
+@media (min-width: 981px) and (max-height: 920px) {
+  #createScreen .card { padding: 12px 16px; gap: 2px; }
+  #createScreen h2 { font-size: 16px; margin: 0 0 2px; }
+  #createScreen .card > .muted { display: none; }
+  #createScreen label { margin: 3px 0 2px; font-size: 12px; }
+  #createScreen input[type="text"], #createScreen .auth-box input { padding: 5px 10px; margin-bottom: 4px; }
+  #createScreen .avatar-grid { gap: 3px; }
+  #createScreen .avatar-grid button { font-size: 15px; padding: 1px 0; max-height: 34px; }
+  #createScreen .primary-btn.big { padding: 6px; font-size: 15px; }
+  #createScreen .auth-btns button { padding: 6px; }
+  #createScreen .auth-box { margin-top: 4px; }
+}
