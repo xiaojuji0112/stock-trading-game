@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芋圓股市大亨｜股市交易遊戲</title>
+<meta name="description" content="創建你的交易員角色，用虛擬資金操作台股風格的股市交易遊戲，挑戰 60 天成為股市大亨。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">芋</div>
+    <div>
+      <h1>芋圓股市大亨</h1>
+      <p>虛擬股市交易遊戲 · 60 天賽季挑戰</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="helpBtn" class="ghost-btn" type="button">玩法說明</button>
+    <button id="resetBtn" class="ghost-btn danger" type="button">重新創建角色</button>
+  </div>
+</header>
+
+<main>
+  <!-- 角色創建畫面 -->
+  <section id="createScreen" class="create-screen">
+    <div class="create-card">
+      <h2>創建你的交易員角色</h2>
+      <p class="muted">每位玩家進來都要先創建角色，拿到虛擬資金後就能開始買賣股票。進度會保存在你自己的瀏覽器裡。</p>
+
+      <label class="field-label" for="playerName">角色名稱</label>
+      <input id="playerName" type="text" maxlength="12" placeholder="例如：小芋圓、股神 Huang">
+
+      <div class="field-label">選擇頭像</div>
+      <div id="avatarGrid" class="avatar-grid"></div>
+
+      <div class="field-label">選擇操作風格</div>
+      <div id="styleGrid" class="style-grid"></div>
+
+      <button id="startGameBtn" class="primary-btn big" type="button">創建角色，開始交易</button>
+      <button id="continueBtn" class="ghost-btn big hidden" type="button">繼續上次的遊戲</button>
+      <p id="createError" class="error"></p>
+    </div>
+
+    <div class="create-side">
+      <h3>遊戲目標</h3>
+      <ul>
+        <li>賽季共 <strong>60 個交易日</strong>，從虛擬資金出發，盡量提高總資產。</li>
+        <li>每天市場會漲跌，還會出現財報、AI 熱潮、升息等新聞事件。</li>
+        <li>擊敗 5 位電腦交易員，登上排行榜第一名。</li>
+        <li>完成任務可以升級稱號，從「新手投資人」一路到「股市大亨」。</li>
+      </ul>
+      <h3>交易規則（仿台股擬真設計）</h3>
+      <ul>
+        <li>交易時段 09:00-13:30，可盤中每 30 分鐘推進，或直接收盤到下一天。</li>
+        <li>買進手續費 0.1425%，賣出另加證交稅 0.3%（依風格與 VIP 有優惠）。</li>
+        <li>單日漲跌幅上限 ±10%、台股跳動單位、大單滑價、注意股波動放大。</li>
+        <li>支援市價單、限價單、停損/突破單；進取型可融資，維持率不足會被強制賣股。</li>
+        <li>每 15 天發放股息、每 20 天公布財報，新聞會影響特定產業。</li>
+        <li>這是教育娛樂遊戲，所有公司與價格皆為虛構，不構成投資建議。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 交易畫面 -->
+  <section id="gameScreen" class="game-screen hidden">
+    <div class="stats-bar">
+      <div class="player-chip">
+        <span id="playerAvatar" class="player-avatar">🐂</span>
+        <div>
+          <div id="playerNameLabel" class="player-name">玩家</div>
+          <div id="playerTitle" class="player-title">新手投資人</div>
+        </div>
+      </div>
+      <div class="stat"><span>交易日 / 時間</span><strong id="statDay">1 / 60 · 09:00</strong></div>
+      <div class="stat"><span>總資產</span><strong id="statNetWorth">$1,000,000</strong></div>
+      <div class="stat"><span>現金</span><strong id="statCash">$1,000,000</strong></div>
+      <div class="stat"><span>報酬率</span><strong id="statReturn">0.00%</strong></div>
+      <div class="stat"><span>排名</span><strong id="statRank">-</strong></div>
+      <div class="stat"><span>芋圓幣</span><strong id="statCoins">100</strong></div>
+      <div class="day-controls">
+        <button id="nextTickBtn" class="primary-btn" type="button">盤中推進 30 分鐘</button>
+        <button id="nextDayBtn" class="ghost-btn" type="button">收盤到下一天 ▶</button>
+        <button id="autoBtn" class="ghost-btn" type="button">自動推進：關</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel market-panel">
+        <h3>市場行情</h3>
+        <div id="stockList" class="stock-list"></div>
+        <h3 class="mt">今日新聞</h3>
+        <div id="newsBox" class="news-box">市場開盤，祝你交易順利。</div>
+        <h3 class="mt">事件日曆</h3>
+        <div id="calendarBox" class="news-box"></div>
+        <h3 class="mt">賽季通行證</h3>
+        <div id="passBox" class="news-box"></div>
+      </aside>
+
+      <section class="panel trade-panel">
+        <div class="stock-head">
+          <div>
+            <h3 id="selectedName">芋圓半導體</h3>
+            <p id="selectedMeta" class="muted">YUAN · AI 晶片</p>
+          </div>
+          <div class="price-box">
+            <div id="selectedPrice" class="big-price">1120.00</div>
+            <div id="selectedChange" class="change">0.00%</div>
+          </div>
+        </div>
+        <canvas id="chart" width="720" height="260"></canvas>
+
+        <div class="trade-box">
+          <div class="order-row">
+            <div>
+              <label for="orderType">委託類型</label>
+              <select id="orderType">
+                <option value="market">市價單（立即成交）</option>
+                <option value="limit">限價單（到價才成交）</option>
+                <option value="stop">停損/突破單（觸價成交）</option>
+              </select>
+            </div>
+            <div>
+              <label for="limitPrice">委託價格</label>
+              <input id="limitPrice" type="number" min="0" step="0.01" placeholder="限價/停損才填">
+            </div>
+          </div>
+          <label for="qtyInput">股數</label>
+          <input id="qtyInput" type="number" min="1" step="1" value="100">
+          <div class="quick-qty">
+            <button type="button" data-qty="100">100 股</button>
+            <button type="button" data-qty="1000">1 張 (1000)</button>
+            <button type="button" data-qty="5000">5 張</button>
+            <button type="button" id="maxBuyBtn">買到滿</button>
+          </div>
+          <div id="tradeEstimate" class="muted small"></div>
+          <div class="trade-actions">
+            <button id="buyBtn" class="buy-btn" type="button">買進</button>
+            <button id="sellBtn" class="sell-btn" type="button">賣出</button>
+            <button id="sellAllBtn" class="ghost-btn" type="button">全部賣出</button>
+          </div>
+          <p id="tradeMsg" class="trade-msg"></p>
+          <h3 class="mt">未成交委託</h3>
+          <div id="pendingList"></div>
+          <label class="check-row"><input id="maToggle" type="checkbox" checked> 顯示均線 MA5 / MA20（進階分析）</label>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="tabs">
+          <button type="button" class="tab active" data-tab="portfolioTab">我的持股</button>
+          <button type="button" class="tab" data-tab="rankTab">排行榜</button>
+          <button type="button" class="tab" data-tab="shopTab">商店</button>
+          <button type="button" class="tab" data-tab="logTab">交易紀錄</button>
+        </div>
+        <div id="portfolioTab" class="tab-page">
+          <div id="portfolioList"></div>
+          <h3 class="mt">任務</h3>
+          <div id="missionList"></div>
+        </div>
+        <div id="rankTab" class="tab-page hidden">
+          <div id="rankList"></div>
+        </div>
+        <div id="shopTab" class="tab-page hidden">
+          <p class="muted small">商店目前為營運模擬版：可用遊戲內芋圓幣體驗購買流程。正式上線後，真實付費會透過後端與金流驗證開通，虛擬幣不可兌換現金。</p>
+          <div id="shopList"></div>
+          <button id="adRewardBtn" class="ghost-btn big" type="button">看獎勵廣告領 20 芋圓幣（模擬）</button>
+          <p id="shopMsg" class="trade-msg"></p>
+        </div>
+        <div id="logTab" class="tab-page hidden">
+          <div id="logList"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 結算畫面 -->
+  <section id="endScreen" class="create-screen hidden">
+    <div class="create-card center">
+      <h2>賽季結束</h2>
+      <div id="endAvatar" class="end-avatar">🐂</div>
+      <p id="endSummary"></p>
+      <div id="endRankList"></div>
+      <button id="continueEndlessBtn" class="primary-btn big" type="button">繼續無限模式</button>
+      <button id="newSeasonBtn" class="ghost-btn big" type="button">用同角色開新賽季</button>
+    </div>
+  </section>
+</main>
+
+<div id="helpModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>玩法說明</h3>
+    <ol>
+      <li>先創建角色：輸入名稱、選頭像與操作風格。</li>
+      <li>在左側市場行情點選股票，看中間走勢圖與 MA5/MA20 均線。</li>
+      <li>選擇委託類型：市價單立即成交；限價單等價格到你的價位；停損單在跌破價格時自動賣出保護資金。</li>
+      <li>輸入股數後買進或賣出，1 張 = 1000 股。大額交易會有滑價，越冷門的股票滑價越大。</li>
+      <li>按「盤中推進 30 分鐘」看盤中變化，或「收盤到下一天」快速推進。股息、財報、新聞與注意股都會影響股價。</li>
+      <li>完成任務賺芋圓幣，在商店開通 VIP、賽季通行證與進階分析。60 天後結算排名。</li>
+    </ol>
+    <p class="muted">小提醒：不要把全部資金押在同一檔。進取型可以使用融資，但每天收利息，維持率不足會被強制賣股。先用停損單保護自己，再談獲利。</p>
+    <button id="closeHelpBtn" class="primary-btn" type="button">知道了</button>
+  </div>
+</div>
+
+<footer class="footer">芋圓股市大亨 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
+<script src="app.js"></script>
+</body>
+</html>
