@@ -1453,3 +1453,7 @@ main { width: 100%; box-sizing: border-box; }
   .big-actions .big-btn { height: 44px; }
   .qty-row button, .qty-row input { height: 36px; }
 }
+
+/* ===== v26.1 圖表控制列防折行 ===== */
+.chart-toggles button { white-space: nowrap; }
+#barInfo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
