@@ -1331,3 +1331,12 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .brand-mascot { height: 44px; width: auto; }
 .grade-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .result-mascot { height: 64px; width: auto; }
+
+.result-card { position: relative; }
+.confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.confetti-piece { position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 2px; opacity: 0; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(560px) rotate(540deg); } }
+.grade-pop { animation: gradePop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes gradePop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+.mascot-bounce { animation: mascotBounce .6s ease 2; }
+@keyframes mascotBounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }

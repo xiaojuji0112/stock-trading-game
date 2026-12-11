@@ -4087,6 +4087,38 @@ function drawReview() {
   const logs = S.log.slice().reverse().filter(t => t.includes("股 @") || t.includes("平倉") || t.includes("強制"));
   el("tradeList").innerHTML = logs.length ? "<h4>交易明細</h4>" + logs.map(t => "<div class=\"trade-row\">" + t + "</div>").join("") : "<p class=\"muted\">本場沒有交易紀錄</p>";
 }
+
+function celebrate(meRet) {
+  const card = document.querySelector("#resultScreen .result-card");
+  if (!card) return;
+  const old = card.querySelector(".confetti-layer"); if (old) old.remove();
+  if (meRet <= 0) return;
+  const layer = document.createElement("div"); layer.className = "confetti-layer";
+  const colors = ["#f5c542", "#ff5a5a", "#2ecc71", "#6ee7ff", "#ffd166"];
+  const n = meRet >= 0.15 ? 60 : 30;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("span");
+    p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.4) + "s";
+    p.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
+    p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    layer.appendChild(p);
+  }
+  card.appendChild(layer);
+  setTimeout(() => layer.remove(), 3200);
+}
+function countUp(elx, target, dur) {
+  const t0 = performance.now();
+  function frame(t) {
+    const k = Math.min(1, (t - t0) / dur);
+    const v = target * (1 - Math.pow(1 - k, 3));
+    elx.innerHTML = "本場損益 <strong class=\"" + (target >= 0 ? "up" : "down") + "\">" + (v >= 0 ? "+" : "") + fmt(Math.round(v)) + "</strong>（" + pct(target / S.startCash) + "）";
+    if (k < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 function renderResult(meRet, coins, xp) {
   show("resultScreen");
   const eq = equityOf(S.me, curPrice());
@@ -4103,7 +4135,10 @@ function renderResult(meRet, coins, xp) {
     (S._extraNotes && S._extraNotes.length ? "<br>" + S._extraNotes.join("<br>") : "");
   el("resultMsg").textContent = "";
   const pnlAmt2 = eq - S.startCash;
-  el("resultPnl").innerHTML = "本場損益 <strong class=\"" + (pnlAmt2 >= 0 ? "up" : "down") + "\">" + (pnlAmt2 >= 0 ? "+" : "") + fmt(pnlAmt2) + "</strong>（" + pct(meRet) + "）";
+  countUp(el("resultPnl"), pnlAmt2, 700);
+  celebrate(meRet);
+  const gEl = el("resultGrade"); gEl.classList.remove("grade-pop"); void gEl.offsetWidth; gEl.classList.add("grade-pop");
+  const mEl = el("resultMascot"); mEl.classList.remove("mascot-bounce"); void mEl.offsetWidth; if (meRet > 0) mEl.classList.add("mascot-bounce");
   drawEquity();
   drawReview();
 }
