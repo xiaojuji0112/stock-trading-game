@@ -999,7 +999,7 @@ function startSession(mode) {
   el("eventBox").textContent = "";
   el("eventBox").classList.add("hidden");
   el("tradeMsg").textContent = "";
-  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K") + "，情境代碼 " + S.seedLabel);
+  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K"));
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
 }
@@ -1885,7 +1885,7 @@ function bindEvents() {
     const text = "我在《啾吉股海人生》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       (S.opp ? "，對決 " + S.oppCfg.name + (meRet > equityOf(S.opp, curPrice()) / S.startCash - 1 ? " 獲勝！" : " 惜敗") : "") +
-      "。情境代碼 " + S.seedLabel + "，來挑戰同一段行情：https://yuum1bb.github.io/stock-trading-game/";
+      "來挑戰同一段行情：https://yuum1bb.github.io/stock-trading-game/";
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(() => { el("resultMsg").textContent = "戰績已複製，貼到 LINE 或社群就能分享。"; });
     } else el("resultMsg").textContent = text;
