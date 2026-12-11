@@ -3260,7 +3260,8 @@ function makeWav(notes) {
     for (let i = 0; i < cnt && start + i < len; i++) {
       const tt = i / sr;
       let s;
-      if (n.type === "square") s = Math.sign(Math.sin(2 * Math.PI * n.f * tt)) * 0.6;
+      if (n.type === "bell") s = Math.sin(2 * Math.PI * n.f * tt) + 0.45 * Math.sin(2 * Math.PI * n.f * 2.76 * tt) * Math.exp(-6 * tt / n.d) + 0.2 * Math.sin(2 * Math.PI * n.f * 5.4 * tt) * Math.exp(-10 * tt / n.d);
+      else if (n.type === "square") s = Math.sign(Math.sin(2 * Math.PI * n.f * tt)) * 0.6;
       else if (n.type === "saw") s = 2 * ((n.f * tt) % 1) - 1;
       else s = Math.sin(2 * Math.PI * n.f * tt);
       const env = Math.min(1, i / (sr * 0.008)) * Math.exp(-3 * tt / n.d);
@@ -3280,8 +3281,8 @@ function makeWav(notes) {
   return "data:audio/wav;base64," + btoa(bin);
 }
 const SOUNDS = {
-  buy: makeWav([{ f: 1318, t: 0, d: 0.09, type: "square", v: 0.35 }, { f: 1760, t: 0.07, d: 0.16, type: "square", v: 0.35 }]),
-  sell: makeWav([{ f: 1760, t: 0, d: 0.09, type: "square", v: 0.35 }, { f: 1318, t: 0.07, d: 0.16, type: "square", v: 0.35 }]),
+  buy: makeWav([{ f: 1568, t: 0, d: 0.35, type: "bell", v: 0.55 }]),
+  sell: makeWav([{ f: 1175, t: 0, d: 0.35, type: "bell", v: 0.55 }]),
   error: makeWav([{ f: 220, t: 0, d: 0.18, type: "saw", v: 0.4 }]),
   tick: makeWav([{ f: 880, t: 0, d: 0.05, v: 0.25 }]),
   win: makeWav([{ f: 1046, t: 0, d: 0.12, v: 0.5 }, { f: 1318, t: 0.1, d: 0.12, v: 0.5 }, { f: 1568, t: 0.2, d: 0.22, v: 0.5 }]),
