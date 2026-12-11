@@ -2526,14 +2526,15 @@ function renderLobby() {
   renderLeaderboard();
   el("statCapital").textContent = fmtWan(save.run.capital);
   const run = save.run;
-  const winRate = save.stats.plays ? Math.round((save.stats.wins || 0) / save.stats.plays * 100) : 0;
+  const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0);
+  const winRate = totalPlays && save.records ? Math.round(save.records.filter(r => r.ret > 0).length / Math.max(1, save.records.length) * 100) : 0;
   el("runInfo").innerHTML = run.finished
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
     : '<span class="ri-main">個人資產 <strong>' + fmt(run.capital) + '</strong> · 最高 ' + fmt(run.best) + '</span>'
       + '<span class="ri-grid">'
       + '<span class="ri-stat"><em>個人資產</em><b>' + fmt(run.capital) + '</b></span>'
       + '<span class="ri-stat"><em>歷史最高</em><b>' + fmt(run.best) + '</b></span>'
-      + '<span class="ri-stat"><em>總場次</em><b>' + (save.stats.plays || 0) + '</b></span>'
+      + '<span class="ri-stat"><em>總場次</em><b>' + totalPlays + '</b></span>'
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
       + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
