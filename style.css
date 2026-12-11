@@ -1035,7 +1035,7 @@ main { width: 100%; box-sizing: border-box; }
 #resultScreen .result-card > canvas { flex: none; }
 
 /* ===== v24 排行榜前三名名字框 ===== */
-.board-row.rank-1, .board-row.rank-2, .board-row.rank-3 { border-radius: 10px; padding: 6px 8px; margin: 2px -4px; }
+.board-row.rank-1, .board-row.rank-2, .board-row.rank-3 { border-radius: 10px; padding: 6px 8px; margin: 2px 0; box-sizing: border-box; }
 .board-row.rank-1 { background: linear-gradient(90deg, rgba(245,197,66,.22), rgba(245,197,66,.06)); border: 1px solid #f5c542; box-shadow: 0 0 10px rgba(245,197,66,.35); }
 .board-row.rank-2 { background: linear-gradient(90deg, rgba(200,210,225,.20), rgba(200,210,225,.05)); border: 1px solid #c8d2e1; }
 .board-row.rank-3 { background: linear-gradient(90deg, rgba(205,127,50,.20), rgba(205,127,50,.05)); border: 1px solid #cd7f32; }
@@ -1298,3 +1298,6 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
 #reviewChart { height: 150px; }
 .result-card { min-height: 0; }
 .trade-list { max-height: 120px; }
+
+.board-list { padding: 0 2px; box-sizing: border-box; }
+.board-row { box-sizing: border-box; }
