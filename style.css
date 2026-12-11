@@ -1297,3 +1297,8 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   #lobbyScreen.page-challenge #lobbyChallengePage { flex: 1 1 auto; min-height: 0; }
 }
 #dailyInfo { text-wrap: balance; }
+
+/* ===== v17.4 頭像格 ===== */
+.avatar-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.avatar-grid button { font-size: 24px; padding: 8px 0; }
+@media (max-width: 480px) { .avatar-grid { grid-template-columns: repeat(6, 1fr); } }
