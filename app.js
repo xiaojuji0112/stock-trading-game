@@ -2436,7 +2436,7 @@ function generateStock(rng, usedNames, usedIds) {
   }
   usedIds.add(tw.id); usedNames.add(tw.name);
   const base = Math.max(5, Math.round(tw.base * (0.85 + rng() * 0.3) * 2) / 2);
-  const vol = 0.008 + Math.pow(rng(), 1.4) * 0.045;
+  const vol = 0.012 + Math.pow(rng(), 1.25) * 0.055;
   const drift = (rng() - 0.42) * 0.0022;
   const bullBias = rng();
   let tag, tagClass;
@@ -2580,8 +2580,8 @@ function genSwingBars(stock, seed) {
     if (ph.anchorMult) ret += clamp(Math.log(startPrice * ph.anchorMult / price) * ph.anchorK, -0.02, 0.02);
     // 事件日：財報/消息造成跳空
     let event = null;
-    if (i >= SWING_WARMUP && rng() < 0.045) {
-      const shock = (rng() < 0.55 ? 1 : -1) * (0.04 + rng() * 0.06);
+    if (i >= SWING_WARMUP && rng() < 0.065) {
+      const shock = (rng() < 0.55 ? 1 : -1) * (0.05 + rng() * 0.07);
       ret += shock;
       event = shock > 0 ? "利多消息，股價跳空走高" : "利空消息，股價跳空走低";
     }
