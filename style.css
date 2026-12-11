@@ -820,3 +820,16 @@ main { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 
 /* v7.8 維持率欄加寬 */
 .pnl-grid { grid-template-columns: 1fr 1.2fr 1fr 1.1fr; }
+
+/* v7.9 損益列改兩列：總資產列 + 四格全寬列 */
+.pnl-strip { display: flex; flex-direction: column; gap: 3px; }
+.pnl-main { margin-right: 0; }
+.pnl-equity { font-size: 17px; }
+.pnl-return { font-size: 12px; }
+.pnl-grid { grid-template-columns: 1.1fr 1.2fr 1fr 1.1fr; width: 100%; }
+.pnl-cell strong { font-size: 12.5px; }
+.chart-card { flex: 1 1 52%; }
+.side-col { flex: 1 1 48%; }
+
+/* v7.9 品牌圖示改兔子 */
+.logo { font-size: 26px; }

@@ -16,7 +16,7 @@ const TIERS = [
 ];
 
 const STOCKS = [
-  { id: "YUAN", name: "芋圓半導體", sector: "AI 晶片", base: 1120, vol: 0.026, drift: 0.0006, tag: "高波動", tagClass: "hot" },
+  { id: "YUAN", name: "啾吉半導體", sector: "AI 晶片", base: 1120, vol: 0.026, drift: 0.0006, tag: "高波動", tagClass: "hot" },
   { id: "CLOUD", name: "雲端軟體", sector: "軟體服務", base: 486, vol: 0.019, drift: 0.0004, tag: "趨勢型", tagClass: "" },
   { id: "BIO", name: "生技醫療", sector: "生技", base: 238, vol: 0.034, drift: 0.0002, tag: "超高波動", tagClass: "hot" },
   { id: "SUN", name: "太陽綠能", sector: "綠能", base: 96, vol: 0.023, drift: 0.0003, tag: "政策敏感", tagClass: "" },
