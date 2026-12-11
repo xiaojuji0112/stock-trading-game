@@ -1288,3 +1288,5 @@ body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius
   .chart-card { flex: 1 1 auto; }
   .unified-panel { width: 360px; flex: none; }
 }
+.event-overlay { top: 46px !important; }
+.trend-overlay { max-width: 40%; }
