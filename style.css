@@ -1213,3 +1213,19 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 @media (min-width: 1600px) {
   .screen { max-width: 1560px; }
 }
+
+/* ===== v15.2 桌面修正 ===== */
+.pos-detail { display: none; }
+@media (min-width: 1024px) {
+  #tradeScreen { justify-content: flex-start; gap: 12px; }
+  #tradeScreen .trade-layout { grid-template-columns: 3fr 2fr; width: 100%; }
+  #tradeScreen .side-col { height: 100%; }
+  #orderTab { height: 100%; }
+  .pos-detail { display: block; margin-top: 12px; padding: 12px; background: var(--panel-2); border-radius: 10px; font-size: 13.5px; line-height: 1.9; color: var(--muted); }
+  .pos-detail b { color: var(--text); font-size: 14px; }
+  .bottom-controls { width: 100%; margin-top: 0; }
+  .pnl-strip { font-size: 13.5px; }
+  .pnl-strip b { font-size: 15px; }
+  #tradeEstimate { white-space: normal; font-size: 12px; line-height: 1.5; }
+  .margin-row { height: auto; min-height: 40px; }
+}
