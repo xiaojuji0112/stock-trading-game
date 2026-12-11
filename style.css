@@ -1669,3 +1669,13 @@ main { height: auto !important; }
 /* ===== v62 大廳頭像尺寸 ===== */
 .player-avatar { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none; }
 .player-avatar .avatar-img, .player-avatar .avatar-svg { width: 44px; height: 44px; }
+
+/* ===== v63 頭像尺寸強制 ===== */
+#playerAvatar { width: 44px !important; height: 44px !important; overflow: hidden; border-radius: 50%; }
+#playerAvatar .avatar-img, #playerAvatar .avatar-svg { width: 44px !important; height: 44px !important; }
+
+/* ===== v64 經驗條 ===== */
+.xp-bar-wrap { display: flex; align-items: center; gap: 6px; margin-top: 4px; max-width: 320px; }
+.xp-bar { flex: 1; height: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(245,197,66,.35); border-radius: 999px; overflow: hidden; }
+#xpFill { height: 100%; width: 0%; background: linear-gradient(90deg, #f5c542, #ffe9a8); border-radius: 999px; transition: width .4s; }
+.xp-pct { font-size: 11px; color: #f5c542; font-weight: 700; min-width: 32px; }

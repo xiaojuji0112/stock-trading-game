@@ -2959,6 +2959,7 @@ function renderLobby() {
   const tb = el("titleBadge"); if (tb) { const t = achTitle(); tb.textContent = t; tb.classList.toggle("hidden", !t); }
   el("playerNameLabel").textContent = p.name;
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
+  { const lv = levelOf(save.xp); const cur = (lv - 1) * (lv - 1) * 60, nxt = lv * lv * 60; const pctv = Math.max(0, Math.min(100, Math.round((save.xp - cur) / (nxt - cur) * 100))); const f = el("xpFill"); if (f) f.style.width = pctv + "%"; const p = el("xpPct"); if (p) p.textContent = pctv + "%"; }
   el("vipBadge").classList.toggle("hidden", !isVip());
   el("statCoins").textContent = save.coins;
   syncAccount();
