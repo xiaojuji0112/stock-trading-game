@@ -501,6 +501,7 @@ function startSession() {
   }
   logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K") + "，情境代碼 " + S.seedLabel);
   renderTrade();
+  requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
 }
 
 function curBar() { return S.bars[S.idx]; }
@@ -829,7 +830,10 @@ function setupCanvas(cv, h) {
 }
 function drawChart() {
   const cv = el("chart");
-  const { ctx, w, h } = setupCanvas(cv, Math.max(120, cv.clientHeight || 380));
+  let ch = cv.clientHeight;
+  if (ch < 60 && cv.parentElement) ch = cv.parentElement.clientHeight;
+  if (ch < 60) ch = 200;
+  const { ctx, w, h } = setupCanvas(cv, ch);
   const bars = visibleBars();
   const showVol = el("volToggle").checked;
   const showMa = el("maToggle").checked;
