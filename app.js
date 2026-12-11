@@ -4360,7 +4360,7 @@ function bindEvents() {
     if (S.me.qty !== 0 && q > 0 && q < Math.abs(S.me.qty)) { myTrade(S.me.qty > 0 ? "sell" : "cover"); return; }
     const r = flatAll(S.me, curPrice(), true);
     el("tradeMsg").textContent = r.ok ? "已全部平倉。" : r.msg;
-    if (r.ok) logLine(progressLabel() + " 全部平倉 @ " + fmtPrice(curPrice()));
+    if (r.ok) { logLine(progressLabel() + " 全部平倉 @ " + fmtPrice(curPrice())); playSound("sell"); buzz(12); S._flashSide = "sell"; }
     renderTrade();
   });
   el("qtyInput").addEventListener("input", updateEstimate);
