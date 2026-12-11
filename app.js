@@ -686,6 +686,7 @@ function startSession(mode) {
   }
   el("eventBox").textContent = "";
   el("eventBox").classList.add("hidden");
+  el("tradeMsg").textContent = "";
   logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K") + "，情境代碼 " + S.seedLabel);
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });

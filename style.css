@@ -1002,3 +1002,21 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
   .career-card { padding: 7px 12px; }
   .board-row { padding: 5px 8px; }
 }
+
+/* ===== v12.1 交易面板高度預算 ===== */
+@media (max-width: 980px) {
+  .chart-card { height: calc(var(--app-h, 100dvh) * 0.505); }
+  .side-col { overflow: hidden; }
+  .tab-page { overflow: hidden; }
+  .pnl-strip { padding: 5px 10px; gap: 2px; }
+  .pnl-main strong { font-size: 17px; }
+  .qty-row { margin-top: 6px; }
+  .qty-row button, .qty-row input { height: 40px; }
+  .margin-row { margin-top: 6px; min-height: 28px; }
+  .big-actions { margin-top: 6px !important; }
+  .big-actions button { height: 48px; min-height: 48px; }
+  .trade-msg { margin-top: 4px; }
+  .trade-tabs .tab { padding: 7px 4px; }
+  .mission-row { padding: 5px 8px; }
+  .modal-card { max-height: calc(var(--app-h, 100dvh) * 0.94); }
+}
