@@ -1730,3 +1730,8 @@ body.playing .bottom-controls, body.playing .controls-row { padding: 4px 0 2px; 
 .unified-panel .bottom-controls { margin-top: 2px; padding: 0; background: none; border: none; }
 body.playing .chart-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 body.playing .unified-panel { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: -4px; }
+
+/* ===== v73 控制列撐滿 ===== */
+.unified-panel .bottom-controls { width: 100% !important; }
+.unified-panel .bottom-controls .seg { display: flex !important; width: 100%; }
+.unified-panel .bottom-controls .seg button { flex: 1 1 0 !important; }
