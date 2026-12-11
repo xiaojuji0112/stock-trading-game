@@ -1541,3 +1541,24 @@ main { width: 100%; box-sizing: border-box; }
 .board-note { margin: 4px 0 0 !important; }
 .player-stats { gap: 4px !important; margin-top: 4px !important; }
 .tier-row { margin: 0 !important; }
+
+/* ===== v41 縫隙補滿 ===== */
+.assign-note { display: none !important; }
+.player-stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 6px !important; width: 100%; }
+.player-stats .stat { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.player-stats .stat strong { white-space: nowrap; }
+.career-card { padding: 6px 10px !important; }
+.run-info { display: block !important; }
+.ri-main { display: none !important; }
+.ri-grid { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px 8px !important; }
+.ri-stat { display: flex; flex-direction: column; min-width: 0; }
+.ri-stat em { font-style: normal; font-size: 10.5px; color: #8fa0c9; }
+.ri-stat b { font-size: 13.5px; white-space: nowrap; }
+#lobbyScreen { padding-bottom: 4px !important; }
+.lobby-scroll { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; }
+#lobbyBoardPage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.board-card { flex: 1 1 auto; min-height: 0; }
+.board-list { flex: 1 1 auto !important; min-height: 0; overflow-y: auto; }
+.bottom-nav { margin: 2px 0 0 !important; }
+.mode-tab { padding: 8px 6px !important; }
+.player-card { padding: 8px 10px !important; }
