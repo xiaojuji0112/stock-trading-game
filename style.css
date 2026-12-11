@@ -1502,3 +1502,8 @@ main { width: 100%; box-sizing: border-box; }
 /* ===== v35 完整排行榜 ===== */
 .board-full { overflow-y: auto; max-height: 62vh; display: flex; flex-direction: column; gap: 2px; }
 #boardMoreBtn { margin-top: 6px; width: 100%; }
+
+/* ===== v36 排行榜全員捲動 ===== */
+.board-list { overflow-y: auto !important; flex: 1 1 auto; min-height: 0; max-height: 100%; scrollbar-width: thin; }
+#boardMoreBtn { display: none; }
+#lobbyBoardPage, .board-card { display: flex; flex-direction: column; min-height: 0; }

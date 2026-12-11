@@ -2413,7 +2413,7 @@ async function cloudSync() {
 }
 async function cloudFetchBoard() {
   if (!sb) return;
-  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest").order("capital", { ascending: false }).limit(50);
+  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest").order("capital", { ascending: false }).limit(500);
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
 async function cloudAuth(mode) {
@@ -2465,8 +2465,7 @@ function renderLeaderboard() {
     const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
     rows.sort((a, b) => b.capital - a.capital);
     const meIdx = rows.findIndex(r => r.me);
-    let shown = rows.slice(0, 5);
-    if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
+    let shown = rows;
     window.__boardRows = rows;
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
@@ -2482,8 +2481,7 @@ function renderLeaderboard() {
   }
   rows.sort((a, b) => b.capital - a.capital);
   const meIdx = rows.findIndex(r => r.me);
-  let shown = rows.slice(0, 5);
-  if (meIdx >= 5) shown = meIdx <= 6 ? rows.slice(0, meIdx + 1) : rows.slice(0, 5).concat(rows[meIdx]);
+  let shown = rows;
   el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
     '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
