@@ -817,6 +817,9 @@ function syncAccount() {
   cloudSync();
 }
 function renderLeaderboard() {
+  const note = document.querySelector(".board-note");
+  if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步（遊客標示為遊客）。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
+  if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
     const rows = cloudRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest }));
     const meIdx = rows.findIndex(r => r.me);
