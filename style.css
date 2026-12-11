@@ -1306,3 +1306,7 @@ body:has(#tradeScreen:not(.hidden)) .footer { display: none; }
 /* ===== v18 商店道具 ===== */
 .foresight-btn { background: #6b4fd8; color: #fff; border: none; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .foresight-btn.hidden { display: none; }
+
+/* ===== v18.1 防雙擊放大 ===== */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+button, input, select, a, label { touch-action: manipulation; }
