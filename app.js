@@ -4796,7 +4796,6 @@ function bindEvents() {
   el("restoreBackupBtn").addEventListener("click", restoreByCode);
   let delArmed = 0, delTimer = null;
   el("logoutBtn").addEventListener("click", () => {
-    cloudSavePush(); cloudSync();
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); localStorage.removeItem("leek-token"); localStorage.removeItem("leek-uid"); } catch (e) {}
     cloudUser = null; cloudToken = null; save = defaultSave(); stopPlay(); show("createScreen");
   });
