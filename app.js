@@ -2757,8 +2757,8 @@ async function createProfile() {
 let lobbyMode = "swing";
 const FUTURES = {
   big: { name: "大台", margin: 6000000, mult: 1200, fee: 60 },
-  small: { name: "小台", margin: 1000000, mult: 300, fee: 20 },
-  micro: { name: "微台", margin: 200000, mult: 60, fee: 10 }
+  small: { name: "小台", margin: 1000000, mult: 200, fee: 20 },
+  micro: { name: "微台", margin: 200000, mult: 40, fee: 10 }
 };
 let pendingFutType = "micro";
 function futLocked() { return S && S.fut ? Math.abs(S.me.qty) * S.fut.margin : 0; }
@@ -2837,7 +2837,7 @@ function dailyVipBonus() {
 const CLOUD = { url: "https://wiapcbyxpvulkozcjslc.supabase.co", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
 let sb = null, cloudUser = null, cloudRows = null; try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
 function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
-function updateOnlineBadge() { const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
+function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
 function cloudInit() {
   if (!cloudReady() || sb) return;
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
@@ -2931,7 +2931,7 @@ async function cloudFetchBoard() {
   const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
   let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(100));
   if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(100)); data = r2.data; error = r2.error; }
-  try { const c = await withTimeout(sb.from("profiles").select("id", { count: "exact", head: true })); if (c && c.count != null) { window.__totalPlayers = c.count; updateOnlineBadge(); } } catch (e) {}
+  try { const c = await withTimeout(sb.from("profiles").select("id", { count: "estimated", head: true })); if (c && c.count != null) { window.__totalPlayers = c.count; try { localStorage.setItem("muji-total-players", c.count); } catch (e) {} updateOnlineBadge(); } } catch (e) {}
   if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
   else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
 }
