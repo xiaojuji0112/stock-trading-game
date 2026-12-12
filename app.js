@@ -2841,7 +2841,8 @@ function cloudInit() {
   if (!cloudReady() || sb) return;
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
   try {
-    sb.channel("announcements").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, p => { if (p.new && p.new.text) showDanmaku(p.new.text); }).subscribe();
+    sb.channel("announcements").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, p => { if (p.new && p.new.text && p.new.id > (window.__lastAnnId || 0)) { window.__lastAnnId = p.new.id; showDanmaku(p.new.text); } }).subscribe();
+    setInterval(async () => { try { const { data } = await sb.from("announcements").select("id,text").order("id", { ascending: false }).limit(1); if (data && data.length) { if (window.__lastAnnId == null) window.__lastAnnId = data[0].id; else if (data[0].id > window.__lastAnnId) { window.__lastAnnId = data[0].id; showDanmaku(data[0].text); } } } catch (e) {} }, 15000);
     const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
     const onlineCh = sb.channel("online-players", { config: { presence: { key: presenceKey } } });
     onlineCh.on("presence", { event: "sync" }, () => { const n = Object.keys(onlineCh.presenceState()).length; const b = el("onlineBadge"); if (b) b.textContent = "👥 " + n + " 人在線"; })
@@ -4709,7 +4710,7 @@ function bindEvents() {
     el("announceMsg").textContent = "發送中…（後端較慢時需等十幾秒）";
     const { error } = await sb.rpc("send_announcement", { p_key: key, p_text: text });
     if (error) { el("announceMsg").textContent = "發送失敗：" + (error.message || "金鑰錯誤或後端未設定"); return; }
-    localStorage.setItem("announceKey", key);
+    localStorage.setItem("announceKey", key); showDanmaku(text);
     el("announceText").value = "";
     el("announceModal").classList.add("hidden");
   });
