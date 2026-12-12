@@ -1345,3 +1345,14 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .dragon-frame { height: auto; aspect-ratio: 1 / 1; object-fit: contain; }
 .lobby-avatar-wrap { margin: 8px; }
 .board-name .avatar-wrap { margin: 4px 8px 4px 4px; }
+
+/* v168: 名字不截斷 */
+.board-name .name-frame { overflow: visible; text-overflow: clip; flex: none; }
+.board-badge { font-size: 10px; padding: 1px 5px; }
+.board-row { font-size: 13px; gap: 5px; }
+.board-cap { font-size: 13px; }
+@media (max-width: 980px) {
+  .board-row { font-size: 12.5px; padding: 5px 6px; }
+  .board-cap { font-size: 12.5px; }
+  .board-badge { font-size: 9.5px; }
+}
