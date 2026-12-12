@@ -4168,6 +4168,7 @@ function handleAvatarUpload(file) {
   };
   img.src = URL.createObjectURL(file);
 }
+async function refreshFeedbackCount() { try { const r = await api("/feedback/count"); if (r && r.count != null) el("feedbackCount").textContent = r.count; } catch (e) {} }
 function updateEstimate() {
   if (!S) return;
   const qty = parseInt(el("qtyInput").value, 10) || 0;
@@ -4806,6 +4807,16 @@ function bindEvents() {
   });
   el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
   el("avatarUpload").addEventListener("change", e => handleAvatarUpload(e.target.files[0]));
+  el("feedbackBtn").addEventListener("click", () => { el("feedbackModal").classList.remove("hidden"); refreshFeedbackCount(); });
+  el("closeFeedbackBtn").addEventListener("click", () => el("feedbackModal").classList.add("hidden"));
+  el("sendFeedbackBtn").addEventListener("click", async () => {
+    const text = el("feedbackText").value.trim(); if (!text) { el("feedbackMsg").textContent = "先寫點內容吧"; return; }
+    el("sendFeedbackBtn").disabled = true;
+    try { const r = await api("/feedback", { name: save.profile.name, text }); el("feedbackMsg").textContent = "✅ 已送出，謝謝你的反饋！"; el("feedbackText").value = ""; if (r && r.count != null) el("feedbackCount").textContent = r.count; }
+    catch (e) { el("feedbackMsg").textContent = "送出失敗，稍後再試"; }
+    el("sendFeedbackBtn").disabled = false;
+  });
+  refreshFeedbackCount();
   const pt = el("pickStockToggle");
   if (pt) {
     const dl = el("stockList");

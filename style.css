@@ -1420,3 +1420,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .tier-gold { color: #f5c542; border-color: #f5c542; background: rgba(245,197,66,.1); }
 .tier-silver { color: #c0c8d8; border-color: #9aa6bd; background: rgba(192,200,216,.08); }
 .tier-bronze { color: #d89a6a; border-color: #b07a4f; background: rgba(216,154,106,.08); }
+
+.fb-btn { position: relative; }
+.fb-count { position: absolute; top: -7px; right: -7px; background: #e74c3c; color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; line-height: 16px; border-radius: 999px; padding: 0 4px; text-align: center; }

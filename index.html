@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="韭菜逆襲">
-<link rel="stylesheet" href="style.css?v=20261211-362">
+<link rel="stylesheet" href="style.css?v=20261211-363">
 </head>
 <body>
 <header class="topbar">
@@ -71,7 +71,7 @@
       <div class="player-chip">
         <span id="playerAvatar" class="player-avatar">🐂</span>
         <div>
-          <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span> <span id="titleBadge" class="title-badge hidden"></span> <button id="soundBtn" class="ghost-btn small-btn" type="button" title="音效開關">🔊</button> <button id="backupBtn" class="ghost-btn small-btn" type="button">備用碼</button> <button id="announceBtn" class="ghost-btn small-btn" type="button">📢 公告</button> <button id="avatarBtn" class="ghost-btn small-btn" type="button">更換頭像</button> <button id="deleteAcctBtn" class="ghost-btn small-btn danger-btn" type="button">刪除帳號</button></div>
+          <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span> <span id="titleBadge" class="title-badge hidden"></span> <button id="soundBtn" class="ghost-btn small-btn" type="button" title="音效開關">🔊</button> <button id="backupBtn" class="ghost-btn small-btn" type="button">備用碼</button> <button id="announceBtn" class="ghost-btn small-btn" type="button">📢 公告</button> <button id="feedbackBtn" class="ghost-btn small-btn fb-btn" type="button">💬 意見反饋<span id="feedbackCount" class="fb-count">0</span></button> <button id="avatarBtn" class="ghost-btn small-btn" type="button">更換頭像</button> <button id="deleteAcctBtn" class="ghost-btn small-btn danger-btn" type="button">刪除帳號</button></div>
           <div class="tier-row"><div id="playerTier" class="player-tier">青銅交易員 · Lv 1</div></div>
           <div class="xp-bar-wrap"><div class="xp-bar"><div id="xpFill"></div></div><span id="xpPct" class="xp-pct">0%</span></div>
         </div>
@@ -287,6 +287,15 @@
       <div id="profileBody"></div>
     </div>
   </div>
+<div id="feedbackModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>💬 意見反饋</h3><button id="closeFeedbackBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
+      <p class="muted small">有任何建議、bug 或想法都可以寫，作者會看。</p>
+      <textarea id="feedbackText" rows="4" maxlength="500" placeholder="寫下你的建議…" style="width:100%;box-sizing:border-box"></textarea>
+      <button id="sendFeedbackBtn" class="primary-btn" type="button" style="width:100%;margin-top:8px">送出反饋</button>
+      <p id="feedbackMsg" class="muted small"></p>
+    </div>
+  </div>
 <div id="avatarModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head"><h3>🖼️ 更換頭像</h3><button id="closeAvatarBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
@@ -330,8 +339,8 @@
 <!-- 說明 Modal -->
 
 <footer class="footer">韭菜的逆襲 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-  <script src="avatars-data.js?v=20261211-362"></script>
-<script src="mascots-data.js?v=20261211-362"></script>
-<script src="app.js?v=20261211-362"></script>
+  <script src="avatars-data.js?v=20261211-363"></script>
+<script src="mascots-data.js?v=20261211-363"></script>
+<script src="app.js?v=20261211-363"></script>
 </body>
 </html>
