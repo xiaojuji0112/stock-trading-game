@@ -2837,6 +2837,7 @@ function dailyVipBonus() {
 const CLOUD = { url: "https://wiapcbyxpvulkozcjslc.supabase.co", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
 let sb = null, cloudUser = null, cloudRows = null; try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
 function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
+function updateOnlineBadge() { const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
 function cloudInit() {
   if (!cloudReady() || sb) return;
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
@@ -2845,7 +2846,7 @@ function cloudInit() {
     setInterval(async () => { try { const { data } = await sb.from("announcements").select("id,text").order("id", { ascending: false }).limit(1); if (data && data.length) { if (window.__lastAnnId == null) window.__lastAnnId = data[0].id; else if (data[0].id > window.__lastAnnId) { window.__lastAnnId = data[0].id; showDanmaku(data[0].text); } } } catch (e) {} }, 15000);
     const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
     const onlineCh = sb.channel("online-players", { config: { presence: { key: presenceKey } } });
-    onlineCh.on("presence", { event: "sync" }, () => { const n = Object.keys(onlineCh.presenceState()).length; const b = el("onlineBadge"); if (b) b.textContent = "👥 " + n + " 人在線"; })
+    onlineCh.on("presence", { event: "sync" }, () => { const n = Object.keys(onlineCh.presenceState()).length; window.__onlineN = n; updateOnlineBadge(); })
       .subscribe(async status => { if (status === "SUBSCRIBED") await onlineCh.track({ at: Date.now() }); });
   } catch (e) {}
   sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) { cloudSync(); cloudSavePull(); } });
@@ -2930,6 +2931,7 @@ async function cloudFetchBoard() {
   const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
   let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(100));
   if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(100)); data = r2.data; error = r2.error; }
+  try { const c = await withTimeout(sb.from("profiles").select("id", { count: "exact", head: true })); if (c && c.count != null) { window.__totalPlayers = c.count; updateOnlineBadge(); } } catch (e) {}
   if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
   else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
 }
@@ -2995,7 +2997,7 @@ function renderLeaderboard() {
     if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.goldFrame = !!save.entitlements.goldframe; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
     rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
-    let shown = rows;
+    let shown = rows.slice(0, 100);
     window.__boardRows = rows;
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
