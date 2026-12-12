@@ -3672,7 +3672,7 @@ function finishSession() {
   const meRet = equityOf(S.me, price) / S.startCash - 1;
   playSound(meRet >= 0 ? "win" : "lose");
   // 獎勵
-  let coins = 10 + Math.max(0, Math.round(meRet * 200));
+  let coins = Math.max(0, Math.floor((equityOf(S.me, price) - S.startCash) / 100000));
   let xp = 20 + Math.max(0, Math.round(meRet * 300));
   // 闖關滾存
   let runNote = "";
