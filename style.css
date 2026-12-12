@@ -1465,3 +1465,7 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .us-row { grid-template-columns: 52px minmax(76px,1fr) 80px 58px 66px !important; gap: 4px; font-size: 14px; padding-left: 10px; padding-right: 10px; }
 .us-name { overflow: visible !important; text-overflow: clip !important; }
 .us-head span:nth-child(2) { white-space: nowrap; }
+
+.update-list { max-height: 62vh; overflow-y: auto; text-align: left; padding-right: 6px; }
+.update-list p { margin: 0 0 12px; line-height: 1.55; color: #dbe4ff; }
+.update-list strong { color: #ffd75e; }
