@@ -2876,7 +2876,7 @@ function showDanmaku(text) {
   clearTimeout(danmakuTimer);
   danmakuTimer = setTimeout(() => d.classList.add("hidden"), 10000);
 }
-function enterLobby() { api("/top5-online", {}, true).catch(() => {}); if (localStorage.getItem("leek-update-seen") !== "20261212b") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
+function enterLobby() { api("/top5-online", {}, true).catch(() => {}); if (localStorage.getItem("leek-update-seen") !== "20261212c") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
   const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
   if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
   stopPlay();
@@ -4825,7 +4825,7 @@ function bindEvents() {
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("backupBtn").addEventListener("click", () => { ensureBackupCode(); el("backupCodeText").textContent = save.backupCode || "----"; el("backupMsg").textContent = ""; el("backupModal").classList.remove("hidden"); cloudSavePush(); });
-  el("closeUpdateBtn").addEventListener("click", () => { el("updateModal").classList.add("hidden"); localStorage.setItem("leek-update-seen", "20261212b"); });
+  el("closeUpdateBtn").addEventListener("click", () => { el("updateModal").classList.add("hidden"); localStorage.setItem("leek-update-seen", "20261212c"); });
   el("closeBackupBtn").addEventListener("click", () => el("backupModal").classList.add("hidden"));
   el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
   el("restoreBackupBtn").addEventListener("click", restoreByCode);
