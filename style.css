@@ -1452,3 +1452,5 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .trade-toast.show { transform: translateY(0) !important; }
 .result-actions { display: flex; flex-direction: column; gap: 8px; }
 .result-actions button { width: 100%; }
+.result-actions { flex-direction: row !important; }
+.result-actions button { width: auto !important; flex: 1; font-size: 13px !important; padding: 10px 4px !important; white-space: nowrap; }
