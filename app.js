@@ -2853,7 +2853,7 @@ function showDanmaku(text) {
   clearTimeout(danmakuTimer);
   danmakuTimer = setTimeout(() => d.classList.add("hidden"), 10000);
 }
-function enterLobby() { if (localStorage.getItem("leek-update-seen") !== "20261212") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
+function enterLobby() { api("/top5-online", {}, true).catch(() => {}); if (localStorage.getItem("leek-update-seen") !== "20261212") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
   const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
   if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
   stopPlay();
