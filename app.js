@@ -2742,9 +2742,9 @@ function createProfile() {
 /* ---------- 大廳 ---------- */
 let lobbyMode = "swing";
 const FUTURES = {
-  big: { name: "大台", margin: 6000000, mult: 200, fee: 60 },
-  small: { name: "小台", margin: 1000000, mult: 50, fee: 20 },
-  micro: { name: "微台", margin: 200000, mult: 10, fee: 10 }
+  big: { name: "大台", margin: 6000000, mult: 1200, fee: 60 },
+  small: { name: "小台", margin: 1000000, mult: 300, fee: 20 },
+  micro: { name: "微台", margin: 200000, mult: 60, fee: 10 }
 };
 let pendingFutType = "micro";
 function futLocked() { return S && S.fut ? Math.abs(S.me.qty) * S.fut.margin : 0; }
