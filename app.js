@@ -4882,10 +4882,10 @@ function setQtyByCash(frac) {
   const price = curPrice();
   // 判斷迴圈：可用資金還買得起 1 張 → 以資產可買股數為基準；滿倉（買不起 1 張）→ 以現有倉位股數為基準
   const buyCap = marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price);
-  const base = (S.me.qty !== 0 && buyCap < 1000) ? Math.abs(S.me.qty) : buyCap;
+  const base = (S.me.qty !== 0 && buyCap < (S.mode === "us" ? 1 : 1000)) ? Math.abs(S.me.qty) : buyCap;
   let q = Math.floor(base * frac);
   // 整張制：結果 ≥1000 股時向下取整到整張（1000 股）；不足 1 張時以股計算（零股）
-  if (q >= 1000) q = Math.floor(q / 1000) * 1000;
+  if (q >= 1000 && S.mode !== "us") q = Math.floor(q / 1000) * 1000;
   if (q < 1) q = 1;
   el("qtyInput").value = q;
   updateEstimate();
