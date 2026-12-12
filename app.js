@@ -3810,7 +3810,7 @@ function drawChart() {
   const showMacd = true;
   const volH = showVol ? Math.max(14, Math.round(h * 0.08)) : 0;
   const macdH = showMacd ? Math.max(36, Math.round(h * 0.13)) : 0;
-  const bottomPad = h < 220 ? 16 : 22;
+  const bottomPad = 6;
   const priceH = h - padT - volH - macdH - bottomPad;
   const volTop = padT + priceH + 4;
   const macdTop = volTop + volH + 4;
