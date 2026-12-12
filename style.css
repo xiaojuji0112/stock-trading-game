@@ -1423,3 +1423,20 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 
 .fb-btn { position: relative; }
 .fb-count { position: absolute; top: -7px; right: -7px; background: #e74c3c; color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; line-height: 16px; border-radius: 999px; padding: 0 4px; text-align: center; }
+
+/* v211: 更緊湊 */
+@media (max-width: 980px) {
+  .chart-card, .unified-panel { padding: 6px 10px !important; }
+  .chart-info-row { margin: 0 !important; padding: 1px 0 !important; font-size: 12px !important; }
+  .item-bar { margin: 0 !important; padding: 1px 0 !important; }
+  .pnl-strip { margin: 0 !important; padding: 2px 0 !important; }
+  .qty-row { margin: 2px 0 !important; }
+  .margin-row { margin: 1px 0 !important; }
+  .big-actions { margin: 2px 0 !important; gap: 6px !important; }
+  .big-btn { height: 42px !important; }
+  .bottom-controls { margin-top: 2px !important; gap: 6px !important; }
+  .bottom-controls button { height: 38px !important; }
+  .trade-msg { margin: 0 !important; min-height: 0 !important; }
+  .trade-msg:empty { display: none !important; }
+  .tab-page > * { margin-top: 2px !important; margin-bottom: 2px !important; }
+}
