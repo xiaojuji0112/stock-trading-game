@@ -4156,9 +4156,8 @@ function updateEstimate() {
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
-    ? "約 " + fmtWan(amt) + (qty >= 1000 ? "（" + (qty / 1000) + " 張）" : "（零股）") + " · 費 " + fmt(tradeFee(amt)) +
-      (marginOn && S.me.qty >= 0 ? " · 自備 " + fmtWan(amt * 0.4) : "") +
-      " · 可買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 可放空 " + maxShortQty(S.me, price) + " 股"
+    ? (marginOn && S.me.qty >= 0 ? "自備 " + fmtWan(amt * 0.4) + " · " : "") +
+      "可買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 可放空 " + maxShortQty(S.me, price) + " 股"
     : "輸入股數後顯示估算。";
 }
 
