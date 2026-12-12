@@ -2766,8 +2766,8 @@ function renderAvatars2() {
 }
 function renderAvatars() {
   const g = el("avatarGrid");
-  if (typeof selectedAvatar === "string" && selectedAvatar.startsWith("data:image")) { g.innerHTML = '<button type="button" class="avatar-opt selected">' + avatarHtml(selectedAvatar) + '</button>'; return; }
   g.innerHTML = "";
+  if (typeof selectedAvatar === "string" && selectedAvatar.startsWith("data:image")) { const ub = document.createElement("button"); ub.type = "button"; ub.className = "avatar-opt selected"; ub.innerHTML = avatarHtml(selectedAvatar); g.appendChild(ub); }
   for (const a of AVATARS) {
     const b = document.createElement("button");
     b.type = "button";
