@@ -2891,13 +2891,17 @@ async function restoreByCode() {
 }
 async function cloudSync() {
   if (!sb || !cloudUser || !save || !save.profile) return;
-  await sb.from("profiles").upsert({ id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null, updated_at: new Date().toISOString() });
+  const baseRow = { id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() };
+  const extRow = Object.assign({}, baseRow, { plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null });
+  const up = await sb.from("profiles").upsert(extRow);
+  if (up.error) await sb.from("profiles").upsert(baseRow);
   cloudFetchBoard();
 }
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
-  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate").order("capital", { ascending: false }).limit(500);
+  let { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate").order("capital", { ascending: false }).limit(500);
+  if (error) { const r2 = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500); data = r2.data; error = r2.error; }
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
 
@@ -2934,7 +2938,7 @@ function showProfile(r) {
   el("profileBody").innerHTML =
     '<div class="profile-head">' + avatarHtml(r.avatar) + '<div><div class="profile-name">' + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + '</div>' +
     (r.badge ? '<span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") +
-    '<div class="muted small">Lv ' + lv + ' · 經驗 ' + fmt(r.xp || 0) + '</div></div></div>' +
+    '<div class="muted small">Lv ' + lv + ' · 經驗 ' + (r.xp || 0) + '</div></div></div>' +
     '<div class="profile-grid">' +
     '<div><span>目前資產</span><strong>' + fmtWan(r.capital) + '</strong></div>' +
     '<div><span>歷史最高</span><strong>' + fmtWan(r.best || r.capital) + '</strong></div>' +
