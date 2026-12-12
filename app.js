@@ -2931,7 +2931,7 @@ async function cloudFetchBoard() {
   const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
   let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(100));
   if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(100)); data = r2.data; error = r2.error; }
-  try { const c = await withTimeout(sb.from("profiles").select("id", { count: "estimated", head: true })); if (c && c.count != null) { window.__totalPlayers = c.count; try { localStorage.setItem("muji-total-players", c.count); } catch (e) {} updateOnlineBadge(); } } catch (e) {}
+  try { const c = await withTimeout(sb.rpc("player_count")); if (c && c.data != null) { window.__totalPlayers = c.data; try { localStorage.setItem("muji-total-players", c.count); } catch (e) {} updateOnlineBadge(); } } catch (e) {}
   if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
   else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
 }
