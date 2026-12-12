@@ -1410,3 +1410,13 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .trade-toast.show { transform: translate(-50%, 0); }
 .trade-toast.buy { border-color: #ff5a5a; }
 .trade-toast.sell { border-color: #2ecc71; }
+
+.tier-badge { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; border: 1px solid; white-space: nowrap; flex: none; }
+.tier-elite { color: #ffd700; border-color: #ffd700; background: rgba(255,215,0,.15); }
+.tier-master { color: #ff7ad9; border-color: #ff7ad9; background: rgba(255,122,217,.12); }
+.tier-grand { color: #b18cff; border-color: #b18cff; background: rgba(177,140,255,.12); }
+.tier-diamond { color: #6ee7ff; border-color: #6ee7ff; background: rgba(110,231,255,.1); }
+.tier-plat { color: #e8f0ff; border-color: #c9d6f2; background: rgba(220,232,255,.1); }
+.tier-gold { color: #f5c542; border-color: #f5c542; background: rgba(245,197,66,.1); }
+.tier-silver { color: #c0c8d8; border-color: #9aa6bd; background: rgba(192,200,216,.08); }
+.tier-bronze { color: #d89a6a; border-color: #b07a4f; background: rgba(216,154,106,.08); }

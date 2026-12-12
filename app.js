@@ -3044,7 +3044,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + avatarHtml(r.avatar, r.goldFrame) + '<span class="name-frame' + (r.goldFrame ? " gold-frame" : "") + '">' + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
+      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + avatarHtml(r.avatar, r.goldFrame) + '<span class="name-frame' + (r.goldFrame ? " gold-frame" : "") + '">' + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + ' ' + tierBadge(r.capital) + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmtWan(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -4280,6 +4280,12 @@ const ACHIEVEMENTS = [
   { id:"pick_master", icon:"🎲", name:"指定操盤", title:"指定操盤手", desc:"用指定股票開局 5 次", coins:6, test:s=>(s.pickUses||0)>=5 },
   { id:"top10", icon:"🏆", name:"榜上有名", title:"榜上有名", desc:"資產擠進排行榜前 10 名", coins:20, test:s=>(s.top10||0)>=1 },
 ];
+function rankTier(capital) {
+  const tiers = [[5e11,"菁英","elite"],[5e10,"宗師","master"],[5e9,"大師","grand"],[5e8,"鑽石","diamond"],[1e8,"白金","plat"],[3e7,"金牌","gold"],[1e7,"銀牌","silver"],[0,"銅牌","bronze"]];
+  for (const [min,name,cls] of tiers) if ((capital||0) >= min) return { name, cls };
+  return { name: "銅牌", cls: "bronze" };
+}
+function tierBadge(capital) { const t = rankTier(capital); return '<span class="tier-badge tier-' + t.cls + '">' + t.name + '</span>'; }
 function achTitle() {
   if (!save || !save.titleId) return "";
   const a = ACHIEVEMENTS.find(x => x.id === save.titleId);
