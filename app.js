@@ -2541,6 +2541,8 @@ function fmt(n) {
 function fmtWan(n) {
   const a = Math.abs(n);
   const sign = n < 0 ? "-$" : "$";
+  if (a >= 9999e16) return "👑 第四大法人之神";
+  if (a >= 1e16) return sign + (a / 1e16).toFixed(2) + "京";
   if (a >= 1e12) return sign + (a / 1e12).toFixed(2) + "兆";
   if (a >= 1e8) return sign + (a / 1e8).toFixed(1) + "億";
   if (a >= 10000) return sign + (a / 10000).toFixed(1) + "萬";
