@@ -2942,7 +2942,7 @@ function ensureBackupCode() {
   if (!save.backupCode) { save.backupCode = genBackupCode(); persist(); cloudSavePush(); }
 }
 async function restoreByCode() {
-  const msg = el("backupMsg");
+  const msg = el("restoreMsg") || el("backupMsg");
   const code = el("restoreCodeInput").value.trim().toUpperCase();
   if (!code) { msg.textContent = "請先輸入備用碼。"; return; }
   cloudInit();
@@ -2952,7 +2952,7 @@ async function restoreByCode() {
     if (!d || !d.save || !d.save.profile) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; return; }
     const rb = el("restoreBackupBtn");
     if (rb.dataset.armed !== code) { rb.dataset.armed = code; rb.textContent = "確定載入「" + d.save.profile.name + "」（資產 " + fmtWan(d.save.run.capital) + "）？再點一次確認"; msg.textContent = "目前裝置的進度會被覆蓋，請再點一次按鈕確認。"; return; }
-    rb.dataset.armed = ""; rb.textContent = "載入這個帳號";
+    rb.dataset.armed = ""; rb.textContent = "用備用碼載入帳號";
     const keepMarket = save && save.market;
     save = d.save;
     if (!save.market && keepMarket) save.market = keepMarket;
