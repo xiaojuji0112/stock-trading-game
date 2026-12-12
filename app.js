@@ -3536,31 +3536,35 @@ function futTrade(side) {
   checkMaintenance(S.me, true);
   renderTrade();
 }
+function qtyUnit() { return (S && (S.mode === "swing" || S.mode === "day")) ? 1000 : 1; }
+function readQty() { return (parseInt(el("qtyInput").value, 10) || 0) * qtyUnit(); }
+function setQtyDisplay(shares) { el("qtyInput").value = Math.max(1, Math.round(shares / qtyUnit())); }
+function fmtQty(shares) { return qtyUnit() === 1000 ? Math.round(shares / 1000).toLocaleString() + " 張" : shares.toLocaleString() + " 股"; }
 function myTrade(side) {
   if (!S || S.finished) return;
   if (S.mode === "futures") { futTrade(side === "cover" ? "buy" : side === "short" ? "sell" : side); return; }
   const ls = limitState();
   if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; playSound("error"); return; }
   if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; playSound("error"); return; }
-  let qty = parseInt(el("qtyInput").value, 10);
+  let qty = readQty();
   let adjNote = "";
   const cap = side === "buy" ? maxBuyQty(S.me, curPrice()) : side === "marginBuy" ? maxMarginQty(S.me, curPrice()) : side === "short" ? maxShortQty(S.me, curPrice()) : null;
   if (cap !== null && qty > cap && cap > 0) {
     qty = cap >= 1000 ? Math.floor(cap / 1000) * 1000 : cap;
-    adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）";
+    adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + fmtQty(qty) + "）";
   }
   let r = execute(S.me, side, qty, curPrice(), true);
-  if (!r.ok && cap !== null && cap > 0 && qty > cap) { qty = cap; r = execute(S.me, side, qty, curPrice(), true); if (r.ok) adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）"; }
-  if (r.ok) { showTradeToast(sideLabel(side), r.qty.toLocaleString() + " 股", curPrice()); el("tradeMsg").textContent = adjNote; } else el("tradeMsg").textContent = r.msg;
+  if (!r.ok && cap !== null && cap > 0 && qty > cap) { qty = cap; r = execute(S.me, side, qty, curPrice(), true); if (r.ok) adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + fmtQty(qty) + "）"; }
+  if (r.ok) { showTradeToast(sideLabel(side), fmtQty(r.qty), curPrice()); el("tradeMsg").textContent = adjNote; } else el("tradeMsg").textContent = r.msg;
   if (!r.ok) playSound("error");
   if (r.ok) {
     playSound((side === "buy" || side === "marginBuy" || side === "cover") ? "buy" : "sell");
     buzz(12);
     S._flashSide = side;
-    logLine(progressLabel() + " " + sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()));
+    logLine(progressLabel() + " " + sideLabel(side) + " " + fmtQty(r.qty) + " @ " + fmtPrice(curPrice()));
     checkMaintenance(S.me, true);
     // 成交後股數欄自動跳到目前倉位股數，方便直接平倉/減碼
-    if (S.me.qty !== 0) el("qtyInput").value = Math.abs(S.me.qty);
+    if (S.me.qty !== 0) setQtyDisplay(Math.abs(S.me.qty));
     save.stats.trades = (save.stats.trades || 0) + 1;
     if (side === "marginBuy") save.stats.marginTrades = (save.stats.marginTrades || 0) + 1;
     if (side === "short") save.stats.shortTrades = (save.stats.shortTrades || 0) + 1;
@@ -4108,7 +4112,7 @@ function renderTrade() {
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
   unrealEl.className = unreal >= 0 ? "up" : "down";
   el("pnlPos").textContent = S.me.qty !== 0
-    ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : Math.abs(S.me.qty) >= 10000 ? (Math.abs(S.me.qty) / 10000).toFixed(1) + "萬" : Math.abs(S.me.qty).toLocaleString() + "股")
+    ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : fmtQty(Math.abs(S.me.qty)))
     : "空手";
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
   const mt = el("marginToggleBtn"); if (mt) mt.classList.toggle("hidden", S.mode === "futures");
@@ -4186,7 +4190,7 @@ function handleAvatarUpload(file) {
 async function refreshFeedbackCount() { try { const r = await api("/feedback/count"); if (r && r.count != null) el("feedbackCount").textContent = r.count; } catch (e) {} }
 function updateEstimate() {
   if (!S) return;
-  const qty = parseInt(el("qtyInput").value, 10) || 0;
+  const qty = readQty();
   if (S.mode === "futures") {
     el("tradeEstimate").textContent = qty > 0
       ? qty + " 口 · 保證金 " + fmtWan(qty * S.fut.margin) + " · 費 " + fmt(S.fut.fee * qty + curPrice() * S.fut.mult * qty * 0.00002) + " · 可下 " + (futMaxContracts() + Math.abs(S.me.qty)) + " 口"
@@ -4197,8 +4201,8 @@ function updateEstimate() {
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
     ? (marginOn && S.me.qty >= 0 ? "自備 " + fmtWan(amt * 0.4) + " · " : "") +
-      "可買 " + (marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " 股 · 可放空 " + maxShortQty(S.me, price) + " 股"
-    : "輸入股數後顯示估算。";
+      "可買 " + fmtQty(marginOn ? maxMarginQty(S.me, price) : maxBuyQty(S.me, price)) + " · 可放空 " + fmtQty(maxShortQty(S.me, price))
+    : (qtyUnit() === 1000 ? "輸入張數後顯示估算。" : "輸入股數後顯示估算。");
 }
 
 /* ---------- 結算 ---------- */
@@ -4685,13 +4689,13 @@ function bindEvents() {
     updateEstimate();
   });
   el("qtyMinus").addEventListener("click", () => {
-    const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = S && S.mode === "futures" ? Math.max(1, q - 1) : Math.max(1000, q - 1000);
+    const q = parseInt(el("qtyInput").value, 10) || 1;
+    el("qtyInput").value = Math.max(1, q - 1);
     updateEstimate();
   });
   el("qtyPlus").addEventListener("click", () => {
-    const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = S && S.mode === "futures" ? q + 1 : q + 1000;
+    const q = parseInt(el("qtyInput").value, 10) || 1;
+    el("qtyInput").value = q + 1;
     updateEstimate();
   });
   const fb = el("foresightBtn"); if (fb) fb.addEventListener("click", useForesight);
@@ -4716,19 +4720,19 @@ function bindEvents() {
     if (S.me.qty > 0) { myTrade("sell"); return; }
     const price = curPrice();
     const maxS = maxShortQty(S.me, price);
-    const q = parseInt(el("qtyInput").value, 10) || 0;
+    const q = readQty();
     if (maxS <= 0) { el("tradeMsg").textContent = "可用資金不足，無法放空。"; return; }
-    if (q > maxS) { el("qtyInput").value = maxS; updateEstimate(); }
+    if (q > maxS) { setQtyDisplay(maxS); updateEstimate(); }
     myTrade("short");
-    if (q > maxS && S.me.qty < 0) el("tradeMsg").textContent = "已自動調整為可放空上限 " + maxS.toLocaleString() + " 股並成交。";
+    if (q > maxS && S.me.qty < 0) el("tradeMsg").textContent = "已自動調整為可放空上限 " + fmtQty(maxS) + "並成交。";
   });
   el("flatBtn").addEventListener("click", () => {
     if (!S || S.finished) return;
-    const q = parseInt(el("qtyInput").value, 10);
+    const q = readQty();
     if (S.me.qty !== 0 && q > 0 && q < Math.abs(S.me.qty)) { myTrade(S.me.qty > 0 ? "sell" : "cover"); return; }
     const flatQty = Math.abs(S.me.qty), flatSide = S.me.qty > 0 ? "賣出" : "買進";
     const r = flatAll(S.me, curPrice(), true);
-    if (r.ok) { showTradeToast(flatSide, flatQty.toLocaleString() + (S.mode === "futures" ? " 口" : " 股"), curPrice()); el("tradeMsg").textContent = ""; } else el("tradeMsg").textContent = r.msg;
+    if (r.ok) { showTradeToast(flatSide, S.mode === "futures" ? flatQty + " 口" : fmtQty(flatQty), curPrice()); el("tradeMsg").textContent = ""; } else el("tradeMsg").textContent = r.msg;
     if (r.ok) { logLine(progressLabel() + " 全部平倉 @ " + fmtPrice(curPrice())); playSound("sell"); buzz(12); S._flashSide = "sell"; }
     renderTrade();
   });
@@ -4900,7 +4904,7 @@ function setQtyByCash(frac) {
   // 整張制：結果 ≥1000 股時向下取整到整張（1000 股）；不足 1 張時以股計算（零股）
   if (q >= 1000 && S.mode !== "us") q = Math.floor(q / 1000) * 1000;
   if (q < 1) q = 1;
-  el("qtyInput").value = q;
+  setQtyDisplay(q);
   updateEstimate();
 }
 
