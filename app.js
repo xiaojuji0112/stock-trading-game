@@ -3613,7 +3613,7 @@ function checkMaintenance(acc, isMe) {
     return;
   }
   if (m === Infinity) return;
-  if (m < MAINT_FORCE || equityOf(acc, price) <= 0) {
+  if ((acc.loan > 0 || acc.qty < 0) && (m < MAINT_FORCE || equityOf(acc, price) <= 0)) {
     flatAll(acc, price, isMe);
     const who = "你的";
     logLine(progressLabel() + " ⚠ " + who + "維持率 " + m.toFixed(1) + "% 低於 120%，強制平倉。");
