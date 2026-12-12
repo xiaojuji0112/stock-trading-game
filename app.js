@@ -4795,6 +4795,11 @@ function bindEvents() {
   el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
   el("restoreBackupBtn").addEventListener("click", restoreByCode);
   let delArmed = 0, delTimer = null;
+  el("logoutBtn").addEventListener("click", () => {
+    cloudSavePush(); cloudSync();
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); localStorage.removeItem("leek-token"); localStorage.removeItem("leek-uid"); } catch (e) {}
+    cloudUser = null; cloudToken = null; save = defaultSave(); stopPlay(); show("createScreen");
+  });
   el("deleteAcctBtn").addEventListener("click", async () => {
     const btn = el("deleteAcctBtn");
     delArmed++;
