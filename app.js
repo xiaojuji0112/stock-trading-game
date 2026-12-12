@@ -3070,7 +3070,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + avatarHtml(r.avatar, r.goldFrame) + '<span class="name-frame' + (r.goldFrame ? " gold-frame" : "") + '">' + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + ' ' + tierBadge(r.capital) + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
+      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + avatarHtml(r.avatar, r.goldFrame) + '<span class="name-frame' + (r.goldFrame ? " gold-frame" : "") + '">' + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + ' ' + tierBadge(r.capital, i) + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmtWan(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -4324,12 +4324,15 @@ const ACHIEVEMENTS = [
   { id:"pick_master", icon:"🎲", name:"指定操盤", title:"指定操盤手", desc:"用指定股票開局 5 次", coins:6, test:s=>(s.pickUses||0)>=5 },
   { id:"top10", icon:"🏆", name:"榜上有名", title:"榜上有名", desc:"資產擠進排行榜前 10 名", coins:20, test:s=>(s.top10||0)>=1 },
 ];
-function rankTier(capital) {
-  const tiers = [[5e11,"菁英","elite"],[5e10,"宗師","master"],[5e9,"大師","grand"],[5e8,"鑽石","diamond"],[1e8,"白金","plat"],[3e7,"金牌","gold"],[1e7,"銀牌","silver"],[0,"銅牌","bronze"]];
+function rankTier(capital, rank) {
+  if (rank != null && rank < 3 && (capital||0) >= 5e11) return { name: "菁英", cls: "elite" };
+  if (rank != null && rank < 8 && (capital||0) >= 5e10) return { name: "宗師", cls: "master" };
+  if (rank != null && rank < 18 && (capital||0) >= 5e9) return { name: "大師", cls: "grand" };
+  const tiers = [[5e8,"鑽石","diamond"],[1e8,"白金","plat"],[3e7,"金牌","gold"],[1e7,"銀牌","silver"],[0,"銅牌","bronze"]];
   for (const [min,name,cls] of tiers) if ((capital||0) >= min) return { name, cls };
   return { name: "銅牌", cls: "bronze" };
 }
-function tierBadge(capital) { const t = rankTier(capital); return '<span class="tier-badge tier-' + t.cls + '">' + t.name + '</span>'; }
+function tierBadge(capital, rank) { const t = rankTier(capital, rank); return '<span class="tier-badge tier-' + t.cls + '">' + t.name + '</span>'; }
 const SHOP_TITLES = { title_rich: "💸老子有錢", title_dad: "👨我爸會養我", title_money: "💎錢多到花不完", title_number: "🤑帳戶只是數字", title_bank: "🏦銀行是我家開的", title_car: "🚗超跑當代步車", title_jet: "✈️私人飛機通勤中", title_mom: "👩我媽說我最棒", title_mine: "🏠家裡有礦", title_landlord: "🔑房東是我爸", title_card: "💳副卡無上限", title_leek: "🥬天選韭菜", title_down: "📉買什麼跌什麼", title_roller: "🎢雲霄飛車股東", title_knife: "🧨接刀俠", title_stuck: "🌧️套牢專業戶", title_spend: "💸散財童子", title_king: "👑股海之王", title_wolf: "🐉華爾街之狼（台版）", title_short: "⚔️空軍總司令", title_limit: "🔥漲停獵人" };
 function achTitle() {
   if (!save) return "";
