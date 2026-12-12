@@ -2488,7 +2488,8 @@ const SHOP_ITEMS = [
   { id: "swapstock", name: "換股券", coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
   { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
-  { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" }
+  { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
+  { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" }
 ];
 
 const MISSIONS = [
@@ -4573,10 +4574,11 @@ function buyItem(item) {
   save.stats.shopBuys = (save.stats.shopBuys || 0) + 1;
   if (item.id === "xpboost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
   checkAchievements();
-  if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
+  if (item.id === "rebirth") { save.run.capital += 5000000; if (save.run.capital > save.run.best) save.run.best = save.run.capital; cloudSync(); }
+  else if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
   persist();
-  el("shopMsg").textContent = item.consumable ? "已購入：" + item.name + "（持有 " + save.entitlements[item.id] + "）" : "已開通：" + item.name;
+  el("shopMsg").textContent = item.id === "rebirth" ? "💰 重生成功！資產 +500 萬，目前 " + fmtWan(save.run.capital) : item.consumable ? "已購入：" + item.name + "（持有 " + save.entitlements[item.id] + "）" : "已開通：" + item.name;
   renderShop();
   renderLobby();
 }
