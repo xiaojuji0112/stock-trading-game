@@ -2912,9 +2912,11 @@ async function cloudSync() {
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
-  let { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(500);
-  if (error) { const r2 = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500); data = r2.data; error = r2.error; }
-  if (!error && data) { cloudRows = data; renderLeaderboard(); }
+  const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 7000))]);
+  let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(500));
+  if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500)); data = r2.data; error = r2.error; }
+  if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
+  else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
 }
 
 const ACCOUNTS_KEY = "taro-stock-tycoon-accounts-v1";
@@ -2967,7 +2969,7 @@ function renderLeaderboard() {
   try { if (cloudRows && cloudRows.length) { const sorted = [...cloudRows].sort((x, y) => y.capital - x.capital); const myIdx = sorted.findIndex(r => r.id === cloudUser.id); if (myIdx >= 0 && myIdx < 10 && !(save.stats.top10)) { save.stats.top10 = 1; checkAchievements(); } } } catch (e) {}
   const note = document.querySelector(".board-note");
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
-  if (cloudReady() && !cloudRows) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
+  if (cloudReady() && !cloudRows && !window.__boardFailed) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
   if (cloudRows && cloudRows.length) {
     const seenNames = new Map();
     for (const r of cloudRows) { const k = r.name; if (!seenNames.has(k) || (cloudUser && r.id === cloudUser.id)) seenNames.set(k, r); }
