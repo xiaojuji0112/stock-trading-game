@@ -4719,8 +4719,9 @@ function bindEvents() {
     if (!S || S.finished) return;
     const q = parseInt(el("qtyInput").value, 10);
     if (S.me.qty !== 0 && q > 0 && q < Math.abs(S.me.qty)) { myTrade(S.me.qty > 0 ? "sell" : "cover"); return; }
+    const flatQty = Math.abs(S.me.qty), flatSide = S.me.qty > 0 ? "賣出" : "買進";
     const r = flatAll(S.me, curPrice(), true);
-    el("tradeMsg").textContent = r.ok ? "已全部平倉。" : r.msg;
+    if (r.ok) { showTradeToast(flatSide, flatQty.toLocaleString() + (S.mode === "futures" ? " 口" : " 股"), curPrice()); el("tradeMsg").textContent = ""; } else el("tradeMsg").textContent = r.msg;
     if (r.ok) { logLine(progressLabel() + " 全部平倉 @ " + fmtPrice(curPrice())); playSound("sell"); buzz(12); S._flashSide = "sell"; }
     renderTrade();
   });
