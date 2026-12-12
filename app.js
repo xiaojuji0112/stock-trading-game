@@ -2766,6 +2766,7 @@ function renderAvatars2() {
 }
 function renderAvatars() {
   const g = el("avatarGrid");
+  if (typeof selectedAvatar === "string" && selectedAvatar.startsWith("data:image")) { g.innerHTML = '<button type="button" class="avatar-opt selected">' + avatarHtml(selectedAvatar) + '</button>'; return; }
   g.innerHTML = "";
   for (const a of AVATARS) {
     const b = document.createElement("button");
@@ -4824,6 +4825,7 @@ function bindEvents() {
   });
   el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
   el("avatarUpload").addEventListener("change", e => handleAvatarUpload(e.target.files[0]));
+  el("avatarUploadCreate").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 160; const cx = cv.getContext("2d"); const s = Math.min(img.width, img.height); cx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160); selectedAvatar = cv.toDataURL("image/jpeg", 0.82); renderAvatars(); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); });
   el("feedbackBtn").addEventListener("click", () => { el("feedbackModal").classList.remove("hidden"); refreshFeedbackCount(); });
   el("closeFeedbackBtn").addEventListener("click", () => el("feedbackModal").classList.add("hidden"));
   el("sendFeedbackBtn").addEventListener("click", async () => {
