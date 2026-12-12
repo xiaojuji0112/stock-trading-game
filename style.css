@@ -1450,3 +1450,5 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .trade-toast { font-size: 13.5px !important; padding: 9px 12px !important; white-space: normal !important; text-align: center; }
 .trade-toast { left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important; transform: translateY(-90px) !important; }
 .trade-toast.show { transform: translateY(0) !important; }
+.result-actions { display: flex; flex-direction: column; gap: 8px; }
+.result-actions button { width: 100%; }
