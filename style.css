@@ -1356,3 +1356,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .board-cap { font-size: 12.5px; }
   .board-badge { font-size: 9.5px; }
 }
+
+.shop-dragon { width: 52px; height: 52px; object-fit: contain; mix-blend-mode: screen; flex: none; }
+.name-frame.gold-frame { background: linear-gradient(90deg, rgba(245,197,66,.25), rgba(255,217,112,.1)); border: 1px solid #f5c542; border-radius: 999px; padding: 1px 8px 1px 2px; color: #ffd970; font-weight: 800; }
