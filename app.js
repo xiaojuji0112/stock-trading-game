@@ -3033,12 +3033,10 @@ function renderLobby() {
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
   { const lv = levelOf(save.xp); const cur = (lv - 1) * (lv - 1) * 60, nxt = lv * lv * 60; const pctv = Math.max(0, Math.min(100, Math.round((save.xp - cur) / (nxt - cur) * 100))); const f = el("xpFill"); if (f) f.style.width = pctv + "%"; const p = el("xpPct"); if (p) p.textContent = pctv + "%"; }
   el("vipBadge").classList.toggle("hidden", !isVip());
-  el("statCoins").textContent = save.coins;
   syncAccount();
   renderLeaderboard();
-  el("statCapital").textContent = fmtWan(save.run.capital);
   const run = save.run;
-  const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0);
+  const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0);
   const winRate = totalPlays && save.records ? Math.round(save.records.filter(r => r.ret > 0).length / Math.max(1, save.records.length) * 100) : 0;
   el("runInfo").innerHTML = run.finished
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
@@ -3058,9 +3056,8 @@ function renderLobby() {
     (save.daily.date === ds.key && save.daily.ret !== null
       ? " · 今日已記錄成績 <strong class=\"" + (save.daily.ret >= 0 ? "up" : "down") + "\">" + pct(save.daily.ret) + "</strong>，可重玩練習"
       : " · 今日尚未挑戰");
-  el("statBestSwing").textContent = save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing);
-  el("statBestDay").textContent = save.stats.bestDay === null ? "-" : pct(save.stats.bestDay);
-  { const sf = el("statBestFut"); if (sf) sf.textContent = save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures); }
+
+
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
   renderMissions();

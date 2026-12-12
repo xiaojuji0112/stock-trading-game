@@ -1314,3 +1314,10 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .player-stats .stat strong { font-size: 12.5px; }
   .player-stats .stat span { font-size: 10px; }
 }
+
+/* v160: 統計併入玩家卡 */
+#runInfo { margin-top: 8px; }
+.ri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+.ri-stat { display: flex; flex-direction: column; min-width: 0; }
+.ri-stat em { font-style: normal; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.ri-stat b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
