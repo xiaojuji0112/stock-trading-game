@@ -2983,7 +2983,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar, r.goldFrame) + " " + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
+      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + avatarHtml(r.avatar, r.goldFrame) + '<span class="name-frame' + (r.goldFrame ? " gold-frame" : "") + '">' + (r.goldFrame ? "🐉" : "") + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmtWan(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }

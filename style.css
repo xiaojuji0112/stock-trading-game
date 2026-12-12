@@ -1367,3 +1367,5 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .board-name .avatar-wrap { margin: 0 8px 0 2px; width: 26px; height: 26px; align-items: center; justify-content: center; }
 .board-name .dragon-frame { width: 165%; }
 .name-frame.gold-frame { padding: 0 7px 0 1px; font-size: inherit; line-height: 1.5; display: inline-flex; align-items: center; gap: 2px; }
+
+.name-frame.gold-frame { padding: 0 7px; }
