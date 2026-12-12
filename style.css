@@ -1321,3 +1321,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .ri-stat { display: flex; flex-direction: column; min-width: 0; }
 .ri-stat em { font-style: normal; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 .ri-stat b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* v163: 統計格左右填滿 */
+#runInfo { width: 100%; box-sizing: border-box; }
+.ri-grid { width: 100%; box-sizing: border-box; }
+.run-info { display: block; width: 100%; }
