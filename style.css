@@ -1392,8 +1392,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .item-bar { padding: 2px 0 !important; gap: 5px !important; }
   .item-btn, .item-info { padding: 3px 9px !important; font-size: 12px !important; }
   .pnl-strip { padding: 3px 0 !important; }
-  .pnl-cell span { display: inline !important; font-size: 11px !important; margin-right: 3px; }
-  .pnl-cell strong { display: inline !important; font-size: 13px !important; }
+  .pnl-cell span { display: block !important; font-size: 11px !important; white-space: nowrap; }
+  .pnl-cell strong { display: block !important; font-size: 13px !important; white-space: nowrap; }
   .qty-row { margin: 3px 0 !important; }
   .qty-row input, .qty-btn, .qty-pct { height: 38px !important; }
   .margin-row { margin: 2px 0 !important; flex-wrap: nowrap !important; }
