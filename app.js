@@ -2912,7 +2912,7 @@ async function cloudSync() {
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
-  const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 7000))]);
+  const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
   let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(500));
   if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500)); data = r2.data; error = r2.error; }
   if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
