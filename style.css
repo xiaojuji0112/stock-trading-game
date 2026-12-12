@@ -1405,3 +1405,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .bottom-controls button { height: 42px !important; padding: 0 !important; }
   .chart-info-row { padding: 2px 0 !important; }
 }
+
+.trade-toast { position: fixed; top: 10px; left: 50%; transform: translate(-50%, -80px); z-index: 999; background: rgba(16,24,48,.96); border: 1px solid #f5c542; color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 15px; transition: transform .25s ease; pointer-events: none; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
+.trade-toast.show { transform: translate(-50%, 0); }
+.trade-toast.buy { border-color: #ff5a5a; }
+.trade-toast.sell { border-color: #2ecc71; }

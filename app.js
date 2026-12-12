@@ -3524,7 +3524,7 @@ function futTrade(side) {
   let adjNote = "";
   if (n > cap && cap > 0) { n = cap; adjNote = "（已自動調整為保證金可下上限 " + n + " 口）"; }
   const r = executeFut(dir, n, price);
-  el("tradeMsg").textContent = r.ok ? (dir > 0 ? "做多 " : "做空 ") + r.qty + " 口 @ " + fmtPrice(price) + " 成交。" + adjNote : r.msg;
+  if (r.ok) { showTradeToast(dir > 0 ? "買進" : "賣出", r.qty + " 口", price); el("tradeMsg").textContent = adjNote; } else el("tradeMsg").textContent = r.msg;
   if (!r.ok) { playSound("error"); return; }
   playSound(dir > 0 ? "buy" : "sell"); buzz(12); S._flashSide = dir > 0 ? "buy" : "sell";
   logLine(progressLabel() + " " + (dir > 0 ? "做多" : "做空") + " " + r.qty + " 口 @ " + fmtPrice(price));
@@ -3548,9 +3548,7 @@ function myTrade(side) {
   }
   let r = execute(S.me, side, qty, curPrice(), true);
   if (!r.ok && cap !== null && cap > 0 && qty > cap) { qty = cap; r = execute(S.me, side, qty, curPrice(), true); if (r.ok) adjNote = "（已自動調整為可" + (side === "short" ? "放空" : "買") + "上限 " + qty + " 股）"; }
-  el("tradeMsg").textContent = r.ok
-    ? sideLabel(side) + " " + r.qty + " 股 @ " + fmtPrice(curPrice()) + " 成交。" + adjNote
-    : r.msg;
+  if (r.ok) { showTradeToast(sideLabel(side), r.qty.toLocaleString() + " 股", curPrice()); el("tradeMsg").textContent = adjNote; } else el("tradeMsg").textContent = r.msg;
   if (!r.ok) playSound("error");
   if (r.ok) {
     playSound((side === "buy" || side === "marginBuy" || side === "cover") ? "buy" : "sell");
@@ -4143,6 +4141,15 @@ function renderTrendInfo() {
   const tp = el("tradePrice"), tc = el("tradeChange");
   if (tp) tp.classList.toggle("limit-up", ls3 === "up"), tp.classList.toggle("limit-down", ls3 === "down");
   if (tc) tc.classList.toggle("limit-up", ls3 === "up"), tc.classList.toggle("limit-down", ls3 === "down");
+}
+let _toastTimer = null;
+function showTradeToast(action, qtyText, price) {
+  const t = el("tradeToast"); if (!t) return;
+  const name = S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.id + " " + S.stock.name;
+  t.textContent = "✅ 已成交 " + action + " " + name + " @ " + fmtPrice(price) + " · " + qtyText;
+  t.className = "trade-toast show " + (action.includes("賣") || action.includes("空") ? "sell" : "buy");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { t.className = "trade-toast"; }, 2500);
 }
 function updateEstimate() {
   if (!S) return;
