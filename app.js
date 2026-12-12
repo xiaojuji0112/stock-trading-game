@@ -2825,7 +2825,7 @@ function dailyVipBonus() {
 
 /* ---------- 雲端帳號與真人排行榜（Supabase） ---------- */
 const CLOUD = { url: "https://wiapcbyxpvulkozcjslc.supabase.co", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
-let sb = null, cloudUser = null, cloudRows = null;
+let sb = null, cloudUser = null, cloudRows = null; try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
 function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
 function cloudInit() {
   if (!cloudReady() || sb) return;
