@@ -2491,7 +2491,26 @@ const SHOP_ITEMS = [
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
   { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" },
   { id: "title_rich", name: "稱號：老子有錢", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
-  { id: "title_dad", name: "稱號：我爸會養我", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" }
+  { id: "title_dad", name: "稱號：我爸會養我", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_money", name: "稱號：錢多到花不完", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_number", name: "稱號：帳戶只是數字", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_bank", name: "稱號：銀行是我家開的", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_car", name: "稱號：超跑當代步車", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_jet", name: "稱號：私人飛機通勤中", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_mom", name: "稱號：我媽說我最棒", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_mine", name: "稱號：家裡有礦", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_landlord", name: "稱號：房東是我爸", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_card", name: "稱號：副卡無上限", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_leek", name: "稱號：天選韭菜", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_down", name: "稱號：買什麼跌什麼", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_roller", name: "稱號：雲霄飛車股東", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_knife", name: "稱號：接刀俠", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_stuck", name: "稱號：套牢專業戶", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_spend", name: "稱號：散財童子", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_king", name: "稱號：股海之王", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_wolf", name: "稱號：華爾街之狼（台版）", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_short", name: "稱號：空軍總司令", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_limit", name: "稱號：漲停獵人", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" }
 ];
 
 const MISSIONS = [
@@ -4311,10 +4330,10 @@ function rankTier(capital) {
   return { name: "銅牌", cls: "bronze" };
 }
 function tierBadge(capital) { const t = rankTier(capital); return '<span class="tier-badge tier-' + t.cls + '">' + t.name + '</span>'; }
+const SHOP_TITLES = { title_rich: "💸老子有錢", title_dad: "👨我爸會養我", title_money: "💎錢多到花不完", title_number: "🤑帳戶只是數字", title_bank: "🏦銀行是我家開的", title_car: "🚗超跑當代步車", title_jet: "✈️私人飛機通勤中", title_mom: "👩我媽說我最棒", title_mine: "🏠家裡有礦", title_landlord: "🔑房東是我爸", title_card: "💳副卡無上限", title_leek: "🥬天選韭菜", title_down: "📉買什麼跌什麼", title_roller: "🎢雲霄飛車股東", title_knife: "🧨接刀俠", title_stuck: "🌧️套牢專業戶", title_spend: "💸散財童子", title_king: "👑股海之王", title_wolf: "🐉華爾街之狼（台版）", title_short: "⚔️空軍總司令", title_limit: "🔥漲停獵人" };
 function achTitle() {
   if (!save) return "";
-  if (save.titleId === "title_rich" && save.entitlements.title_rich) return "💸老子有錢";
-  if (save.titleId === "title_dad" && save.entitlements.title_dad) return "👨我爸會養我";
+  if (SHOP_TITLES[save.titleId] && save.entitlements[save.titleId]) return SHOP_TITLES[save.titleId];
   if (!save.titleId) return "";
   const a = ACHIEVEMENTS.find(x => x.id === save.titleId);
   return a && save.achievements && save.achievements[a.id] ? a.icon + a.title : "";
@@ -4564,7 +4583,7 @@ function renderShop() {
       "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    if ((item.id === "title_rich" || item.id === "title_dad") && owned) {
+    if (item.id.startsWith("title_") && owned) {
       b.textContent = save.titleId === item.id ? "使用中" : "裝上稱號";
       b.disabled = save.titleId === item.id;
       b.addEventListener("click", () => { save.titleId = item.id; persist(); cloudSync(); renderLobby(); renderShop(); });
@@ -4589,7 +4608,7 @@ function buyItem(item) {
   save.stats.shopBuys = (save.stats.shopBuys || 0) + 1;
   if (item.id === "xpboost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
   checkAchievements();
-  if (item.id === "title_rich" || item.id === "title_dad") { save.entitlements[item.id] = true; save.titleId = item.id; cloudSync(); }
+  if (item.id.startsWith("title_")) { save.entitlements[item.id] = true; save.titleId = item.id; cloudSync(); }
   else if (item.id === "rebirth") { save.run.capital += 5000000; if (save.run.capital > save.run.best) save.run.best = save.run.capital; cloudSync(); }
   else if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
