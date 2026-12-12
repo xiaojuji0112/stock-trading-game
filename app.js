@@ -2489,7 +2489,9 @@ const SHOP_ITEMS = [
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
   { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
-  { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" }
+  { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" },
+  { id: "title_rich", name: "稱號：老子有錢", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
+  { id: "title_dad", name: "稱號：我爸會養我", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" }
 ];
 
 const MISSIONS = [
@@ -4310,7 +4312,10 @@ function rankTier(capital) {
 }
 function tierBadge(capital) { const t = rankTier(capital); return '<span class="tier-badge tier-' + t.cls + '">' + t.name + '</span>'; }
 function achTitle() {
-  if (!save || !save.titleId) return "";
+  if (!save) return "";
+  if (save.titleId === "title_rich" && save.entitlements.title_rich) return "💸老子有錢";
+  if (save.titleId === "title_dad" && save.entitlements.title_dad) return "👨我爸會養我";
+  if (!save.titleId) return "";
   const a = ACHIEVEMENTS.find(x => x.id === save.titleId);
   return a && save.achievements && save.achievements[a.id] ? a.icon + a.title : "";
 }
@@ -4559,7 +4564,11 @@ function renderShop() {
       "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    if (item.id === "goldframe" && owned) {
+    if ((item.id === "title_rich" || item.id === "title_dad") && owned) {
+      b.textContent = save.titleId === item.id ? "使用中" : "裝上稱號";
+      b.disabled = save.titleId === item.id;
+      b.addEventListener("click", () => { save.titleId = item.id; persist(); cloudSync(); renderLobby(); renderShop(); });
+    } else if (item.id === "goldframe" && owned) {
       b.textContent = save.goldFrameOn === false ? "裝上龍框" : "拿掉龍框";
       b.addEventListener("click", () => { save.goldFrameOn = save.goldFrameOn === false ? true : false; persist(); cloudSync(); renderLobby(); renderShop(); });
     } else {
@@ -4580,7 +4589,8 @@ function buyItem(item) {
   save.stats.shopBuys = (save.stats.shopBuys || 0) + 1;
   if (item.id === "xpboost") save.stats.xpBoostUses = (save.stats.xpBoostUses || 0) + 1;
   checkAchievements();
-  if (item.id === "rebirth") { save.run.capital += 5000000; if (save.run.capital > save.run.best) save.run.best = save.run.capital; cloudSync(); }
+  if (item.id === "title_rich" || item.id === "title_dad") { save.entitlements[item.id] = true; save.titleId = item.id; cloudSync(); }
+  else if (item.id === "rebirth") { save.run.capital += 5000000; if (save.run.capital > save.run.best) save.run.best = save.run.capital; cloudSync(); }
   else if (item.consumable) save.entitlements[item.id] = (save.entitlements[item.id] || 0) + 1;
   else save.entitlements[item.id] = true;
   persist();
