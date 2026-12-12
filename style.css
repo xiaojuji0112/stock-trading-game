@@ -1440,3 +1440,7 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .trade-msg:empty { display: none !important; }
   .tab-page > * { margin-top: 2px !important; margin-bottom: 2px !important; }
 }
+
+.chart-info-row { display: flex; align-items: center; gap: 6px; }
+.bar-info-inline { flex: none; overflow: visible; text-overflow: clip; }
+.trade-msg-inline { margin-left: auto; font-size: 11.5px; color: #ffd166; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
