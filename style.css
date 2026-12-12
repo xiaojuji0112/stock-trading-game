@@ -1326,3 +1326,9 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 #runInfo { width: 100%; box-sizing: border-box; }
 .ri-grid { width: 100%; box-sizing: border-box; }
 .run-info { display: block; width: 100%; }
+
+/* v164: 排行榜徽章不截字 */
+.board-name { min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.board-name .name-frame { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-badge { flex: none; white-space: nowrap; }
+.board-me { flex: none; }

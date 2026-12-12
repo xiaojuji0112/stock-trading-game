@@ -3562,6 +3562,14 @@ function advance(n) {
     trackEquity(S.me);
     const ev = S.events[S.idx];
     if (ev) showEvent("📰 " + progressLabel() + "：" + ev);
+    const lsHit = (S.mode === "swing" || S.mode === "day") ? limitState() : null;
+    if (lsHit) {
+      showEvent(lsHit === "up" ? "🔒 漲停鎖死！本場自動結算。" : "🔒 跌停鎖死！本場自動結算。");
+      logLine(progressLabel() + (lsHit === "up" ? " 漲停鎖死，自動結算。" : " 跌停鎖死，自動結算。"));
+      buzz(30);
+      finishSession();
+      return;
+    }
   const ls2 = limitState(); if (ls2) buzz(30);
     if (S.idx >= S.total - 1) { finishSession(); return; }
   }
