@@ -4077,7 +4077,7 @@ function renderTrade() {
   const price = curPrice();
   const baseRef = (S.mode === "swing" || S.mode === "us") ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
-  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : "");
+  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : S.mode === "us" ? "（美金計價·匯率33）" : "");
   el("tradeMeta").textContent = "";
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
