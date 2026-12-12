@@ -2976,7 +2976,7 @@ async function cloudSync() {
   } catch (e) {}
   cloudFetchBoard();
 }
-setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 30000);
+setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 60000);
 async function cloudFetchBoard() {
   try {
     const data = await api("/board");
