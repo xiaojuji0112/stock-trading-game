@@ -4149,7 +4149,7 @@ function showTradeToast(action, qtyText, price) {
   t.textContent = "✅ 已成交 " + action + " " + name + " @ " + fmtPrice(price) + " · " + qtyText;
   t.className = "trade-toast show " + (action.includes("賣") || action.includes("空") ? "sell" : "buy");
   clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => { t.className = "trade-toast"; }, 2500);
+  _toastTimer = setTimeout(() => { t.className = "trade-toast"; }, 3000);
 }
 function updateEstimate() {
   if (!S) return;
