@@ -3840,6 +3840,20 @@ function drawChart() {
     ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
     ctx.fillText(fmtPrice(p), w - padR + 6, yy + 4);
   }
+  // 缺口標示（未回補的跳空缺口色塊）
+  for (let i = 1; i < bars.length; i++) {
+    const prev = bars[i - 1], cur = bars[i];
+    let gTop = null, gBot = null, col = null;
+    if (cur.l > prev.h) { gBot = prev.h; gTop = cur.l; col = "rgba(255,90,90,.28)"; }
+    else if (cur.h < prev.l) { gTop = prev.l; gBot = cur.h; col = "rgba(46,204,113,.28)"; }
+    if (gTop === null || (gTop - gBot) / prev.c < 0.004) continue;
+    let end = bars.length - 1;
+    for (let j = i + 1; j < bars.length; j++) {
+      if (col.includes("255") ? bars[j].l <= gBot : bars[j].h >= gTop) { end = j; break; }
+    }
+    ctx.fillStyle = col;
+    ctx.fillRect(x(i) - step / 2, y(gTop), x(end) + step / 2 - (x(i) - step / 2), Math.max(2, y(gBot) - y(gTop)));
+  }
   // 成本線
   if (S.me.qty !== 0 && S.me.avgCost > 0) {
     ctx.strokeStyle = "#f5c542";
