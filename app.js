@@ -2969,7 +2969,7 @@ async function restoreByCode() {
 async function cloudSync() {
   if (!cloudUser || !save || !save.profile) return;
   try {
-    await api("/sync", { profile: { name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, best_us: save.stats.bestUs == null ? null : save.stats.bestUs, gold_frame: !!save.entitlements.goldframe, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0) + (save.stats.usPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null }, code: save.backupCode || null }, true);
+    await api("/sync", { profile: { name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, best_us: save.stats.bestUs == null ? null : save.stats.bestUs, gold_frame: !!save.entitlements.goldframe && save.goldFrameOn !== false, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0) + (save.stats.usPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null }, code: save.backupCode || null }, true);
   } catch (e) {}
   cloudFetchBoard();
 }
@@ -3035,10 +3035,10 @@ function renderLeaderboard() {
     const seenNames = new Map();
     for (const r of cloudRows) { const k = r.name; if (!seenNames.has(k) || (cloudUser && r.id === cloudUser.id)) seenNames.set(k, r); }
     const dedupRows = [...seenNames.values()];
-    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, bestFutures: (cloudUser && r.id === cloudUser.id) ? save.stats.bestFutures : r.best_futures, bestUs: (cloudUser && r.id === cloudUser.id) ? save.stats.bestUs : r.best_us, goldFrame: (cloudUser && r.id === cloudUser.id) ? !!save.entitlements.goldframe : !!r.gold_frame, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
+    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, bestFutures: (cloudUser && r.id === cloudUser.id) ? save.stats.bestFutures : r.best_futures, bestUs: (cloudUser && r.id === cloudUser.id) ? save.stats.bestUs : r.best_us, goldFrame: (cloudUser && r.id === cloudUser.id) ? (!!save.entitlements.goldframe && save.goldFrameOn !== false) : !!r.gold_frame, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
     const bm = window.__boardMode || "capital";
     const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : bm === "futures" ? (r.bestFutures == null ? -Infinity : r.bestFutures) : bm === "us" ? (r.bestUs == null ? -Infinity : r.bestUs) : r.capital;
-    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.bestUs = save.stats.bestUs; mine.goldFrame = !!save.entitlements.goldframe; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
+    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.bestUs = save.stats.bestUs; mine.goldFrame = !!save.entitlements.goldframe && save.goldFrameOn !== false; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
     rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows.slice(0, 100);
@@ -3095,7 +3095,7 @@ function renderLobby() {
   ensureMarket();
   const p = save.profile;
   setAvatarEl(el("playerAvatar"), p.avatar);
-  { const pa = el("playerAvatar"); if (!pa.parentElement.classList.contains("avatar-wrap")) { const w = document.createElement("span"); w.className = "avatar-wrap lobby-avatar-wrap"; pa.parentElement.insertBefore(w, pa); w.appendChild(pa); } let fr = pa.parentElement.querySelector(".dragon-frame"); if (save.entitlements.goldframe && !fr) { fr = document.createElement("img"); fr.className = "dragon-frame"; fr.src = DRAGON_FRAME; pa.parentElement.appendChild(fr); } if (fr) fr.style.display = save.entitlements.goldframe ? "" : "none"; }
+  { const pa = el("playerAvatar"); if (!pa.parentElement.classList.contains("avatar-wrap")) { const w = document.createElement("span"); w.className = "avatar-wrap lobby-avatar-wrap"; pa.parentElement.insertBefore(w, pa); w.appendChild(pa); } let fr = pa.parentElement.querySelector(".dragon-frame"); if (save.entitlements.goldframe && save.goldFrameOn !== false && !fr) { fr = document.createElement("img"); fr.className = "dragon-frame"; fr.src = DRAGON_FRAME; pa.parentElement.appendChild(fr); } if (fr) fr.style.display = (save.entitlements.goldframe && save.goldFrameOn !== false) ? "" : "none"; }
   const tb = el("titleBadge"); if (tb) { const t = achTitle(); tb.textContent = t; tb.classList.toggle("hidden", !t); }
   el("playerNameLabel").textContent = p.name;
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;
@@ -4552,9 +4552,14 @@ function renderShop() {
       "</span></span>";
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = owned ? "已開通" : (item.coins + " 韭菜幣" + (have ? "（持有 " + have + "）" : ""));
-    b.disabled = owned;
-    b.addEventListener("click", () => buyItem(item));
+    if (item.id === "goldframe" && owned) {
+      b.textContent = save.goldFrameOn === false ? "裝上龍框" : "拿掉龍框";
+      b.addEventListener("click", () => { save.goldFrameOn = save.goldFrameOn === false ? true : false; persist(); cloudSync(); renderLobby(); renderShop(); });
+    } else {
+      b.textContent = owned ? "已開通" : (item.coins + " 韭菜幣" + (have ? "（持有 " + have + "）" : ""));
+      b.disabled = owned;
+      b.addEventListener("click", () => buyItem(item));
+    }
     row.appendChild(b);
     box.appendChild(row);
   }
@@ -4804,7 +4809,8 @@ function bindEvents() {
     }
     delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; const lm2 = el("lobbyMsg"); if (lm2 && lm2.textContent.startsWith("⚠")) lm2.textContent = ""; }, 4000);
   });
-  el("avatarBtn").addEventListener("click", () => { renderAvatars2(); el("avatarModal").classList.remove("hidden"); });
+  el("avatarBtn").addEventListener("click", () => { renderAvatars2(); const tb = el("goldFrameToggle"); if (tb) { tb.style.display = save.entitlements.goldframe ? "" : "none"; tb.textContent = save.goldFrameOn === false ? "🐉 裝上金色龍框" : "🐉 拿掉金色龍框"; } el("avatarModal").classList.remove("hidden"); });
+  el("goldFrameToggle").addEventListener("click", () => { save.goldFrameOn = save.goldFrameOn === false ? true : false; persist(); cloudSync(); renderLobby(); el("goldFrameToggle").textContent = save.goldFrameOn === false ? "🐉 裝上金色龍框" : "🐉 拿掉金色龍框"; });
   el("closeProfileBtn").addEventListener("click", () => el("profileModal").classList.add("hidden"));
   el("leaderboardList").addEventListener("click", e => {
     const t = e.target.closest(".board-click");
