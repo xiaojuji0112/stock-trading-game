@@ -4160,7 +4160,7 @@ function renderTrendInfo() {
 let _toastTimer = null;
 function showTradeToast(action, qtyText, price) {
   const t = el("tradeToast"); if (!t) return;
-  const name = S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.id + " " + S.stock.name;
+  const name = S.blind ? "盲測股票" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.id + " " + S.stock.name;
   t.textContent = "✅ 已成交 " + action + " " + name + " @ " + fmtPrice(price) + " · " + qtyText;
   t.className = "trade-toast show " + (action.includes("賣") || action.includes("空") ? "sell" : "buy");
   clearTimeout(_toastTimer);
