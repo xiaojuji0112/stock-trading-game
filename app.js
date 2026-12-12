@@ -4799,7 +4799,7 @@ function bindEvents() {
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); localStorage.removeItem("leek-token"); localStorage.removeItem("leek-uid"); } catch (e) {}
     cloudUser = null; cloudToken = null; save = defaultSave(); stopPlay(); show("createScreen");
   });
-  el("deleteAcctBtn").addEventListener("click", async () => {
+  if (el("deleteAcctBtn")) el("deleteAcctBtn").addEventListener("click", async () => {
     const btn = el("deleteAcctBtn");
     delArmed++;
     clearTimeout(delTimer);
