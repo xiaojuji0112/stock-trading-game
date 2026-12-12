@@ -2739,11 +2739,8 @@ async function createProfile() {
   if (!name) { el("createError").textContent = "請先輸入角色名稱。"; return; }
   el("createError").textContent = "檢查名字中…";
   let taken = (cloudRows || []).some(r => r.name === name && !(cloudUser && r.id === cloudUser.id));
-  if (!taken && sb) {
-    try {
-      const res = await Promise.race([sb.from("profiles").select("id").eq("name", name).limit(1), new Promise(r => setTimeout(() => r({ data: null }), 6000))]);
-      if (res.data && res.data.length && !(cloudUser && res.data[0].id === cloudUser.id)) taken = true;
-    } catch (e) {}
+  if (!taken) {
+    try { const d = await api("/board"); if (Array.isArray(d) && d.some(r => r.name === name && !(cloudUser && r.id === cloudUser.id))) taken = true; } catch (e) {}
   }
   if (taken) { el("createError").textContent = "這個名字已經有人用了，換一個吧。"; return; }
   el("createError").textContent = "";
@@ -2834,51 +2831,58 @@ function dailyVipBonus() {
 // ===== 帳號庫與排行榜（本機帳號 + 示範帳號；真人後端上線後改讀伺服器） =====
 
 /* ---------- 雲端帳號與真人排行榜（Supabase） ---------- */
-const CLOUD = { url: "https://wiapcbyxpvulkozcjslc.supabase.co", anonKey: "sb_publishable_K7nOX6R_76BkGRIU1tTR_g_VSdyf8a8" }; // 填入 Supabase Project URL 與 anon key 後啟用
-let sb = null, cloudUser = null, cloudRows = null; try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
-function cloudReady() { return !!(CLOUD.url && CLOUD.anonKey && window.supabase); }
+const API = "https://leek-api.leekgame.workers.dev";
+let sb = true, cloudUser = null, cloudRows = null, cloudToken = null;
+try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
+try { cloudToken = localStorage.getItem("leek-token"); const uid = localStorage.getItem("leek-uid"); if (cloudToken && uid) cloudUser = { id: uid }; } catch (e) {}
+function cloudReady() { return true; }
+async function api(path, body, auth) {
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: Object.assign({ "Content-Type": "application/json" }, auth && cloudToken ? { Authorization: "Bearer " + cloudToken } : {}), body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((data && data.error) || ("http " + r.status));
+  return data;
+}
+function setCloudAuth(token, uid) { cloudToken = token; cloudUser = { id: uid }; try { localStorage.setItem("leek-token", token); localStorage.setItem("leek-uid", uid); } catch (e) {} }
 function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
+let cloudInited = false;
 function cloudInit() {
-  if (!cloudReady() || sb) return;
-  sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
-  try {
-    sb.channel("announcements").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, p => { if (p.new && p.new.text && p.new.id > (window.__lastAnnId || 0)) { window.__lastAnnId = p.new.id; showDanmaku(p.new.text); } }).subscribe();
-    setInterval(async () => { try { const { data } = await sb.from("announcements").select("id,text").order("id", { ascending: false }).limit(1); if (data && data.length) { if (window.__lastAnnId == null) window.__lastAnnId = data[0].id; else if (data[0].id > window.__lastAnnId) { window.__lastAnnId = data[0].id; showDanmaku(data[0].text); } } } catch (e) {} }, 15000);
-    const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
-    const fetchTotal = async () => { try { const { data } = await sb.rpc("player_count"); if (data != null) { window.__totalPlayers = data; try { localStorage.setItem("muji-total-players", data); } catch (e) {} updateOnlineBadge(); } } catch (e) {} };
-    fetchTotal(); setInterval(fetchTotal, 60000);
-    const onlineCh = sb.channel("online-players", { config: { presence: { key: presenceKey } } });
-    onlineCh.on("presence", { event: "sync" }, () => { const n = Object.keys(onlineCh.presenceState()).length; window.__onlineN = n; updateOnlineBadge(); })
-      .subscribe(async status => { if (status === "SUBSCRIBED") await onlineCh.track({ at: Date.now() }); });
-  } catch (e) {}
-  sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) { cloudSync(); cloudSavePull(); } });
+  if (cloudInited) return; cloudInited = true;
+  const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
+  const pollAnn = async () => { try { const d = await api("/announcements/latest"); if (d && d.id) { if (window.__lastAnnId == null) window.__lastAnnId = d.id; else if (d.id > window.__lastAnnId) { window.__lastAnnId = d.id; showDanmaku(d.text); } } } catch (e) {} };
+  pollAnn(); setInterval(pollAnn, 15000);
+  const fetchTotal = async () => { try { const d = await api("/count"); if (d && d.count != null) { window.__totalPlayers = d.count; try { localStorage.setItem("muji-total-players", d.count); } catch (e) {} updateOnlineBadge(); } } catch (e) {} };
+  fetchTotal(); setInterval(fetchTotal, 60000);
+  const beat = async () => { try { await api("/presence", { key: presenceKey }); const d = await api("/online"); window.__onlineN = d.online; updateOnlineBadge(); } catch (e) {} };
+  beat(); setInterval(beat, 20000);
+  cloudEnsureGuest().then(() => { if (cloudUser) { cloudSync(); cloudSavePull(); } });
 }
 async function cloudEnsureGuest() {
-  if (!sb) return;
-  const { data } = await sb.auth.getSession();
-  if (data.session) { cloudUser = data.session.user; return; }
-  const r = await sb.auth.signInAnonymously();
-  if (!r.error) cloudUser = r.data.user;
+  if (cloudUser && cloudToken) return;
+  try {
+    const code = save && save.backupCode ? save.backupCode : null;
+    const d = await api("/auth/claim", code ? { code } : {});
+    setCloudAuth(d.token, d.user_id);
+  } catch (e) {
+    try { const d = await api("/auth/claim", {}); setCloudAuth(d.token, d.user_id); } catch (e2) {}
+  }
 }
-
 let cloudSaveTimer = null;
 function cloudSavePush() {
-  if (!sb || !cloudUser || !save) return;
+  if (!cloudUser || !save) return;
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer = setTimeout(async () => {
-    try {
-      await sb.from("saves").upsert({ user_id: cloudUser.id, data: save, updated_at: new Date().toISOString() });
-      if (save.backupCode) await sb.rpc("save_recovery", { p_code: save.backupCode, p_user_id: cloudUser.id, p_data: save });
-    } catch (e) {}
+    try { const slim = Object.assign({}, save); delete slim.market; await api("/sync", { save: slim, code: save.backupCode || null }, true); } catch (e) {}
   }, 1500);
 }
 async function cloudSavePull() {
-  if (!sb || !cloudUser) return;
+  if (!cloudUser) return;
   try { if (sessionStorage.getItem("skipCloudPull") === "1") { sessionStorage.removeItem("skipCloudPull"); return; } } catch (e) {}
   try {
-    const { data } = await sb.from("saves").select("data,updated_at").eq("user_id", cloudUser.id).maybeSingle();
-    if (data && data.data && data.data.profile && (!save || !save.profile || (data.data.savedAt || 0) > (save.savedAt || 0))) {
-      save = data.data;
+    const d = await api("/save", null, true);
+    if (d && d.save && d.save.profile && (!save || !save.profile || (d.save.savedAt || 0) > (save.savedAt || 0))) {
+      const keepMarket = save && save.market;
+      save = d.save;
+      if (!save.market && keepMarket) save.market = keepMarket;
       persist();
       if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); }
     }
@@ -2898,45 +2902,41 @@ async function restoreByCode() {
   const msg = el("backupMsg");
   const code = el("restoreCodeInput").value.trim().toUpperCase();
   if (!code) { msg.textContent = "請先輸入備用碼。"; return; }
-  if (!cloudReady()) { msg.textContent = "雲端尚未啟用，無法載入。"; return; }
   cloudInit();
   msg.textContent = "載入中…";
   try {
-    await cloudEnsureGuest();
-    const { data, error } = await sb.rpc("load_recovery", { p_code: code });
-    if (error || !data || !data.profile) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; return; }
+    const d = await api("/restore", { code });
+    if (!d || !d.save || !d.save.profile) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; return; }
     const rb = el("restoreBackupBtn");
-    if (rb.dataset.armed !== code) { rb.dataset.armed = code; rb.textContent = "確定載入「" + data.profile.name + "」（資產 " + fmtWan(data.run.capital) + "）？再點一次確認"; msg.textContent = "目前裝置的進度會被覆蓋，請再點一次按鈕確認。"; return; }
+    if (rb.dataset.armed !== code) { rb.dataset.armed = code; rb.textContent = "確定載入「" + d.save.profile.name + "」（資產 " + fmtWan(d.save.run.capital) + "）？再點一次確認"; msg.textContent = "目前裝置的進度會被覆蓋，請再點一次按鈕確認。"; return; }
     rb.dataset.armed = ""; rb.textContent = "載入這個帳號";
-    save = data;
+    const keepMarket = save && save.market;
+    save = d.save;
+    if (!save.market && keepMarket) save.market = keepMarket;
     save.backupCode = code;
+    setCloudAuth(d.token, d.user_id);
     persist();
-    try { await sb.rpc("claim_profile", { p_code: code, p_new_id: cloudUser.id }); } catch (e) {}
     cloudSync();
     cloudSavePush();
     el("backupModal").classList.add("hidden");
     enterLobby();
     const lm = el("lobbyMsg"); if (lm) { const m2 = "✅ 已載入帳號「" + save.profile.name + "」。"; lm.textContent = m2; setTimeout(() => { if (lm.textContent === m2) lm.textContent = ""; }, 3000); }
-  } catch (e) { msg.textContent = "載入失敗，請稍後再試。"; }
+  } catch (e) { msg.textContent = "找不到這個備用碼，請確認輸入正確。"; }
 }
 async function cloudSync() {
-  if (!sb || !cloudUser || !save || !save.profile) return;
-  const baseRow = { id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() };
-  const extRow = Object.assign({}, baseRow, { best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, gold_frame: !!save.entitlements.goldframe, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null });
-  const up = await sb.from("profiles").upsert(extRow);
-  if (up.error) await sb.from("profiles").upsert(baseRow);
+  if (!cloudUser || !save || !save.profile) return;
+  try {
+    await api("/sync", { profile: { name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, gold_frame: !!save.entitlements.goldframe, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null }, code: save.backupCode || null }, true);
+  } catch (e) {}
   cloudFetchBoard();
 }
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 60000);
 async function cloudFetchBoard() {
-  if (!sb) return;
-  const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
-  let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(100));
-  if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(100)); data = r2.data; error = r2.error; }
-  if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
-  else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
+  try {
+    const data = await api("/board");
+    if (Array.isArray(data)) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
+  } catch (e) { if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); } }
 }
-
 const ACCOUNTS_KEY = "taro-stock-tycoon-accounts-v1";
 const DEMO_ACCOUNTS = [
   { name: "阿哲", avatar: "🦊", capital: 3280000, stage: 14 },
@@ -4681,15 +4681,9 @@ function bindEvents() {
     else if (delArmed === 2) { btn.textContent = "最後確認！再按一下刪除"; el("lobbyMsg").textContent = "⚠ 真的要刪除嗎？再按一下就刪除了。"; }
     else {
       btn.textContent = "刪除中…";
-      if (sb && cloudUser) {
-        const { error } = await sb.rpc("delete_my_account");
-        if (error) {
-          try { await sb.from("profiles").delete().eq("id", cloudUser.id); } catch (e) {}
-          try { await sb.from("saves").delete().eq("user_id", cloudUser.id); } catch (e) {}
-        }
-      }
+      if (cloudUser) { try { await api("/delete", {}, true); } catch (e) {} }
       try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
-      if (sb) { try { await sb.auth.signOut(); } catch (e) {} cloudUser = null; }
+      cloudUser = null; cloudToken = null; try { localStorage.removeItem("leek-token"); localStorage.removeItem("leek-uid"); } catch (e) {}
       save = defaultSave(); delArmed = 0; btn.textContent = "刪除帳號";
       stopPlay(); show("createScreen");
       return;
@@ -4709,10 +4703,8 @@ function bindEvents() {
   el("sendAnnounceBtn").addEventListener("click", async () => {
     const key = el("announceKey").value.trim(), text = el("announceText").value.trim();
     if (!key || !text) { el("announceMsg").textContent = "請填金鑰與公告內容。"; return; }
-    if (!sb) { el("announceMsg").textContent = "雲端未連線。"; return; }
-    el("announceMsg").textContent = "發送中…（後端較慢時需等十幾秒）";
-    const { error } = await sb.rpc("send_announcement", { p_key: key, p_text: text });
-    if (error) { el("announceMsg").textContent = "發送失敗：" + (error.message || "金鑰錯誤或後端未設定"); return; }
+    el("announceMsg").textContent = "發送中…";
+    try { await api("/announce", { key, text }); } catch (e) { el("announceMsg").textContent = "發送失敗：金鑰錯誤或後端未設定"; return; }
     localStorage.setItem("announceKey", key); showDanmaku(text);
     el("announceText").value = "";
     el("announceModal").classList.add("hidden");
