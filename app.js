@@ -3048,6 +3048,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
       + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
+      + '<span class="ri-stat"><em>期貨最佳</em><b>' + (save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures)) + '</b></span>'
       + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
