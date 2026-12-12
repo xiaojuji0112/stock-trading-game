@@ -1469,3 +1469,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .update-list { max-height: 62vh; overflow-y: auto; text-align: left; padding-right: 6px; }
 .update-list p { margin: 0 0 12px; line-height: 1.55; color: #dbe4ff; }
 .update-list strong { color: #ffd75e; }
+.player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.player-name .small-btn { flex: 1 1 22%; text-align: center; padding: 6px 4px !important; font-size: 13px !important; white-space: nowrap; }
+#soundBtn { flex: 0 0 44px; }
