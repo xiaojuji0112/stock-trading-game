@@ -4614,7 +4614,7 @@ function bindEvents() {
       const rng = mulberry32(hashSeed(u.id + daySeed));
       const chg = (rng() - 0.46) * 0.09;
       const price = u.base * (1 + chg);
-      return '<button type="button" class="us-row" data-us="' + i + '"><span class="us-code">' + u.id + '</span><span class="us-name">' + u.name + '</span><span class="us-price">$' + price.toFixed(2) + '</span><span class="us-chg ' + (chg >= 0 ? "up" : "down") + '">' + pct(chg) + '</span></button>';
+      return '<button type="button" class="us-row" data-us="' + i + '"><span class="us-code">' + u.id + '</span><span class="us-name">' + u.name + '</span><span class="us-price">$' + price.toFixed(2) + '</span><span class="us-chg ' + (chg >= 0 ? "up" : "down") + '">' + (chg >= 0 ? "+" : "") + (u.base * chg).toFixed(2) + ' (' + pct(chg) + ')</span></button>';
     }).join("");
     el("usModal").classList.remove("hidden");
   });
