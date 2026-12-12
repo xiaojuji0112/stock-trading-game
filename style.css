@@ -1386,3 +1386,22 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
   .chart-card { border-radius: 16px 0 0 16px !important; border-right: none !important; border-bottom: 1px solid rgba(255,255,255,.09) !important; }
   .unified-panel { border-radius: 0 16px 16px 0 !important; border-top: 1px solid rgba(255,255,255,.09) !important; }
 }
+
+/* v196: 下方控制區壓縮成緊湊單排，空間給K線 */
+@media (max-width: 980px) {
+  .item-bar { padding: 2px 0 !important; gap: 5px !important; }
+  .item-btn, .item-info { padding: 3px 9px !important; font-size: 12px !important; }
+  .pnl-strip { padding: 3px 0 !important; }
+  .pnl-cell span { display: inline !important; font-size: 11px !important; margin-right: 3px; }
+  .pnl-cell strong { display: inline !important; font-size: 13px !important; }
+  .qty-row { margin: 3px 0 !important; }
+  .qty-row input, .qty-btn, .qty-pct { height: 38px !important; }
+  .margin-row { margin: 2px 0 !important; flex-wrap: nowrap !important; }
+  .margin-toggle { padding: 4px 10px !important; font-size: 12px !important; flex: none; }
+  #tradeEstimate { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .big-actions { margin: 4px 0 !important; }
+  .big-btn { height: 46px !important; padding: 0 !important; }
+  .bottom-controls { margin-top: 4px !important; }
+  .bottom-controls button { height: 42px !important; padding: 0 !important; }
+  .chart-info-row { padding: 2px 0 !important; }
+}
