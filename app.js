@@ -3624,7 +3624,7 @@ function checkMaintenance(acc, isMe) {
     flatAll(acc, price, isMe);
     const who = "你的";
     logLine(progressLabel() + " ⚠ " + who + "維持率 " + m.toFixed(1) + "% 低於 120%，強制平倉。");
-    if (isMe) showEvent("⚠ 維持率 " + m.toFixed(1) + "% 低於 120%，已強制平倉。融資融券請留意維持率。");
+    if (isMe) { showEvent("⚠ 維持率 " + m.toFixed(1) + "% 低於 120%，融資斷頭！直接判定破產。"); S.marginBankrupt = true; setTimeout(() => { if (S && !S.finished) finishSession(); }, 800); }
   } else if (m < MAINT_CALL && isMe) {
     showEvent("⚠ 追繳警告：維持率 " + m.toFixed(1) + "% 低於 130%，請補保證金、償還融資或減碼，跌破 120% 將強制平倉。");
   }
@@ -3689,14 +3689,14 @@ function finishSession() {
     save.run.capital = Math.round(finalEq);
     if (save.run.capital > save.run.best) save.run.best = save.run.capital;
     if (save.run.stage > save.run.bestStage) save.run.bestStage = save.run.stage;
-    if (save.run.capital < 100000 && (save.entitlements.lifesave || 0) > 0) {
+    if ((save.run.capital < 100000 || S.marginBankrupt) && (save.entitlements.lifesave || 0) > 0) {
       save.entitlements.lifesave--; save.stats.lifesaveUsed = (save.stats.lifesaveUsed || 0) + 1;
       save.run.capital = Math.round(S.startCash);
       runNote = "免死金牌發動！本場破產結算作廢，資產回溯到本場開始前的 " + fmt(save.run.capital) + "，下一場以此資產開始。（免死金牌剩 " + save.entitlements.lifesave + "）";
-    } else if (save.run.capital < 100000) {
+    } else if (save.run.capital < 100000 || S.marginBankrupt) {
       save.run.capital = 1000000;
       save.run.bankrupt = (save.run.bankrupt || 0) + 1;
-      runNote = "破產！結算資產低於 10 萬，系統已自動補足 100 萬，下一場以 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
+      runNote = (S.marginBankrupt ? "💀 融資斷頭！維持率低於 120% 直接判定破產" : "破產！結算資產低於 10 萬") + "，系統已自動補足 100 萬，下一場以 100 萬重新開始。歷史最高 " + fmt(save.run.best) + "。";
     } else {
       runNote = "結算完成，個人資產滾存為 " + fmt(save.run.capital) + "，下一場以此資產開始。";
     }
