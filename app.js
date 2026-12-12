@@ -2842,6 +2842,10 @@ function cloudInit() {
   sb = window.supabase.createClient(CLOUD.url, CLOUD.anonKey);
   try {
     sb.channel("announcements").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, p => { if (p.new && p.new.text) showDanmaku(p.new.text); }).subscribe();
+    const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
+    const onlineCh = sb.channel("online-players", { config: { presence: { key: presenceKey } } });
+    onlineCh.on("presence", { event: "sync" }, () => { const n = Object.keys(onlineCh.presenceState()).length; const b = el("onlineBadge"); if (b) b.textContent = "👥 " + n + " 人在線"; })
+      .subscribe(async status => { if (status === "SUBSCRIBED") await onlineCh.track({ at: Date.now() }); });
   } catch (e) {}
   sb.auth.getSession().then(({ data }) => { cloudUser = data.session ? data.session.user : null; if (cloudUser) { cloudSync(); cloudSavePull(); } });
 }
@@ -2923,8 +2927,8 @@ setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contai
 async function cloudFetchBoard() {
   if (!sb) return;
   const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
-  let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(250));
-  if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(250)); data = r2.data; error = r2.error; }
+  let { data, error } = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures,gold_frame").order("capital", { ascending: false }).limit(100));
+  if (error) { const r2 = await withTimeout(sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(100)); data = r2.data; error = r2.error; }
   if (!error && data) { cloudRows = data; window.__boardFailed = false; try { localStorage.setItem("muji-board-cache", JSON.stringify(data)); } catch (e) {} renderLeaderboard(); }
   else if (!cloudRows) { window.__boardFailed = true; renderLeaderboard(); }
 }
