@@ -10,6 +10,7 @@ function avatarHtml(v, framed) {
   return framed ? '<span class="avatar-wrap">' + inner + '<img class="dragon-frame" src="' + DRAGON_FRAME + '" alt=""></span>' : inner;
 }
 function avatarInner(v) {
+  if (typeof v === "string" && v.startsWith("data:image")) return '<img class="avatar-img" src="' + v + '" alt="">';
   if (typeof AVATAR_IMGS !== "undefined" && AVATAR_IMGS[v]) return '<img class="avatar-img" src="' + AVATAR_IMGS[v] + '" alt="">';
   return '<span class="avatar-emoji">' + (v && String(v).length <= 4 ? v : "🦊") + '</span>';
 }
@@ -4151,6 +4152,21 @@ function showTradeToast(action, qtyText, price) {
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => { t.className = "trade-toast"; }, 3000);
 }
+function handleAvatarUpload(file) {
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 160;
+    const cx = cv.getContext("2d");
+    const s = Math.min(img.width, img.height);
+    cx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
+    save.profile.avatar = cv.toDataURL("image/jpeg", 0.82);
+    persist(); renderLobby(); cloudSync();
+    el("avatarModal").classList.add("hidden");
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
 function updateEstimate() {
   if (!S) return;
   const qty = parseInt(el("qtyInput").value, 10) || 0;
@@ -4782,6 +4798,7 @@ function bindEvents() {
     el("announceModal").classList.add("hidden");
   });
   el("closeAvatarBtn").addEventListener("click", () => el("avatarModal").classList.add("hidden"));
+  el("avatarUpload").addEventListener("change", e => handleAvatarUpload(e.target.files[0]));
   const pt = el("pickStockToggle");
   if (pt) {
     const dl = el("stockList");
