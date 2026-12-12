@@ -3117,7 +3117,6 @@ function renderLobby() {
       + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
       + '<span class="ri-stat"><em>期貨最佳</em><b>' + (save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures)) + '</b></span>'
       + '<span class="ri-stat"><em>美股最佳</em><b>' + (save.stats.bestUs == null ? "-" : pct(save.stats.bestUs)) + '</b></span>'
-      + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
   const ds = dailySetup();
