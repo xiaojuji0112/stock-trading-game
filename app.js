@@ -4706,8 +4706,9 @@ function bindEvents() {
     const key = el("announceKey").value.trim(), text = el("announceText").value.trim();
     if (!key || !text) { el("announceMsg").textContent = "請填金鑰與公告內容。"; return; }
     if (!sb) { el("announceMsg").textContent = "雲端未連線。"; return; }
+    el("announceMsg").textContent = "發送中…（後端較慢時需等十幾秒）";
     const { error } = await sb.rpc("send_announcement", { p_key: key, p_text: text });
-    if (error) { el("announceMsg").textContent = "發送失敗：金鑰錯誤或後端未設定。"; return; }
+    if (error) { el("announceMsg").textContent = "發送失敗：" + (error.message || "金鑰錯誤或後端未設定"); return; }
     localStorage.setItem("announceKey", key);
     el("announceText").value = "";
     el("announceModal").classList.add("hidden");
