@@ -3370,8 +3370,9 @@ function limitState() {
   const price = curPrice();
   const ref = S.mode === "day" ? S.prevClose : (S.idx > 0 ? S.bars[S.idx - 1].c : S.bars[0].o);
   if (!ref) return null;
-  if (price >= roundTick(ref * 1.1)) return "up";
-  if (price <= roundTick(ref * 0.9)) return "down";
+  const chg = price / ref - 1;
+  if (chg >= 0.0985) return "up";
+  if (chg <= -0.0985) return "down";
   return null;
 }
 
