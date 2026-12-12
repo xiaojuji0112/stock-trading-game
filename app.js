@@ -3562,7 +3562,7 @@ function futTrade(side) {
 function qtyUnit() { return (S && (S.mode === "swing" || S.mode === "day")) ? 1000 : 1; }
 function readQty() { return (parseInt(el("qtyInput").value, 10) || 0) * qtyUnit(); }
 function setQtyDisplay(shares) { el("qtyInput").value = Math.max(1, Math.round(shares / qtyUnit())); }
-function fmtQty(shares) { return qtyUnit() === 1000 ? Math.round(shares / 1000).toLocaleString() + " 張" : shares.toLocaleString() + " 股"; }
+function fmtQty(shares) { if (qtyUnit() !== 1000) return shares.toLocaleString() + " 股"; const lots = Math.floor(shares / 1000), odd = shares % 1000; return lots > 0 ? lots.toLocaleString() + " 張" + (odd ? " " + odd + " 股" : "") : odd + " 股"; }
 function myTrade(side) {
   if (!S || S.finished) return;
   if (S.mode === "futures") { futTrade(side === "cover" ? "buy" : side === "short" ? "sell" : side); return; }
