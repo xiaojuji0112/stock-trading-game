@@ -3633,7 +3633,7 @@ function advance(n) {
     trackEquity(S.me);
     const ev = S.events[S.idx];
     if (ev) showEvent("📰 " + progressLabel() + "：" + ev);
-    const lsHit = (S.mode === "swing" || S.mode === "day") ? limitState() : null;
+    const lsHit = (S.mode === "day") ? limitState() : null;
     if (lsHit) {
       S.autoSettle = lsHit; showEvent(lsHit === "up" ? "🔒 漲停鎖死！本場自動結算。" : "🔒 跌停鎖死！本場自動結算。");
       logLine(progressLabel() + (lsHit === "up" ? " 漲停鎖死，自動結算。" : " 跌停鎖死，自動結算。"));
