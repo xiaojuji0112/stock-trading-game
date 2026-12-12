@@ -1377,3 +1377,12 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .us-code { font-weight: 800; color: #ffd76a; }
 .us-price { font-variant-numeric: tabular-nums; }
 .us-chg { font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+
+/* v191: 交易上下合併成一個框 */
+.trade-layout { gap: 0 !important; }
+.chart-card { border-bottom: none !important; border-radius: 16px 16px 0 0 !important; margin-bottom: 0 !important; }
+.unified-panel { border-top: none !important; border-radius: 0 0 16px 16px !important; margin-top: 0 !important; }
+@media (min-width: 981px) {
+  .chart-card { border-radius: 16px 0 0 16px !important; border-right: none !important; border-bottom: 1px solid rgba(255,255,255,.09) !important; }
+  .unified-panel { border-radius: 0 16px 16px 0 !important; border-top: 1px solid rgba(255,255,255,.09) !important; }
+}

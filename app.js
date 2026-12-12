@@ -4064,11 +4064,10 @@ function renderTrade() {
   const baseRef = (S.mode === "swing" || S.mode === "us") ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
   el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : "");
-  el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : S.mode === "us" ? "美股場 · 費半 · 無漲跌幅限制" : S.mode === "futures" ? "期貨場 · " + S.fut.name + " · 保證金 " + fmtWan(S.fut.margin) + "/口 · 每點 " + S.fut.mult + " 元" : "當沖場 · 5分K") +
-    " · " + progressLabel();
+  el("tradeMeta").textContent = "";
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
-  chEl.textContent = pct(chg) + (S.mode === "swing" ? "（較昨收）" : "（較昨收）");
+  chEl.textContent = progressLabel() + " (" + (S.idx - S.startIdx + 1) + "/" + (S.total - S.startIdx) + ") · " + pct(chg);
   chEl.className = "change " + (chg >= 0 ? "up" : "down");
   const totalPlayable = S.total - S.startIdx;
   const done = S.idx - S.startIdx + 1;
@@ -4133,7 +4132,6 @@ function renderTrendInfo() {
     }
     text = "趨勢線" + (above ? "上方" : "下方") + "第" + streak + unit + " · " + (dist >= 0 ? "+" : "") + dist.toFixed(1) + "% · " + slope;
   }
-  if (save.stats.winStreak >= 2) text = "🔥 " + save.stats.winStreak + " 連勝中 · " + text;
   const ls2 = limitState();
   if (ls2 === "up") text += " · 🔒漲停鎖死";
   else if (ls2 === "down") text += " · 🔒跌停鎖死";
