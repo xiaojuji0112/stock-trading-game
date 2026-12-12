@@ -1457,3 +1457,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .us-row { display: grid !important; grid-template-columns: 62px 1fr 92px 128px; align-items: center; text-align: left; }
 .us-price { text-align: left !important; font-variant-numeric: tabular-nums; }
 .us-chg { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.us-row { grid-template-columns: 58px 1fr 86px 64px 72px !important; }
+.us-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.us-head { font-size: 12px; color: #8ea0c9; padding: 4px 14px; }
+.us-head span:nth-child(3), .us-head span:nth-child(4), .us-head span:nth-child(5) { text-align: right; }
+.us-price { text-align: right !important; }
