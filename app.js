@@ -3570,7 +3570,7 @@ function advance(n) {
     if (ev) showEvent("📰 " + progressLabel() + "：" + ev);
     const lsHit = (S.mode === "swing" || S.mode === "day") ? limitState() : null;
     if (lsHit) {
-      showEvent(lsHit === "up" ? "🔒 漲停鎖死！本場自動結算。" : "🔒 跌停鎖死！本場自動結算。");
+      S.autoSettle = lsHit; showEvent(lsHit === "up" ? "🔒 漲停鎖死！本場自動結算。" : "🔒 跌停鎖死！本場自動結算。");
       logLine(progressLabel() + (lsHit === "up" ? " 漲停鎖死，自動結算。" : " 跌停鎖死，自動結算。"));
       buzz(30);
       finishSession();
@@ -4351,6 +4351,7 @@ function renderResult(meRet, coins, xp) {
   el("resultMascot").src = meRet >= 0 ? MASCOTS.win : MASCOTS.lose;
   const winRate = S.me.closedTrades ? Math.round(S.me.wins / S.me.closedTrades * 100) : 0;
   el("resultSummary").innerHTML =
+    (S.autoSettle ? '<p class="' + (S.autoSettle === "up" ? "up" : "down") + '"><strong>🔒 ' + (S.autoSettle === "up" ? "漲停" : "跌停") + '鎖死，本場自動結算</strong></p>' : "") +
     "<p>最終資產 <strong>" + fmt(eq) + "</strong>，報酬率 <strong class=\"" + (meRet >= 0 ? "up" : "down") + "\">" + pct(meRet) + "</strong></p>" +
     "<p class=\"muted\">交易 " + S.me.trades + " 筆 · 勝率 " + winRate + "% · 最大回撤 " + (S.me.maxDD * 100).toFixed(1) + "%" + "</p>" +
     reviewLine(meRet) +
