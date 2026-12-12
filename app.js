@@ -2927,7 +2927,7 @@ async function cloudSync() {
   if (up.error) await sb.from("profiles").upsert(baseRow);
   cloudFetchBoard();
 }
-setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
+setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 60000);
 async function cloudFetchBoard() {
   if (!sb) return;
   const withTimeout = p => Promise.race([p, new Promise(res => setTimeout(() => res({ data: null, error: { message: "timeout" } }), 20000))]);
