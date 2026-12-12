@@ -4775,7 +4775,10 @@ function bindEvents() {
   const endPointer = e => { pointers.delete(e.pointerId); if (!pointers.size) { dragX = null; pinchDist = 0; } };
   chartEl.addEventListener("pointerup", endPointer);
   chartEl.addEventListener("pointercancel", endPointer);
-  chartEl.addEventListener("dblclick", () => { if (S) { S.view = null; drawChart(); } });
+  chartEl.addEventListener("dblclick", e => e.preventDefault());
+  document.addEventListener("gesturestart", e => e.preventDefault());
+  let _lastTouch = 0;
+  document.addEventListener("touchend", e => { const now = Date.now(); if (now - _lastTouch < 350) e.preventDefault(); _lastTouch = now; }, { passive: false });
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("backupBtn").addEventListener("click", () => { ensureBackupCode(); el("backupCodeText").textContent = save.backupCode || "----"; el("backupMsg").textContent = ""; el("backupModal").classList.remove("hidden"); cloudSavePush(); });
