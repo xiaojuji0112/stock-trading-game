@@ -2928,6 +2928,22 @@ function syncAccount() {
 }
 function rankFrame(i) { return i === 0 ? " rank-1" : i === 1 ? " rank-2" : i === 2 ? " rank-3" : ""; }
 function rankMedal(i) { return i === 0 ? "👑 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : ""; }
+function showProfile(r) {
+  const lv = levelOf(r.xp || 0);
+  const last = r.updated ? new Date(r.updated).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+  el("profileBody").innerHTML =
+    '<div class="profile-head">' + avatarHtml(r.avatar) + '<div><div class="profile-name">' + escapeHtml(r.name) + (r.me ? ' <span class="board-me">你</span>' : "") + '</div>' +
+    (r.badge ? '<span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") +
+    '<div class="muted small">Lv ' + lv + ' · 經驗 ' + fmt(r.xp || 0) + '</div></div></div>' +
+    '<div class="profile-grid">' +
+    '<div><span>目前資產</span><strong>' + fmtWan(r.capital) + '</strong></div>' +
+    '<div><span>歷史最高</span><strong>' + fmtWan(r.best || r.capital) + '</strong></div>' +
+    '<div><span>波段最佳</span><strong>' + (r.bestSwing == null ? "—" : pct(r.bestSwing)) + '</strong></div>' +
+    '<div><span>當沖最佳</span><strong>' + (r.bestDay == null ? "—" : pct(r.bestDay)) + '</strong></div>' +
+    '<div><span>最後上線</span><strong>' + last + '</strong></div>' +
+    '</div>';
+  el("profileModal").classList.remove("hidden");
+}
 function renderLeaderboard() {
   try { if (cloudRows && cloudRows.length) { const sorted = [...cloudRows].sort((x, y) => y.capital - x.capital); const myIdx = sorted.findIndex(r => r.id === cloudUser.id); if (myIdx >= 0 && myIdx < 10 && !(save.stats.top10)) { save.stats.top10 = 1; checkAchievements(); } } } catch (e) {}
   const note = document.querySelector(".board-note");
@@ -2937,7 +2953,7 @@ function renderLeaderboard() {
     const seenNames = new Map();
     for (const r of cloudRows) { const k = r.name; if (!seenNames.has(k) || (cloudUser && r.id === cloudUser.id)) seenNames.set(k, r); }
     const dedupRows = [...seenNames.values()];
-    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day }));
+    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null }));
     const bm = window.__boardMode || "capital";
     const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : r.capital;
     rows.sort((a, b) => keyOf(b) - keyOf(a));
@@ -2947,7 +2963,7 @@ function renderLeaderboard() {
     el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
+      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + '<span class="name-frame' + ((r.me && save.entitlements.goldframe) ? " gold-frame" : "") + '">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.badge ? ' <span class="board-badge">' + escapeHtml(r.badge) + '</span>' : "") + (r.me ? ' <span class="board-me">你</span>' : "") + '</span>' +
       '<span class="board-cap">' + (bm === "capital" ? fmtWan(r.capital) : (keyOf(r) === -Infinity ? "—" : pct(keyOf(r)))) + '</span></div>'); }).join("");
     return;
   }
@@ -2962,7 +2978,7 @@ function renderLeaderboard() {
   el("leaderboardList").innerHTML = shown.map(r => { const i = rows.indexOf(r); return (
     '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
     '<span class="board-rank">' + (i + 1) + '</span>' +
-    '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+    '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
     '<span class="board-cap">' + fmtWan(r.capital) + '</span></div>'); }).join("");
 }
 
@@ -4531,6 +4547,13 @@ function bindEvents() {
     delTimer = setTimeout(() => { delArmed = 0; btn.textContent = "刪除帳號"; const lm2 = el("lobbyMsg"); if (lm2 && lm2.textContent.startsWith("⚠")) lm2.textContent = ""; }, 4000);
   });
   el("avatarBtn").addEventListener("click", () => { renderAvatars2(); el("avatarModal").classList.remove("hidden"); });
+  el("closeProfileBtn").addEventListener("click", () => el("profileModal").classList.add("hidden"));
+  el("leaderboardList").addEventListener("click", e => {
+    const t = e.target.closest(".board-click");
+    if (!t || !window.__boardRows) return;
+    const r = window.__boardRows[Number(t.dataset.idx)];
+    if (r) showProfile(r);
+  });
   el("announceBtn").addEventListener("click", () => { el("announceKey").value = localStorage.getItem("announceKey") || ""; el("announceMsg").textContent = ""; el("announceModal").classList.remove("hidden"); });
   el("closeAnnounceBtn").addEventListener("click", () => el("announceModal").classList.add("hidden"));
   el("sendAnnounceBtn").addEventListener("click", async () => {
@@ -4560,7 +4583,7 @@ function bindEvents() {
     el("boardFullList").innerHTML = rows.slice(0, 50).map((r, i) =>
       '<div class="board-row' + (r.me ? " me" : "") + rankFrame(i) + '">' +
       '<span class="board-rank">' + (i + 1) + '</span>' +
-      '<span class="board-name">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
+      '<span class="board-name board-click" data-idx="' + i + '">' + rankMedal(i) + '<span class="name-frame">' + avatarHtml(r.avatar) + " " + escapeHtml(r.name) + '</span>' + (r.me ? ' <span class="board-me">你</span>' : "") + (r.demo ? ' <span class="board-demo">示範</span>' : "") + '</span>' +
       '<span class="board-cap">' + fmtWan(r.capital) + '</span></div>').join("") || '<p class="muted">尚無資料</p>';
     el("boardModal").classList.remove("hidden");
   });
