@@ -3573,7 +3573,7 @@ function myTrade(side) {
   renderTrade();
 }
 function sideLabel(side) {
-  return { buy: "現股買進", marginBuy: "融資買進", sell: "賣出", short: "融券放空", cover: "回補" }[side];
+  return { buy: "現股買進", marginBuy: "融資買進", sell: "賣出", short: "融券賣出", cover: "融券回補" }[side];
 }
 function progressLabel() {
   if (S.mode === "swing" || S.mode === "us") return "第 " + (S.idx - S.startIdx + 1) + " 日";
