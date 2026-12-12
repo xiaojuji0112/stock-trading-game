@@ -4750,7 +4750,7 @@ function bindEvents() {
     if (!S) return;
     e.preventDefault();
     const rect = chartEl.getBoundingClientRect();
-    zoomView(e.deltaY < 0 ? 0.8 : 1.25, (e.clientX - rect.left) / rect.width);
+    zoomView(e.deltaY < 0 ? 0.8 : 1.25, 1);
   }, { passive: false });
   const pointers = new Map();
   let pinchDist = 0, dragX = null, dragStart = 0;
@@ -4765,7 +4765,7 @@ function bindEvents() {
     if (pointers.size === 2) {
       const p = [...pointers.values()];
       const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-      if (pinchDist > 0 && Math.abs(d - pinchDist) > 8) { zoomView(d > pinchDist ? 0.85 : 1.18, 0.5); pinchDist = d; }
+      if (pinchDist > 0 && Math.abs(d - pinchDist) > 8) { zoomView(d > pinchDist ? 0.85 : 1.18, 1); pinchDist = d; }
     } else if (pointers.size === 1 && dragX !== null && S.view) {
       const rect = chartEl.getBoundingClientRect();
       const barsPerPx = viewRange().count / rect.width;
