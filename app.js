@@ -2661,7 +2661,7 @@ function defaultSave() {
     xp: 0,
     entitlements: {},
     missionsClaimed: {},
-    stats: { swingPlayed: 0, dayPlayed: 0, bestSwing: null, bestDay: null, winStreak: 0, profit10: false, swing20: false, trades: 0, wins: 0, sCount: 0, aCount: 0, marginTrades: 0, shortTrades: 0, limitTrades: 0, dailyPlays: 0, dailyWins: 0, foresightUses: 0, lifesaveUsed: 0, totalProfit: 0, bestStreak: 0, bankrupt: 0, bigWin: 0, fullClose: 0 },
+    stats: { swingPlayed: 0, dayPlayed: 0, bestSwing: null, bestDay: null, bestFutures: null, futPlayed: 0, winStreak: 0, profit10: false, swing20: false, trades: 0, wins: 0, sCount: 0, aCount: 0, marginTrades: 0, shortTrades: 0, limitTrades: 0, dailyPlays: 0, dailyWins: 0, foresightUses: 0, lifesaveUsed: 0, totalProfit: 0, bestStreak: 0, bankrupt: 0, bigWin: 0, fullClose: 0 },
     run: { stage: 0, capital: 1000000, best: 1000000, bestStage: 0, finished: false },
     daily: { date: "", ret: null },
     records: [],
@@ -2741,6 +2741,14 @@ function createProfile() {
 
 /* ---------- 大廳 ---------- */
 let lobbyMode = "swing";
+const FUTURES = {
+  big: { name: "大台", margin: 6000000, mult: 200, fee: 60 },
+  small: { name: "小台", margin: 1000000, mult: 50, fee: 20 },
+  micro: { name: "微台", margin: 200000, mult: 10, fee: 10 }
+};
+let pendingFutType = "micro";
+function futLocked() { return S && S.fut ? Math.abs(S.me.qty) * S.fut.margin : 0; }
+function futMaxContracts() { if (!S || !S.fut) return 0; const eq = equityOf(S.me, curPrice()); return Math.max(0, Math.floor(eq / S.fut.margin)); }
 let lobbyStockId = "YUAN";
 let lobbyCash = 1000000;
 let pendingDaily = false;
@@ -2760,7 +2768,7 @@ function dailySetup() {
 const SESSION_KEY = "muji-session-v1";
 function saveSessionSnap() {
   try {
-    if (S && !S.finished) localStorage.setItem(SESSION_KEY, JSON.stringify({ mode: S.mode, stock: S.stock, seed: S.seed, seedLabel: S.seedLabel, blind: S.blind, bars: S.bars, events: S.events, prevClose: S.prevClose, idx: S.idx, startIdx: S.startIdx, total: S.total, startCash: S.startCash, isRun: S.isRun, isDaily: S.isDaily, me: S.me, markers: S.markers, log: S.log, foresightUntil: S.foresightUntil || 0 }));
+    if (S && !S.finished) localStorage.setItem(SESSION_KEY, JSON.stringify({ mode: S.mode, stock: S.stock, seed: S.seed, seedLabel: S.seedLabel, blind: S.blind, bars: S.bars, events: S.events, prevClose: S.prevClose, idx: S.idx, startIdx: S.startIdx, total: S.total, startCash: S.startCash, isRun: S.isRun, isDaily: S.isDaily, fut: S.fut || null, me: S.me, markers: S.markers, log: S.log, foresightUntil: S.foresightUntil || 0 }));
     else localStorage.removeItem(SESSION_KEY);
   } catch (e) {}
 }
@@ -2892,7 +2900,7 @@ async function restoreByCode() {
 async function cloudSync() {
   if (!sb || !cloudUser || !save || !save.profile) return;
   const baseRow = { id: cloudUser.id, name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, is_guest: !!cloudUser.is_anonymous, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, updated_at: new Date().toISOString() };
-  const extRow = Object.assign({}, baseRow, { plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null });
+  const extRow = Object.assign({}, baseRow, { best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null });
   const up = await sb.from("profiles").upsert(extRow);
   if (up.error) await sb.from("profiles").upsert(baseRow);
   cloudFetchBoard();
@@ -2900,7 +2908,7 @@ async function cloudSync() {
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
-  let { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate").order("capital", { ascending: false }).limit(500);
+  let { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at,plays,win_rate,best_futures").order("capital", { ascending: false }).limit(500);
   if (error) { const r2 = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500); data = r2.data; error = r2.error; }
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
@@ -2944,7 +2952,8 @@ function showProfile(r) {
     '<div><span>歷史最高</span><strong>' + fmtWan(r.best || r.capital) + '</strong></div>' +
     '<div><span>波段最佳</span><strong>' + (r.bestSwing == null ? "—" : pct(r.bestSwing)) + '</strong></div>' +
     '<div><span>當沖最佳</span><strong>' + (r.bestDay == null ? "—" : pct(r.bestDay)) + '</strong></div>' +
-     '<div><span>總場次</span><strong>' + (r.plays == null ? "—" : r.plays + " 場") + '</strong></div>' +
+     '<div><span>期貨最佳</span><strong>' + (r.bestFutures == null ? "—" : pct(r.bestFutures)) + '</strong></div>' +
+    '<div><span>總場次</span><strong>' + (r.plays == null ? "—" : r.plays + " 場") + '</strong></div>' +
     '<div><span>勝率</span><strong>' + (r.winRate == null ? "—" : r.winRate + "%") + '</strong></div>' +
     '<div><span>最後上線</span><strong>' + last + '</strong></div>' +
     '</div>';
@@ -2959,10 +2968,10 @@ function renderLeaderboard() {
     const seenNames = new Map();
     for (const r of cloudRows) { const k = r.name; if (!seenNames.has(k) || (cloudUser && r.id === cloudUser.id)) seenNames.set(k, r); }
     const dedupRows = [...seenNames.values()];
-    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
+    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, bestFutures: (cloudUser && r.id === cloudUser.id) ? save.stats.bestFutures : r.best_futures, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
     const bm = window.__boardMode || "capital";
-    const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : r.capital;
-    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
+    const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : bm === "futures" ? (r.bestFutures == null ? -Infinity : r.bestFutures) : r.capital;
+    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
     rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows;
@@ -3051,6 +3060,7 @@ function renderLobby() {
       : " · 今日尚未挑戰");
   el("statBestSwing").textContent = save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing);
   el("statBestDay").textContent = save.stats.bestDay === null ? "-" : pct(save.stats.bestDay);
+  { const sf = el("statBestFut"); if (sf) sf.textContent = save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures); }
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
   renderMissions();
@@ -3113,9 +3123,14 @@ function newAccount(cash) {
   };
 }
 function equityOf(acc, price) {
+  if (S && S.mode === "futures" && S.fut) return acc.cash + acc.qty * (price - acc.avgCost) * S.fut.mult;
   return acc.cash + acc.qty * price - acc.loan + acc.shortMargin + acc.shortProceeds;
 }
 function maintenanceOf(acc, price) {
+  if (S && S.mode === "futures" && S.fut) {
+    const locked = Math.abs(acc.qty) * S.fut.margin;
+    return locked > 0 ? equityOf(acc, price) / locked * 100 : Infinity;
+  }
   let m = Infinity;
   if (acc.qty > 0 && acc.loan > 0) m = Math.min(m, acc.qty * price / acc.loan * 100);
   if (acc.qty < 0) m = Math.min(m, (acc.shortMargin + acc.shortProceeds) / (-acc.qty * price) * 100);
@@ -3160,7 +3175,13 @@ function startSession(mode) {
     sessionCash = save.run.capital;
   }
   let bars, startIdx, events = {}, prevClose = null;
-  if (lobbyMode === "swing") {
+  let fut = null;
+  if (lobbyMode === "futures") {
+    fut = Object.assign({ type: pendingFutType }, FUTURES[pendingFutType]);
+    stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.035, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
+    const g = genDayBars(stock, seed);
+    bars = g.bars; prevClose = g.prevClose; startIdx = 0;
+  } else if (lobbyMode === "swing") {
     const g = genSwingBars(stock, seed);
     bars = g.bars; events = g.events; startIdx = g.startIdx;
     prevClose = bars[startIdx - 1].c;
@@ -3170,6 +3191,7 @@ function startSession(mode) {
   }
   S = {
     mode: lobbyMode,
+    fut,
     stock,
     seed,
     seedLabel: seedText || String(seed % 100000),
@@ -3194,7 +3216,7 @@ function startSession(mode) {
   el("eventBox").textContent = "";
   el("eventBox").classList.add("hidden");
   el("tradeMsg").textContent = "";
-  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : "當沖場 5 分K"));
+  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : S.mode === "futures" ? "期貨場 " + S.fut.name + " 5 分K" : "當沖場 5 分K"));
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
 }
@@ -3330,6 +3352,10 @@ function repayLoan(acc, amount) {
   return { ok: true, qty: Math.round(pay) };
 }
 function flatAll(acc, price, isMe) {
+  if (S && S.mode === "futures" && S.fut) {
+    if (acc.qty === 0) return { ok: false, msg: "目前沒有持倉。" };
+    return executeFut(-Math.sign(acc.qty), Math.abs(acc.qty), price);
+  }
   if (acc.qty > 0) return execute(acc, "sell", acc.qty, price, isMe);
   if (acc.qty < 0) return execute(acc, "cover", -acc.qty, price, isMe);
   return { ok: false, msg: "目前沒有持倉。" };
@@ -3394,8 +3420,52 @@ function playSound(kind) {
   const src = SOUNDS[kind]; if (!src) return;
   try { const au = new Audio(src); au.volume = 1; au.play().catch(() => {}); } catch (e) {}
 }
+function executeFut(dir, contracts, price) {
+  const F = S.fut, acc = S.me;
+  contracts = Math.floor(contracts);
+  if (!(contracts > 0)) return { ok: false, msg: "請輸入口數（至少 1 口）。" };
+  const fee = F.fee * contracts + price * F.mult * contracts * 0.00002;
+  let remain = contracts, realized = 0;
+  if (acc.qty !== 0 && Math.sign(acc.qty) !== dir) {
+    const closeN = Math.min(remain, Math.abs(acc.qty));
+    realized = (price - acc.avgCost) * F.mult * closeN * Math.sign(acc.qty);
+    acc.cash += realized;
+    acc.qty += dir * closeN;
+    remain -= closeN;
+    if (acc.qty === 0) acc.avgCost = 0;
+  }
+  if (remain > 0) {
+    const newQty = acc.qty + dir * remain;
+    const eq = equityOf(acc, price) - fee;
+    if (Math.abs(newQty) * F.margin > eq) return { ok: false, msg: "保證金不足：每口需 " + fmtWan(F.margin) + "，目前權益 " + fmtWan(eq) + "。" };
+    acc.avgCost = acc.qty === 0 ? price : (acc.avgCost * Math.abs(acc.qty) + price * remain) / Math.abs(newQty);
+    acc.qty = newQty;
+  }
+  acc.cash -= fee;
+  acc.feesPaid += fee;
+  acc.trades++;
+  return { ok: true, qty: contracts, realized };
+}
+function futTrade(side) {
+  const price = curPrice();
+  const dir = side === "buy" ? 1 : -1;
+  let n = parseInt(el("qtyInput").value, 10) || 0;
+  const cap = futMaxContracts() + Math.abs(S.me.qty);
+  let adjNote = "";
+  if (n > cap && cap > 0) { n = cap; adjNote = "（已自動調整為保證金可下上限 " + n + " 口）"; }
+  const r = executeFut(dir, n, price);
+  el("tradeMsg").textContent = r.ok ? (dir > 0 ? "做多 " : "做空 ") + r.qty + " 口 @ " + fmtPrice(price) + " 成交。" + adjNote : r.msg;
+  if (!r.ok) { playSound("error"); return; }
+  playSound(dir > 0 ? "buy" : "sell"); buzz(12); S._flashSide = dir > 0 ? "buy" : "sell";
+  logLine(progressLabel() + " " + (dir > 0 ? "做多" : "做空") + " " + r.qty + " 口 @ " + fmtPrice(price));
+  if (S.me.qty !== 0) el("qtyInput").value = Math.abs(S.me.qty);
+  save.stats.trades = (save.stats.trades || 0) + 1;
+  checkMaintenance(S.me, true);
+  renderTrade();
+}
 function myTrade(side) {
   if (!S || S.finished) return;
+  if (S.mode === "futures") { futTrade(side === "cover" ? "buy" : side === "short" ? "sell" : side); return; }
   const ls = limitState();
   if (ls === "up" && (side === "buy" || side === "marginBuy" || side === "cover")) { el("tradeMsg").textContent = "🔒 漲停鎖死：買單排隊中無法成交（賣出可成交）。"; playSound("error"); return; }
   if (ls === "down" && (side === "sell" || side === "short")) { el("tradeMsg").textContent = "🔒 跌停鎖死：賣單排隊中無法成交（買進可成交）。"; playSound("error"); return; }
@@ -3461,6 +3531,17 @@ function accrueCosts(acc) {
 function checkMaintenance(acc, isMe) {
   const price = curPrice();
   const m = maintenanceOf(acc, price);
+  if (S && S.mode === "futures") {
+    if (m === Infinity) return;
+    if (m < 25 || equityOf(acc, price) <= 0) {
+      flatAll(acc, price, isMe);
+      logLine(progressLabel() + " ⚠ 權益低於保證金 25%，強制平倉（斷頭）。");
+      if (isMe) showEvent("⚠ 保證金不足：權益低於保證金 25%，已強制平倉。");
+    } else if (m < 50 && isMe) {
+      showEvent("⚠ 追繳警告：權益僅剩保證金的 " + m.toFixed(1) + "%，跌破 25% 將強制平倉。");
+    }
+    return;
+  }
   if (m === Infinity) return;
   if (m < MAINT_FORCE || equityOf(acc, price) <= 0) {
     flatAll(acc, price, isMe);
@@ -3506,7 +3587,7 @@ function finishSession() {
   if (S.finished) return;
   stopPlay();
   const price = curPrice();
-  if (S.me.qty !== 0) logLine(progressLabel() + " 結算平倉 " + Math.abs(S.me.qty) + " 股 @ " + fmtPrice(price));
+  if (S.me.qty !== 0) logLine(progressLabel() + " 結算平倉 " + Math.abs(S.me.qty) + (S.mode === "futures" ? " 口" : " 股") + " @ " + fmtPrice(price));
   flatAll(S.me, price, true);
   S.finished = true;
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -3567,6 +3648,9 @@ function finishSession() {
     save.stats.swingPlayed++;
     if (save.stats.bestSwing === null || meRet > save.stats.bestSwing) save.stats.bestSwing = meRet;
     if (meRet >= 0.2) save.stats.swing20 = true;
+  } else if (S.mode === "futures") {
+    save.stats.futPlayed = (save.stats.futPlayed || 0) + 1;
+    if (save.stats.bestFutures == null || meRet > save.stats.bestFutures) save.stats.bestFutures = meRet;
   } else {
     save.stats.dayPlayed++;
     if (save.stats.bestDay === null || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
@@ -3898,8 +3982,8 @@ function renderTrade() {
   const price = curPrice();
   const baseRef = S.mode === "swing" ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
-  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : "");
-  el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : "當沖場 · 5分K") +
+  el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : "");
+  el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : S.mode === "futures" ? "期貨場 · " + S.fut.name + " · 保證金 " + fmtWan(S.fut.margin) + "/口 · 每點 " + S.fut.mult + " 元" : "當沖場 · 5分K") +
     " · " + progressLabel();
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
@@ -3924,14 +4008,16 @@ function renderTrade() {
   el("pnlEquity").textContent = fmtWan(eq);
   el("pnlEquity").className = ret >= 0 ? "up" : "down";
   if (S._flashSide) { const fs = S._flashSide; S._flashSide = null; flashEl("pnlEquity", fs === "buy" || fs === "marginBuy" || fs === "cover" ? "flash-up" : "flash-down"); }
-  const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty : 0;
+  const unreal = S.me.qty !== 0 ? (price - S.me.avgCost) * S.me.qty * (S.mode === "futures" ? S.fut.mult : 1) : 0;
   const unrealEl = el("pnlUnreal");
   unrealEl.textContent = (unreal > 0 ? "+" : "") + fmtWan(unreal);
   unrealEl.className = unreal >= 0 ? "up" : "down";
   el("pnlPos").textContent = S.me.qty !== 0
-    ? (S.me.qty > 0 ? "多 " : "空 ") + (Math.abs(S.me.qty) >= 10000 ? (Math.abs(S.me.qty) / 10000).toFixed(1) + "萬" : Math.abs(S.me.qty).toLocaleString() + "股")
+    ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : Math.abs(S.me.qty) >= 10000 ? (Math.abs(S.me.qty) / 10000).toFixed(1) + "萬" : Math.abs(S.me.qty).toLocaleString() + "股")
     : "空手";
-  el("pnlCash").textContent = fmtWan(S.me.cash);
+  el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
+  const mt = el("marginToggleBtn"); if (mt) mt.classList.toggle("hidden", S.mode === "futures");
+  const sw = el("swapBtn"); if (sw) sw.classList.toggle("hidden", S.mode === "futures");
   el("pnlMaint").textContent = maintText;
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
@@ -3982,6 +4068,12 @@ function renderTrendInfo() {
 function updateEstimate() {
   if (!S) return;
   const qty = parseInt(el("qtyInput").value, 10) || 0;
+  if (S.mode === "futures") {
+    el("tradeEstimate").textContent = qty > 0
+      ? qty + " 口 · 保證金 " + fmtWan(qty * S.fut.margin) + " · 費 " + fmt(S.fut.fee * qty + curPrice() * S.fut.mult * qty * 0.00002) + " · 可下 " + (futMaxContracts() + Math.abs(S.me.qty)) + " 口"
+      : "輸入口數後顯示估算（每口保證金 " + fmtWan(S.fut.margin) + "）。";
+    return;
+  }
   const price = curPrice();
   const amt = qty * price;
   el("tradeEstimate").textContent = qty > 0
@@ -4020,6 +4112,8 @@ const ACHIEVEMENTS = [
   { id:"day10", icon:"⚡", name:"當沖玩家", title:"當沖快手", desc:"完成 10 場當沖", coins:50, test:s=>s.dayPlayed>=10 },
   { id:"day30", icon:"🌪️", name:"當沖達人", title:"當沖達人", desc:"完成 30 場當沖", coins:120, test:s=>s.dayPlayed>=30 },
   { id:"bestSwing30", icon:"🎯", name:"波段神準", title:"波段神準", desc:"波段單場最佳 +30%", coins:100, test:s=>(s.bestSwing||0)>=0.3 },
+  { id:"fut1", icon:"📊", name:"期貨初體驗", title:"期貨新手", desc:"完成 1 場期貨", coins:50, test:s=>(s.futPlayed||0)>=1 },
+  { id:"futBest30", icon:"🎢", name:"期貨高手", title:"期貨高手", desc:"期貨單場最佳 +30%", coins:150, test:s=>(s.bestFutures||0)>=0.3 },
   { id:"bestDay20", icon:"🎯", name:"當沖神準", title:"當沖神準", desc:"當沖單場最佳 +20%", coins:100, test:s=>(s.bestDay||0)>=0.2 },
   { id:"margin1", icon:"🏦", name:"槓桿初體驗", title:"槓桿玩家", desc:"使用融資買進 1 次", coins:30, test:s=>s.marginTrades>=1 },
   { id:"margin20", icon:"🎢", name:"槓桿老手", title:"槓桿老手", desc:"融資買進 20 次", coins:100, test:s=>s.marginTrades>=20 },
@@ -4240,7 +4334,7 @@ function countUp(elx, target, dur) {
 function renderResult(meRet, coins, xp) {
   show("resultScreen");
   const eq = equityOf(S.me, curPrice());
-  el("resultTitle").textContent = (S.mode === "swing" ? "波段場" : "當沖場") + "結算 · " + S.stock.name;
+  el("resultTitle").textContent = (S.mode === "swing" ? "波段場" : S.mode === "futures" ? "期貨場（" + S.fut.name + "）" : "當沖場") + "結算 · " + S.stock.name;
   el("resultGrade").textContent = gradeOf(meRet);
   el("resultMascot").src = meRet >= 0 ? MASCOTS.win : MASCOTS.lose;
   const winRate = S.me.closedTrades ? Math.round(S.me.wins / S.me.closedTrades * 100) : 0;
@@ -4359,7 +4453,7 @@ function renderRecords() {
   const box = el("recordsList");
   if (!save.records.length) { box.innerHTML = "<p class=\"muted\">尚無戰績，完成一場交易後會記錄在這裡。</p>"; return; }
   box.innerHTML = save.records.map(r =>
-    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
+    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : r.mode === "futures" ? "期貨" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
   ).join("");
 }
 
@@ -4388,6 +4482,20 @@ function bindEvents() {
 
   el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
   el("modeDayBtn").addEventListener("click", () => startSession("day"));
+  el("closeFutBtn").addEventListener("click", () => el("futModal").classList.add("hidden"));
+  el("modeFutBtn").addEventListener("click", () => {
+    const cap = save && save.run ? save.run.capital : 1000000;
+    el("futChoices").innerHTML = Object.keys(FUTURES).map(k => {
+      const f = FUTURES[k]; const n = Math.floor(cap / f.margin);
+      return '<button type="button" class="fut-choice" data-fut="' + k + '"><strong>' + f.name + '</strong><span>保證金 ' + fmtWan(f.margin) + '/口 · 每點 ' + f.mult + ' 元 · 手續費 ' + f.fee + '/口</span><span>' + (n > 0 ? "目前資產可下 " + n + " 口" : "資產不足，無法下單") + '</span></button>';
+    }).join("");
+    el("futChoices").querySelectorAll("[data-fut]").forEach(b => b.addEventListener("click", () => {
+      pendingFutType = b.dataset.fut;
+      el("futModal").classList.add("hidden");
+      startSession("futures");
+    }));
+    el("futModal").classList.remove("hidden");
+  });
   lobbyCash = 1000000; // 起始資金固定 100 萬
 
 
@@ -4428,18 +4536,19 @@ function bindEvents() {
   });
   el("qtyMinus").addEventListener("click", () => {
     const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = Math.max(1000, q - 1000);
+    el("qtyInput").value = S && S.mode === "futures" ? Math.max(1, q - 1) : Math.max(1000, q - 1000);
     updateEstimate();
   });
   el("qtyPlus").addEventListener("click", () => {
     const q = parseInt(el("qtyInput").value, 10) || 1000;
-    el("qtyInput").value = q + 1000;
+    el("qtyInput").value = S && S.mode === "futures" ? q + 1 : q + 1000;
     updateEstimate();
   });
   const fb = el("foresightBtn"); if (fb) fb.addEventListener("click", useForesight);
   const swb = el("swapBtn"); if (swb) swb.addEventListener("click", useSwapStock);
   el("buyBtn").addEventListener("click", () => {
     if (!S) return;
+    if (S.mode === "futures") { myTrade("buy"); return; }
     if (S.me.qty < 0) myTrade("cover");
     else myTrade(marginOn ? "marginBuy" : "buy");
   });
@@ -4453,6 +4562,7 @@ function bindEvents() {
   });
   el("shortBtn").addEventListener("click", () => {
     if (!S) return;
+    if (S.mode === "futures") { myTrade("sell"); return; }
     if (S.me.qty > 0) { myTrade("sell"); return; }
     const price = curPrice();
     const maxS = maxShortQty(S.me, price);
@@ -4600,7 +4710,7 @@ function bindEvents() {
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
-    const text = "我在《韭菜的逆襲》" + (S.mode === "swing" ? "波段場" : "當沖場") + "操作 " + S.stock.name +
+    const text = "我在《韭菜的逆襲》" + (S.mode === "swing" ? "波段場" : S.mode === "futures" ? "期貨場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       "來挑戰同一段行情：https://xiaojuji0112.github.io/stock-trading-game/";
     if (navigator.clipboard) {
@@ -4610,6 +4720,12 @@ function bindEvents() {
   window.addEventListener("resize", () => { if (S && !el("tradeScreen").classList.contains("hidden")) drawChart(); });
 }
 function setQtyByCash(frac) {
+  if (S && S.mode === "futures") {
+    const cap = futMaxContracts() + Math.abs(S.me.qty);
+    el("qtyInput").value = Math.max(1, Math.floor(cap * frac));
+    updateEstimate();
+    return;
+  }
   if (!S) return;
   const price = curPrice();
   // 判斷迴圈：可用資金還買得起 1 張 → 以資產可買股數為基準；滿倉（買不起 1 張）→ 以現有倉位股數為基準

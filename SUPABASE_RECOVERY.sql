@@ -79,3 +79,5 @@ alter publication supabase_realtime add table public.announcements;
 
 alter table public.profiles add column if not exists plays int;
 alter table public.profiles add column if not exists win_rate numeric;
+
+alter table public.profiles add column if not exists best_futures numeric;
