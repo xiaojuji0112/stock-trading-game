@@ -81,3 +81,5 @@ alter table public.profiles add column if not exists plays int;
 alter table public.profiles add column if not exists win_rate numeric;
 
 alter table public.profiles add column if not exists best_futures numeric;
+
+alter table public.profiles add column if not exists gold_frame boolean;

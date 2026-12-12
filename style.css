@@ -1332,3 +1332,10 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .board-name .name-frame { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-badge { flex: none; white-space: nowrap; }
 .board-me { flex: none; }
+
+/* v165: 金龍頭像框 */
+.avatar-wrap { position: relative; display: inline-flex; flex: none; }
+.dragon-frame { position: absolute; width: 178%; height: 178%; left: 50%; top: 53%; transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; z-index: 2; }
+.board-name .avatar-wrap { margin: 0 6px; }
+.profile-head .avatar-wrap { margin: 10px; }
+#playerAvatar { position: relative; z-index: 1; }
