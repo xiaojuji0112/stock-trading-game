@@ -3806,10 +3806,10 @@ function drawChart() {
   const bars = visibleBars();
   const showVol = true;
   const showMa = true;
-  const padR = 56, padL = 6, padT = 30;
+  const padR = 56, padL = 6, padT = 8;
   const showMacd = true;
-  const volH = showVol ? Math.max(14, Math.round(h * 0.12)) : 0;
-  const macdH = showMacd ? Math.max(36, Math.round(h * 0.2)) : 0;
+  const volH = showVol ? Math.max(14, Math.round(h * 0.08)) : 0;
+  const macdH = showMacd ? Math.max(36, Math.round(h * 0.13)) : 0;
   const bottomPad = h < 220 ? 16 : 22;
   const priceH = h - padT - volH - macdH - bottomPad;
   const volTop = padT + priceH + 4;
