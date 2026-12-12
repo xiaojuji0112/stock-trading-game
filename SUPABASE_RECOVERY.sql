@@ -76,3 +76,6 @@ grant execute on function public.send_announcement(text, text) to anon, authenti
 -- ↓ 把 YOUR_KEY_HERE 換成你自己的管理員金鑰再執行
 insert into public.admin_keys (key) values ('YOUR_KEY_HERE') on conflict do nothing;
 alter publication supabase_realtime add table public.announcements;
+
+alter table public.profiles add column if not exists plays int;
+alter table public.profiles add column if not exists win_rate numeric;
