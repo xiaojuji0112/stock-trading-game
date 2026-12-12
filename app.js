@@ -3808,8 +3808,8 @@ function drawChart() {
   const showMa = true;
   const padR = 56, padL = 6, padT = 8;
   const showMacd = true;
-  const volH = showVol ? Math.max(14, Math.round(h * 0.08)) : 0;
-  const macdH = showMacd ? Math.max(36, Math.round(h * 0.13)) : 0;
+  const volH = showVol ? Math.max(14, Math.round(h * 0.06)) : 0;
+  const macdH = showMacd ? Math.max(36, Math.round(h * 0.10)) : 0;
   const bottomPad = 6;
   const priceH = h - padT - volH - macdH - bottomPad;
   const volTop = padT + priceH + 4;
