@@ -2560,6 +2560,39 @@ function gauss(rng) {
 function el(id) { return document.getElementById(id); }
 
 /* ---------- 情境產生 ---------- */
+
+const US_STOCKS = [
+  { id:"NVDA", name:"輝達", base:185 }, { id:"AMD", name:"超微", base:215 }, { id:"AVGO", name:"博通", base:350 },
+  { id:"MU", name:"美光", base:240 }, { id:"TSM", name:"台積電ADR", base:300 }, { id:"ASML", name:"艾司摩爾", base:1050 },
+  { id:"AMAT", name:"應用材料", base:210 }, { id:"LRCX", name:"科林研發", base:155 }, { id:"KLAC", name:"科磊", base:1150 },
+  { id:"MRVL", name:"邁威爾", base:95 }, { id:"INTC", name:"英特爾", base:38 }, { id:"QCOM", name:"高通", base:175 },
+  { id:"TXN", name:"德州儀器", base:195 }, { id:"ADI", name:"亞德諾", base:245 }, { id:"NXPI", name:"恩智浦", base:225 },
+  { id:"MCHP", name:"微芯科技", base:68 }, { id:"ON", name:"安森美", base:52 }, { id:"SWKS", name:"思佳訊", base:72 },
+  { id:"QRVO", name:"威訊聯合", base:78 }, { id:"MPWR", name:"芯源系統", base:920 }, { id:"ENTG", name:"英特格", base:105 },
+  { id:"TER", name:"泰瑞達", base:155 }, { id:"COHR", name:"高意", base:165 }, { id:"WOLF", name:"Wolfspeed", base:18 },
+  { id:"CRUS", name:"凌雲半導體", base:118 }, { id:"DIOD", name:"達爾科技", base:42 }, { id:"POWI", name:"Power Integrations", base:58 },
+  { id:"AMKR", name:"艾克爾", base:32 }, { id:"FORM", name:"FormFactor", base:48 }, { id:"LSCC", name:"萊迪思", base:62 }
+];
+const US_EVENTS = [
+  { t:"Fed 降息 1 碼，科技股大漲", s:[0.04,0.09] }, { t:"Fed 降息 2 碼，市場狂歡", s:[0.07,0.13] },
+  { t:"Fed 升息，估值遭壓縮", s:[-0.09,-0.04] }, { t:"Fed 鷹派談話，降息預期降溫", s:[-0.06,-0.02] },
+  { t:"FOMC 暗示暫停升息", s:[0.03,0.07] }, { t:"CPI 低於預期，通膨降溫", s:[0.03,0.08] },
+  { t:"CPI 高於預期，市場擔憂", s:[-0.08,-0.03] }, { t:"非農就業過熱，升息疑慮再起", s:[-0.05,-0.02] },
+  { t:"俄烏戰爭升級，油價飆漲避險升溫", s:[-0.11,-0.05] }, { t:"俄烏停火談判傳出進展", s:[0.04,0.09] },
+  { t:"中東衝突擴大，市場恐慌", s:[-0.09,-0.04] }, { t:"台海軍演，半導體供應鏈承壓", s:[-0.14,-0.06] },
+  { t:"美中關稅戰升級", s:[-0.10,-0.04] }, { t:"AI 晶片出口管制加碼", s:[-0.13,-0.05] },
+  { t:"出口管制放寬豁免", s:[0.05,0.11] }, { t:"NVIDIA 財報大超預期，半導體噴出", s:[0.08,0.16] },
+  { t:"AI 資料中心資本支出上修", s:[0.05,0.11] }, { t:"AI 泡沫疑慮，訂單砍單傳聞", s:[-0.11,-0.05] },
+  { t:"財報暴雷＋指引下修", s:[-0.22,-0.10] }, { t:"財報超預期＋上修指引", s:[0.10,0.22] },
+  { t:"宣布股票分割", s:[0.04,0.09] }, { t:"大型併購案宣布", s:[0.06,0.14] },
+  { t:"銀行倒閉引發恐慌（SVB 事件）", s:[-0.13,-0.06] }, { t:"美債殖利率飆破 5%", s:[-0.08,-0.03] },
+  { t:"VIX 飆破 40，恐慌性殺盤", s:[-0.12,-0.05] }, { t:"迷因股軋空熱潮", s:[0.05,0.12] },
+  { t:"HBM 缺貨，記憶體報價大漲", s:[0.05,0.11] }, { t:"晶片庫存調整，需求疲弱", s:[-0.09,-0.04] },
+  { t:"先進封裝產能吃緊", s:[0.04,0.09] }
+];
+let pendingUsStock = null;
+function usStockObj(u) { return { id: u.id, name: u.id + " " + u.name, sector: "美股半導體", base: u.base, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
+
 function genSwingBars(stock, seed) {
   const rng = mulberry32(seed);
   const total = SWING_WARMUP + SWING_DAYS;
@@ -2587,27 +2620,34 @@ function genSwingBars(stock, seed) {
     if (ph.anchorMult) ret += clamp(Math.log(startPrice * ph.anchorMult / price) * ph.anchorK, -0.02, 0.02);
     // 事件日：財報/消息造成跳空
     let event = null;
-    if (i >= SWING_WARMUP && rng() < 0.065) {
+    if (stock.us) {
+      if (i >= SWING_WARMUP && rng() < 0.09) {
+        const ev = US_EVENTS[Math.floor(rng() * US_EVENTS.length)];
+        const shock = ev.s[0] + rng() * (ev.s[1] - ev.s[0]);
+        ret += shock;
+        event = (shock > 0 ? "🟢 " : "🔴 ") + ev.t;
+      }
+    } else if (i >= SWING_WARMUP && rng() < 0.065) {
       const shock = (rng() < 0.55 ? 1 : -1) * (0.05 + rng() * 0.07);
       ret += shock;
       event = shock > 0 ? "利多消息，股價跳空走高" : "利空消息，股價跳空走低";
     }
-    ret = clamp(ret, stock.emerging ? -0.5 : -0.099, stock.emerging ? 0.5 : 0.099);
+    ret = clamp(ret, stock.us ? -0.35 : stock.emerging ? -0.5 : -0.099, stock.us ? 0.35 : stock.emerging ? 0.5 : 0.099);
     const prevClose = price;
-    const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, stock.emerging ? -0.15 : -0.06, stock.emerging ? 0.15 : 0.06);
+    const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, stock.us ? -0.2 : stock.emerging ? -0.15 : -0.06, stock.us ? 0.2 : stock.emerging ? 0.15 : 0.06);
     const open = roundTick(prevClose * (1 + gap));
     const close = roundTick(prevClose * (1 + ret));
     const hiBase = Math.max(open, close);
     const loBase = Math.min(open, close);
-    const limUp = stock.emerging ? prevClose * 1.5 : roundTick(prevClose * 1.099);
-    const limDn = stock.emerging ? prevClose * 0.5 : roundTick(prevClose * 0.901);
+    const limUp = stock.us ? prevClose * 1.6 : stock.emerging ? prevClose * 1.5 : roundTick(prevClose * 1.099);
+    const limDn = stock.us ? prevClose * 0.4 : stock.emerging ? prevClose * 0.5 : roundTick(prevClose * 0.901);
     const high = clamp(roundTick(hiBase * (1 + Math.abs(gauss(rng)) * stock.vol * 0.45)), hiBase, limUp);
     const low = clamp(roundTick(loBase * (1 - Math.abs(gauss(rng)) * stock.vol * 0.45)), limDn, loBase);
     const volume = Math.round((800 + rng() * 2400) * (1 + Math.abs(ret) * 14) * volMul);
     bars.push({ o: open, h: Math.max(high, hiBase), l: Math.min(low, loBase), c: close, v: volume });
     if (event) events[i] = event;
     price = close;
-    if (price < 5) price = 5 + rng() * 5;
+    if (price < 1) price = 1 + rng() * 2;
   }
   return { bars, events, startIdx: SWING_WARMUP };
 }
@@ -2926,7 +2966,7 @@ async function restoreByCode() {
 async function cloudSync() {
   if (!cloudUser || !save || !save.profile) return;
   try {
-    await api("/sync", { profile: { name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, gold_frame: !!save.entitlements.goldframe, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null }, code: save.backupCode || null }, true);
+    await api("/sync", { profile: { name: save.profile.name, avatar: save.profile.avatar, capital: Math.round(save.run.capital), best: Math.round(save.run.best), xp: save.xp, badge: achTitle(), best_swing: save.stats.bestSwing, best_day: save.stats.bestDay, best_futures: save.stats.bestFutures == null ? null : save.stats.bestFutures, best_us: save.stats.bestUs == null ? null : save.stats.bestUs, gold_frame: !!save.entitlements.goldframe, plays: (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0) + (save.stats.usPlayed || 0), win_rate: save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null }, code: save.backupCode || null }, true);
   } catch (e) {}
   cloudFetchBoard();
 }
@@ -2992,10 +3032,10 @@ function renderLeaderboard() {
     const seenNames = new Map();
     for (const r of cloudRows) { const k = r.name; if (!seenNames.has(k) || (cloudUser && r.id === cloudUser.id)) seenNames.set(k, r); }
     const dedupRows = [...seenNames.values()];
-    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, bestFutures: (cloudUser && r.id === cloudUser.id) ? save.stats.bestFutures : r.best_futures, goldFrame: (cloudUser && r.id === cloudUser.id) ? !!save.entitlements.goldframe : !!r.gold_frame, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
+    const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, bestFutures: (cloudUser && r.id === cloudUser.id) ? save.stats.bestFutures : r.best_futures, bestUs: (cloudUser && r.id === cloudUser.id) ? save.stats.bestUs : r.best_us, goldFrame: (cloudUser && r.id === cloudUser.id) ? !!save.entitlements.goldframe : !!r.gold_frame, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null, plays: r.plays, winRate: r.win_rate }));
     const bm = window.__boardMode || "capital";
-    const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : bm === "futures" ? (r.bestFutures == null ? -Infinity : r.bestFutures) : r.capital;
-    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.goldFrame = !!save.entitlements.goldframe; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
+    const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : bm === "futures" ? (r.bestFutures == null ? -Infinity : r.bestFutures) : bm === "us" ? (r.bestUs == null ? -Infinity : r.bestUs) : r.capital;
+    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; mine.bestFutures = save.stats.bestFutures; mine.bestUs = save.stats.bestUs; mine.goldFrame = !!save.entitlements.goldframe; mine.plays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0); mine.winRate = save.records && save.records.length ? Math.round(save.records.filter(r => r.ret > 0).length / save.records.length * 1000) / 10 : null; } }
     rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows.slice(0, 100);
@@ -3204,6 +3244,11 @@ function startSession(mode) {
     stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.035, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
     const g = genDayBars(stock, seed);
     bars = g.bars; prevClose = g.prevClose; startIdx = 0;
+  } else if (lobbyMode === "us") {
+    stock = usStockObj(pendingUsStock || US_STOCKS[Math.floor(Math.random() * US_STOCKS.length)]);
+    const g = genSwingBars(stock, seed);
+    bars = g.bars; events = g.events; startIdx = g.startIdx;
+    prevClose = bars[startIdx - 1].c;
   } else if (lobbyMode === "swing") {
     const g = genSwingBars(stock, seed);
     bars = g.bars; events = g.events; startIdx = g.startIdx;
@@ -3239,7 +3284,7 @@ function startSession(mode) {
   el("eventBox").textContent = "";
   el("eventBox").classList.add("hidden");
   el("tradeMsg").textContent = "";
-  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : S.mode === "futures" ? "期貨場 " + S.fut.name + " 5 分K" : "當沖場 5 分K"));
+  logLine("開場：" + (blind ? "盲測股票" : stock.name) + "，" + (S.mode === "swing" ? "波段場 6 個月日K" : S.mode === "us" ? "美股場 6 個月日K" : S.mode === "futures" ? "期貨場 " + S.fut.name + " 5 分K" : "當沖場 5 分K"));
   renderTrade();
   requestAnimationFrame(() => { if (S && !S.finished) drawChart(); });
 }
@@ -3386,7 +3431,7 @@ function flatAll(acc, price, isMe) {
 
 function limitState() {
   if (!S) return null;
-  if (S.stock && S.stock.emerging) return null;
+  if (S.stock && (S.stock.emerging || S.stock.us)) return null;
   const price = curPrice();
   const ref = S.mode === "day" ? S.prevClose : (S.idx > 0 ? S.bars[S.idx - 1].c : S.bars[0].o);
   if (!ref) return null;
@@ -3530,7 +3575,7 @@ function sideLabel(side) {
   return { buy: "現股買進", marginBuy: "融資買進", sell: "賣出", short: "融券放空", cover: "回補" }[side];
 }
 function progressLabel() {
-  if (S.mode === "swing") return "第 " + (S.idx - S.startIdx + 1) + " 日";
+  if (S.mode === "swing" || S.mode === "us") return "第 " + (S.idx - S.startIdx + 1) + " 日";
   return barTimeLabel(S.idx);
 }
 
@@ -3680,6 +3725,9 @@ function finishSession() {
     save.stats.swingPlayed++;
     if (save.stats.bestSwing === null || meRet > save.stats.bestSwing) save.stats.bestSwing = meRet;
     if (meRet >= 0.2) save.stats.swing20 = true;
+  } else if (S.mode === "us") {
+    save.stats.usPlayed = (save.stats.usPlayed || 0) + 1;
+    if (save.stats.bestUs == null || meRet > save.stats.bestUs) save.stats.bestUs = meRet;
   } else if (S.mode === "futures") {
     save.stats.futPlayed = (save.stats.futPlayed || 0) + 1;
     if (save.stats.bestFutures == null || meRet > save.stats.bestFutures) save.stats.bestFutures = meRet;
@@ -3817,7 +3865,7 @@ function drawChart() {
   }
   // 均線
   if (showMa) {
-    const mas = S.mode === "swing"
+    const mas = (S.mode === "swing" || S.mode === "us")
       ? [{ n: 5, c: "#ffd166" }, { n: 10, c: "#6ee7ff" }, { n: 20, c: "#ff8fab" }]
       : [{ n: 5, c: "#ffd166" }, { n: 20, c: "#ff8fab" }];
     for (const m of mas) {
@@ -4012,10 +4060,10 @@ function renderTrade() {
   updateForesightBtn();
   if (!S) return;
   const price = curPrice();
-  const baseRef = S.mode === "swing" ? S.bars[S.idx - 1].c : S.prevClose;
+  const baseRef = (S.mode === "swing" || S.mode === "us") ? S.bars[S.idx - 1].c : S.prevClose;
   const chg = price / baseRef - 1;
   el("tradeTitle").textContent = S.blind ? "盲測股票（結算揭曉）" : S.mode === "futures" ? "台指期（" + S.fut.name + "）" : S.stock.name + " " + S.stock.id + (S.stock.emerging ? "（興櫃·漲跌幅±50%）" : "");
-  el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : S.mode === "futures" ? "期貨場 · " + S.fut.name + " · 保證金 " + fmtWan(S.fut.margin) + "/口 · 每點 " + S.fut.mult + " 元" : "當沖場 · 5分K") +
+  el("tradeMeta").textContent = (S.mode === "swing" ? "波段場 · 6個月日K" : S.mode === "us" ? "美股場 · 費半 · 無漲跌幅限制" : S.mode === "futures" ? "期貨場 · " + S.fut.name + " · 保證金 " + fmtWan(S.fut.margin) + "/口 · 每點 " + S.fut.mult + " 元" : "當沖場 · 5分K") +
     " · " + progressLabel();
   el("tradePrice").textContent = fmtPrice(price);
   const chEl = el("tradeChange");
@@ -4061,7 +4109,7 @@ function renderTrade() {
 function renderTrendInfo() {
   if (!S) return;
   const bars = visibleBars();
-  const unit = S.mode === "swing" ? "日" : "根";
+  const unit = (S.mode === "swing" || S.mode === "us") ? "日" : "根";
   const maNow = maOf(bars, 20, bars.length - 1);
   let text;
   if (maNow === null) {
@@ -4144,6 +4192,8 @@ const ACHIEVEMENTS = [
   { id:"day10", icon:"⚡", name:"當沖玩家", title:"當沖快手", desc:"完成 10 場當沖", coins:50, test:s=>s.dayPlayed>=10 },
   { id:"day30", icon:"🌪️", name:"當沖達人", title:"當沖達人", desc:"完成 30 場當沖", coins:120, test:s=>s.dayPlayed>=30 },
   { id:"bestSwing30", icon:"🎯", name:"波段神準", title:"波段神準", desc:"波段單場最佳 +30%", coins:100, test:s=>(s.bestSwing||0)>=0.3 },
+  { id:"us1", icon:"🇺🇸", name:"美股初體驗", title:"華爾街新兵", desc:"完成 1 場美股場", coins:30, test:s=>(s.usPlayed||0)>=1 },
+  { id:"usBest30", icon:"🦅", name:"費半獵手", title:"費半獵手", desc:"美股場單場最佳 +30%", coins:100, test:s=>(s.bestUs||0)>=0.3 },
   { id:"fut1", icon:"📊", name:"期貨初體驗", title:"期貨新手", desc:"完成 1 場期貨", coins:50, test:s=>(s.futPlayed||0)>=1 },
   { id:"futBest30", icon:"🎢", name:"期貨高手", title:"期貨高手", desc:"期貨單場最佳 +30%", coins:150, test:s=>(s.bestFutures||0)>=0.3 },
   { id:"bestDay20", icon:"🎯", name:"當沖神準", title:"當沖神準", desc:"當沖單場最佳 +20%", coins:100, test:s=>(s.bestDay||0)>=0.2 },
@@ -4322,7 +4372,7 @@ function drawReview() {
     else if (openI !== null) { holds.push(mk.idx - openI); openI = null; }
   }
   const avgHold = holds.length ? (holds.reduce((s, x) => s + x, 0) / holds.length).toFixed(1) : "-";
-  const unit = S.mode === "swing" ? "日" : "根";
+  const unit = (S.mode === "swing" || S.mode === "us") ? "日" : "根";
   el("reviewStats").innerHTML =
     "<span>本場損益 <strong class=\"" + (pnlAmt >= 0 ? "up" : "down") + "\">" + (pnlAmt >= 0 ? "+" : "") + fmt(pnlAmt) + "</strong></span>" +
     "<span>平均持倉 " + avgHold + " " + unit + "</span>" +
@@ -4366,7 +4416,7 @@ function countUp(elx, target, dur) {
 function renderResult(meRet, coins, xp) {
   show("resultScreen");
   const eq = equityOf(S.me, curPrice());
-  el("resultTitle").textContent = (S.mode === "swing" ? "波段場" : S.mode === "futures" ? "期貨場（" + S.fut.name + "）" : "當沖場") + "結算 · " + S.stock.name;
+  el("resultTitle").textContent = (S.mode === "swing" ? "波段場" : S.mode === "us" ? "美股場" : S.mode === "futures" ? "期貨場（" + S.fut.name + "）" : "當沖場") + "結算 · " + S.stock.name;
   el("resultGrade").textContent = gradeOf(meRet);
   el("resultMascot").src = meRet >= 0 ? MASCOTS.win : MASCOTS.lose;
   const winRate = S.me.closedTrades ? Math.round(S.me.wins / S.me.closedTrades * 100) : 0;
@@ -4486,7 +4536,7 @@ function renderRecords() {
   const box = el("recordsList");
   if (!save.records.length) { box.innerHTML = "<p class=\"muted\">尚無戰績，完成一場交易後會記錄在這裡。</p>"; return; }
   box.innerHTML = save.records.map(r =>
-    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : r.mode === "futures" ? "期貨" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
+    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : r.mode === "us" ? "美股" : r.mode === "futures" ? "期貨" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
   ).join("");
 }
 
@@ -4515,6 +4565,23 @@ function bindEvents() {
 
   el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
   el("modeDayBtn").addEventListener("click", () => startSession("day"));
+  el("modeUsBtn").addEventListener("click", () => {
+    const daySeed = Math.floor(Date.now() / 86400000);
+    el("usChoices").innerHTML = US_STOCKS.map((u, i) => {
+      const rng = mulberry32(hashSeed(u.id + daySeed));
+      const chg = (rng() - 0.46) * 0.09;
+      const price = u.base * (1 + chg);
+      return '<button type="button" class="us-row" data-us="' + i + '"><span class="us-code">' + u.id + '</span><span class="us-name">' + u.name + '</span><span class="us-price">$' + price.toFixed(2) + '</span><span class="us-chg ' + (chg >= 0 ? "up" : "down") + '">' + pct(chg) + '</span></button>';
+    }).join("");
+    el("usModal").classList.remove("hidden");
+  });
+  el("closeUsBtn").addEventListener("click", () => el("usModal").classList.add("hidden"));
+  el("usChoices").addEventListener("click", e => {
+    const b = e.target.closest("[data-us]"); if (!b) return;
+    pendingUsStock = US_STOCKS[Number(b.dataset.us)];
+    el("usModal").classList.add("hidden");
+    startSession("us");
+  });
   el("closeFutBtn").addEventListener("click", () => el("futModal").classList.add("hidden"));
   el("modeFutBtn").addEventListener("click", () => {
     const cap = save && save.run ? save.run.capital : 1000000;
@@ -4630,7 +4697,7 @@ function bindEvents() {
     if (vi < 0 || vi >= S._geom.barsLen) return;
     const i = (S._geom.start || 0) + vi;
     const b = S.bars[i];
-    const label = S.mode === "swing" ? "第 " + (i - S.startIdx + 1) + " 日" : barTimeLabel(i);
+    const label = (S.mode === "swing" || S.mode === "us") ? "第 " + (i - S.startIdx + 1) + " 日" : barTimeLabel(i);
     el("barInfo").textContent = label + " 開" + fmtPrice(b.o) + " 高" + fmtPrice(b.h) + " 低" + fmtPrice(b.l) + " 收" + fmtPrice(b.c);
   });
 
@@ -4736,7 +4803,7 @@ function bindEvents() {
   el("backLobbyBtn").addEventListener("click", enterLobby);
   el("shareBtn").addEventListener("click", () => {
     const meRet = equityOf(S.me, curPrice()) / S.startCash - 1;
-    const text = "我在《韭菜的逆襲》" + (S.mode === "swing" ? "波段場" : S.mode === "futures" ? "期貨場" : "當沖場") + "操作 " + S.stock.name +
+    const text = "我在《韭菜的逆襲》" + (S.mode === "swing" ? "波段場" : S.mode === "us" ? "美股場" : S.mode === "futures" ? "期貨場" : "當沖場") + "操作 " + S.stock.name +
       "，報酬率 " + pct(meRet) + "，評級 " + gradeOf(meRet) +
       "來挑戰同一段行情：https://xiaojuji0112.github.io/stock-trading-game/";
     if (navigator.clipboard) {
