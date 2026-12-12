@@ -2897,7 +2897,7 @@ async function cloudSync() {
 setInterval(() => { const ls = el("lobbyScreen"); if (ls && !ls.classList.contains("hidden")) cloudFetchBoard(); }, 10000);
 async function cloudFetchBoard() {
   if (!sb) return;
-  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day").order("capital", { ascending: false }).limit(500);
+  const { data, error } = await sb.from("profiles").select("id,name,avatar,capital,is_guest,badge,best_swing,best_day,xp,best,updated_at").order("capital", { ascending: false }).limit(500);
   if (!error && data) { cloudRows = data; renderLeaderboard(); }
 }
 
@@ -2956,6 +2956,7 @@ function renderLeaderboard() {
     const rows = dedupRows.map(r => ({ name: r.name, avatar: r.avatar || "🐰", capital: (cloudUser && r.id === cloudUser.id && save && save.run) ? Math.round(save.run.capital) : r.capital, demo: false, me: cloudUser && r.id === cloudUser.id, guest: r.is_guest, badge: (cloudUser && r.id === cloudUser.id) ? achTitle() : (r.badge || ""), bestSwing: (cloudUser && r.id === cloudUser.id) ? save.stats.bestSwing : r.best_swing, bestDay: (cloudUser && r.id === cloudUser.id) ? save.stats.bestDay : r.best_day, xp: (cloudUser && r.id === cloudUser.id) ? save.xp : (r.xp || 0), best: (cloudUser && r.id === cloudUser.id) ? save.run.best : (r.best || r.capital), updated: r.updated_at || null }));
     const bm = window.__boardMode || "capital";
     const keyOf = r => bm === "swing" ? (r.bestSwing == null ? -Infinity : r.bestSwing) : bm === "day" ? (r.bestDay == null ? -Infinity : r.bestDay) : r.capital;
+    if (!rows.some(r => r.me) && save && save.profile) { const mine = rows.find(r => r.name === save.profile.name); if (mine) { mine.me = true; mine.xp = save.xp; mine.best = save.run.best; mine.capital = Math.round(save.run.capital); mine.bestSwing = save.stats.bestSwing; mine.bestDay = save.stats.bestDay; } }
     rows.sort((a, b) => keyOf(b) - keyOf(a));
     const meIdx = rows.findIndex(r => r.me);
     let shown = rows;
