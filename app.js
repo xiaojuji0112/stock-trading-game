@@ -2734,9 +2734,19 @@ function renderAvatars() {
     g.appendChild(b);
   }
 }
-function createProfile() {
+async function createProfile() {
   const name = el("playerName").value.trim();
   if (!name) { el("createError").textContent = "請先輸入角色名稱。"; return; }
+  el("createError").textContent = "檢查名字中…";
+  let taken = (cloudRows || []).some(r => r.name === name && !(cloudUser && r.id === cloudUser.id));
+  if (!taken && sb) {
+    try {
+      const res = await Promise.race([sb.from("profiles").select("id").eq("name", name).limit(1), new Promise(r => setTimeout(() => r({ data: null }), 6000))]);
+      if (res.data && res.data.length && !(cloudUser && res.data[0].id === cloudUser.id)) taken = true;
+    } catch (e) {}
+  }
+  if (taken) { el("createError").textContent = "這個名字已經有人用了，換一個吧。"; return; }
+  el("createError").textContent = "";
   save.profile = { name, avatar: selectedAvatar };
   persist();
   enterLobby();
