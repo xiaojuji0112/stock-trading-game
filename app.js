@@ -3032,7 +3032,7 @@ function renderLobby() {
   ensureMarket();
   const p = save.profile;
   setAvatarEl(el("playerAvatar"), p.avatar);
-  { const pa = el("playerAvatar"); let fr = pa.parentElement.querySelector(".dragon-frame"); if (save.entitlements.goldframe && !fr) { pa.parentElement.classList.add("avatar-wrap"); fr = document.createElement("img"); fr.className = "dragon-frame"; fr.src = DRAGON_FRAME; pa.parentElement.appendChild(fr); } if (fr) fr.style.display = save.entitlements.goldframe ? "" : "none"; }
+  { const pa = el("playerAvatar"); if (!pa.parentElement.classList.contains("avatar-wrap")) { const w = document.createElement("span"); w.className = "avatar-wrap lobby-avatar-wrap"; pa.parentElement.insertBefore(w, pa); w.appendChild(pa); } let fr = pa.parentElement.querySelector(".dragon-frame"); if (save.entitlements.goldframe && !fr) { fr = document.createElement("img"); fr.className = "dragon-frame"; fr.src = DRAGON_FRAME; pa.parentElement.appendChild(fr); } if (fr) fr.style.display = save.entitlements.goldframe ? "" : "none"; }
   const tb = el("titleBadge"); if (tb) { const t = achTitle(); tb.textContent = t; tb.classList.toggle("hidden", !t); }
   el("playerNameLabel").textContent = p.name;
   el("playerTier").textContent = tierOf(save.xp).name + " · Lv " + levelOf(save.xp) + " · 經驗 " + save.xp;

@@ -1339,3 +1339,9 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .board-name .avatar-wrap { margin: 0 6px; }
 .profile-head .avatar-wrap { margin: 10px; }
 #playerAvatar { position: relative; z-index: 1; }
+
+/* v167: 龍框保持正方形不拉伸 */
+.avatar-wrap { width: max-content; height: max-content; }
+.dragon-frame { height: auto; aspect-ratio: 1 / 1; object-fit: contain; }
+.lobby-avatar-wrap { margin: 8px; }
+.board-name .avatar-wrap { margin: 4px 8px 4px 4px; }
