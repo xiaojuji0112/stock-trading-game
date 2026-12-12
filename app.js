@@ -2546,6 +2546,7 @@ function fmtWan(n) {
   return fmt(n).replace("$-", "-$");
 }
 function fmtPrice(n) {
+  if (typeof S !== "undefined" && S && S.mode === "us") n = n / 33;
   return n >= 100 ? n.toFixed(0) : n.toFixed(2);
 }
 function pct(n) {
@@ -2592,7 +2593,7 @@ const US_EVENTS = [
   { t:"先進封裝產能吃緊", s:[0.04,0.09] }
 ];
 let pendingUsStock = null;
-function usStockObj(u) { return { id: u.id, name: u.name, sector: "美股半導體", base: u.base, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
+function usStockObj(u) { return { id: u.id, name: u.name, sector: "美股半導體", base: u.base * 33, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
 
 function genSwingBars(stock, seed) {
   const rng = mulberry32(seed);
