@@ -2569,9 +2569,9 @@ const US_STOCKS = [
   { id:"TXN", name:"德州儀器", base:195 }, { id:"ADI", name:"亞德諾", base:245 }, { id:"NXPI", name:"恩智浦", base:225 },
   { id:"MCHP", name:"微芯科技", base:68 }, { id:"ON", name:"安森美", base:52 }, { id:"SWKS", name:"思佳訊", base:72 },
   { id:"QRVO", name:"威訊聯合", base:78 }, { id:"MPWR", name:"芯源系統", base:920 }, { id:"ENTG", name:"英特格", base:105 },
-  { id:"TER", name:"泰瑞達", base:155 }, { id:"COHR", name:"高意", base:165 }, { id:"WOLF", name:"Wolfspeed", base:18 },
-  { id:"CRUS", name:"凌雲半導體", base:118 }, { id:"DIOD", name:"達爾科技", base:42 }, { id:"POWI", name:"Power Integrations", base:58 },
-  { id:"AMKR", name:"艾克爾", base:32 }, { id:"FORM", name:"FormFactor", base:48 }, { id:"LSCC", name:"萊迪思", base:62 }
+  { id:"TER", name:"泰瑞達", base:155 }, { id:"COHR", name:"高意", base:165 }, { id:"WOLF", name:"沃孚半導體", base:18 },
+  { id:"CRUS", name:"凌雲半導體", base:118 }, { id:"DIOD", name:"達爾科技", base:42 }, { id:"POWI", name:"帕沃英蒂格盛", base:58 },
+  { id:"AMKR", name:"艾克爾", base:32 }, { id:"FORM", name:"福姆因子", base:48 }, { id:"LSCC", name:"萊迪思", base:62 }
 ];
 const US_EVENTS = [
   { t:"Fed 降息 1 碼，科技股大漲", s:[0.04,0.09] }, { t:"Fed 降息 2 碼，市場狂歡", s:[0.07,0.13] },
@@ -2591,7 +2591,7 @@ const US_EVENTS = [
   { t:"先進封裝產能吃緊", s:[0.04,0.09] }
 ];
 let pendingUsStock = null;
-function usStockObj(u) { return { id: u.id, name: u.id + " " + u.name, sector: "美股半導體", base: u.base, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
+function usStockObj(u) { return { id: u.id, name: u.name, sector: "美股半導體", base: u.base, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
 
 function genSwingBars(stock, seed) {
   const rng = mulberry32(seed);
@@ -3101,7 +3101,7 @@ function renderLobby() {
   syncAccount();
   renderLeaderboard();
   const run = save.run;
-  const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0);
+  const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0) + (save.stats.usPlayed || 0);
   const winRate = totalPlays && save.records ? Math.round(save.records.filter(r => r.ret > 0).length / Math.max(1, save.records.length) * 100) : 0;
   el("runInfo").innerHTML = run.finished
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
@@ -3114,6 +3114,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
       + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
       + '<span class="ri-stat"><em>期貨最佳</em><b>' + (save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures)) + '</b></span>'
+      + '<span class="ri-stat"><em>美股最佳</em><b>' + (save.stats.bestUs == null ? "-" : pct(save.stats.bestUs)) + '</b></span>'
       + '<span class="ri-stat"><em>經驗值</em><b>' + save.xp + '</b></span>'
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
