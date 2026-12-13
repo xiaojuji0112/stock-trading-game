@@ -4923,7 +4923,7 @@ function bindEvents() {
 
   el("achCloseBtn") && el("achCloseBtn").addEventListener("click", () => el("achModal").classList.add("hidden"));
   el("backupBtn").addEventListener("click", () => { ensureBackupCode(); el("backupCodeText").textContent = save.backupCode || "----"; el("backupMsg").textContent = ""; el("backupModal").classList.remove("hidden"); cloudSavePush(); });
-  el("closeUpdateBtn").addEventListener("click", () => { el("updateModal").classList.add("hidden"); if (el("updateNoRemind") && el("updateNoRemind").checked) localStorage.setItem("leek-update-noremind", new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" })); });
+  el("donateBtn").addEventListener("click", () => el("donateModal").classList.remove("hidden")); el("closeDonateBtn").addEventListener("click", () => el("donateModal").classList.add("hidden")); el("closeUpdateBtn").addEventListener("click", () => { el("updateModal").classList.add("hidden"); if (el("updateNoRemind") && el("updateNoRemind").checked) localStorage.setItem("leek-update-noremind", new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" })); });
   el("closeBackupBtn").addEventListener("click", () => el("backupModal").classList.add("hidden"));
   el("copyBackupBtn").addEventListener("click", () => { const c = save.backupCode || ""; if (navigator.clipboard) navigator.clipboard.writeText(c); el("backupMsg").textContent = "已複製備用碼：" + c; });
   el("restoreBackupBtn").addEventListener("click", restoreByCode);

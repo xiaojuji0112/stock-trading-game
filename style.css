@@ -1514,3 +1514,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .board-name .name-frame{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tier-badge,.board-badge{flex:none;white-space:nowrap;font-size:10px}
 .board-amt,.board-row>strong{flex:none;white-space:nowrap;margin-left:auto}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding-left:16px;padding-right:16px;box-sizing:border-box}
+#donateBtn{flex:none;margin-left:12px;padding:7px 14px;border-radius:999px;border:1px solid #f472b6;background:rgba(244,114,182,.15);color:#f9a8d4;font-weight:700;cursor:pointer;white-space:nowrap}
