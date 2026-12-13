@@ -4751,7 +4751,7 @@ async function buyItem(item) {
   }
   if (item.id === "cutticket") {
     if ((save.entitlements.cutticket || 0) <= 0) { el("shopMsg").textContent = "沒有割韭菜券，挑戰場抽獎獲得。"; return; }
-    window.__cutArmed = true; document.querySelector("[data-nav=rank]")?.click(); el("shopMsg").textContent = "點排行榜任一玩家割他 -25%"; return;
+    window.__cutArmed = true; el("shopModal").classList.add("hidden"); document.querySelector("[data-nav=rank]")?.click(); el("shopMsg").textContent = "點排行榜任一玩家割他 -25%"; return;
   }
   if (save.coins < item.coins) {
     el("shopMsg").textContent = "韭菜幣不足，先完成任務賺幣吧。";
