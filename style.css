@@ -1595,3 +1595,9 @@ footer{display:none!important}
 .map-plot .mp-price{font-size:19px!important;height:auto!important}
 .map-plot .mp-owner{font-size:17px!important;height:auto!important}
 .map-plot .mp-icon{height:calc(100% - 78px)!important}
+@media (max-height:950px){
+ .mode-tabs{gap:4px!important}
+ .mode-tab{min-height:30px!important;padding:2px!important}
+ .mode-cta{display:none!important}
+ .player-card .ri-grid{font-size:12px}
+}
