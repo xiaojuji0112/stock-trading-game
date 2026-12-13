@@ -3818,7 +3818,7 @@ function finishSession() {
   if ((save.xpBoostLeft || 0) <= 0 && (save.entitlements.xpboost || 0) > 0) { save.entitlements.xpboost--; save.xpBoostLeft = 3; }
   if ((save.xpBoostLeft || 0) > 0) { xp *= 2; save.xpBoostLeft--; S._extraNotes.push("經驗加倍卡生效（剩 " + save.xpBoostLeft + " 場）。"); }
   save.coins += coins;
-  if (S.isChallenge && meRet >= 0.7 && !S._lotteryDone) { S._lotteryDone = true; setTimeout(() => runLottery(), 600); }
+  if (S.isChallenge && meRet >= 0.4 && !S._lotteryDone) { S._lotteryDone = true; setTimeout(() => runLottery(), 600); }
   save.xp += xp;
   if (S.mode === "swing") {
     save.stats.swingPlayed++;
@@ -4747,7 +4747,7 @@ async function buyItem(item) {
   if (item.id === "cutticket") {
     if ((save.entitlements.cutticket || 0) <= 0) { el("shopMsg").textContent = "沒有割韭菜券，挑戰場抽獎獲得。"; return; }
     const name = prompt("輸入要割的玩家名字（資產 -25%）："); if (!name) return;
-    try { await api("/cut", { name }, true); save.entitlements.cutticket--; persist(); cloudSync(); el("shopMsg").textContent = "已割 " + name + "，資產 -25%！"; renderShop(); }
+    try { await api("/cut", { name }, true); save.entitlements.cutticket--; if (name === save.profile.name) save.run.capital = Math.round(save.run.capital * 0.75); persist(); cloudSync(); el("shopMsg").textContent = "已割 " + name + "，資產 -25%！"; renderShop(); }
     catch (e) { el("shopMsg").textContent = "使用失敗：找不到該玩家"; }
     return;
   }
@@ -5295,5 +5295,5 @@ function runLottery() {
   let r = Math.random(), win = prizes[0];
   for (const p of prizes) { if (r < p[1]) { win = p; break; } r -= p[1]; }
   win[2](); persist(); cloudSync();
-  alert("🎰 挑戰達成 +70%！抽獎結果：" + win[0]);
+  alert("🎰 挑戰達成 +40%！抽獎結果：" + win[0]);
 }
