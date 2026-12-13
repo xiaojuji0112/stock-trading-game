@@ -3766,7 +3766,7 @@ function finishSession() {
   playSound(meRet >= 0 ? "win" : "lose");
   // 獎勵
   let coins = Math.floor((S.idx - S.startIdx + 1) / 5);
-  let xp = 20 + Math.max(0, Math.round(meRet * 300));
+  let xp = 20 + Math.max(0, Math.round(meRet * 100 * 5));
   // 闖關滾存
   let runNote = "";
   if (S.isRun) {
