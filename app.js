@@ -2845,7 +2845,7 @@ const FUTURES = {
 };
 let pendingFutType = "micro";
 function futLocked() { return S && S.fut ? Math.abs(S.me.qty) * S.fut.margin : 0; }
-function futMaxContracts() { if (!S || !S.fut) return 0; const eq = equityOf(S.me, curPrice()); return Math.max(0, Math.floor(eq / S.fut.margin)); }
+function futMaxContracts() { if (!S || !S.fut) return 0; const eq = equityOf(S.me, curPrice()); const used = Math.abs(S.me.qty) * S.fut.margin; const per = S.fut.margin + S.fut.fee + curPrice() * S.fut.mult * 0.00002; return Math.max(0, Math.floor((eq - used) / per)); }
 let lobbyStockId = "YUAN";
 let lobbyCash = 1000000;
 let pendingDaily = false;
@@ -3565,7 +3565,7 @@ function futTrade(side) {
   const price = curPrice();
   const dir = side === "buy" ? 1 : -1;
   let n = parseInt(el("qtyInput").value, 10) || 0;
-  const cap = futMaxContracts() + Math.abs(S.me.qty);
+  const cap = futMaxContracts();
   let adjNote = "";
   if (n > cap && cap > 0) { n = cap; adjNote = "（已自動調整為保證金可下上限 " + n + " 口）"; }
   const r = executeFut(dir, n, price);
@@ -4235,7 +4235,7 @@ function updateEstimate() {
   const qty = readQty();
   if (S.mode === "futures") {
     el("tradeEstimate").textContent = qty > 0
-      ? qty + " 口 · 保證金 " + fmtWan(qty * S.fut.margin) + " · 費 " + fmt(S.fut.fee * qty + curPrice() * S.fut.mult * qty * 0.00002) + " · 可下 " + (futMaxContracts() + Math.abs(S.me.qty)) + " 口"
+      ? qty + " 口 · 保證金 " + fmtWan(qty * S.fut.margin) + " · 費 " + fmt(S.fut.fee * qty + curPrice() * S.fut.mult * qty * 0.00002) + " · 可下 " + futMaxContracts() + " 口"
       : "輸入口數後顯示估算（每口保證金 " + fmtWan(S.fut.margin) + "）。";
     return;
   }
@@ -4945,7 +4945,8 @@ function bindEvents() {
 }
 function setQtyByCash(frac) {
   if (S && S.mode === "futures") {
-    const cap = futMaxContracts() + Math.abs(S.me.qty);
+    const add = futMaxContracts();
+    const cap = add > 0 ? add : Math.abs(S.me.qty);
     el("qtyInput").value = Math.max(1, Math.floor(cap * frac));
     updateEstimate();
     return;
