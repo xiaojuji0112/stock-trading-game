@@ -4751,10 +4751,7 @@ async function buyItem(item) {
   }
   if (item.id === "cutticket") {
     if ((save.entitlements.cutticket || 0) <= 0) { el("shopMsg").textContent = "沒有割韭菜券，挑戰場抽獎獲得。"; return; }
-    const name = prompt("輸入要割的玩家名字（資產 -25%）："); if (!name) return;
-    try { await api("/cut", { name }, true); save.entitlements.cutticket--; if (name === save.profile.name) save.run.capital = Math.round(save.run.capital * 0.75); persist(); cloudSync(); el("shopMsg").textContent = "已割 " + name + "，資產 -25%！"; renderShop(); }
-    catch (e) { el("shopMsg").textContent = "使用失敗：找不到該玩家"; }
-    return;
+    window.__cutArmed = true; document.querySelector("[data-nav=rank]")?.click(); el("shopMsg").textContent = "點排行榜任一玩家割他 -25%"; return;
   }
   if (save.coins < item.coins) {
     el("shopMsg").textContent = "韭菜幣不足，先完成任務賺幣吧。";
@@ -5037,6 +5034,11 @@ function bindEvents() {
     const t = e.target.closest(".board-click");
     if (!t || !window.__boardRows) return;
     const r = window.__boardRows[Number(t.dataset.idx)];
+    if (r && window.__cutArmed && (save.entitlements.cutticket || 0) > 0) {
+      window.__cutArmed = false;
+      api("/cut", { name: r.name }, true).then(() => { save.entitlements.cutticket--; if (r.name === save.profile.name) save.run.capital = Math.round(save.run.capital * 0.75); persist(); cloudSync(); alert("已割 " + r.name + "，資產 -25%！"); cloudFetchBoard(); }).catch(() => alert("使用失敗"));
+      return;
+    }
     if (r) showProfile(r);
   });
   el("announceBtn").addEventListener("click", () => { el("announceKey").value = localStorage.getItem("announceKey") || ""; el("announceMsg").textContent = ""; el("announceModal").classList.remove("hidden"); });
