@@ -5176,7 +5176,7 @@ function clampMapView() {
   mapView.y = Math.min(0, Math.max(vh - 2400 * mapView.k, mapView.y));
 }
 function plotRent(p, o) { return (o && o.built && p.type === "land") ? 0.008 : p.rent; }
-async function fetchLands() { try { const rows = await api("/lands"); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
+async function fetchLands() { try { const rows = await api("/lands?t=" + Date.now()); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
 function renderMap() {
   el("mapAssets").textContent = "資產 " + fmtWan(save.run.capital) + " · 🪙 " + save.coins + " 韭菜幣";
   clampMapView();
@@ -5209,7 +5209,7 @@ function openLand(id) {
   if (!o || (o.listed_price && !mine)) btn("購買（" + fmtWan(price) + "）", async () => {
     if (save.run.capital < price) { el("landMsg").textContent = "資產不足"; return; }
     try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price }, true); save.run.capital -= price; save.stats.landBuys = (save.stats.landBuys || 0) + 1; if (price > (save.stats.landMaxPrice || 0)) save.stats.landMaxPrice = price; const _p = PLOTS.find(x => x.id === id); if (_p && _p.name.includes("101")) save.stats.land101 = 1; checkAchievements(); persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
-    catch (e) { el("landMsg").textContent = "購買失敗：" + (e.message || e); }
+    catch (e) { const m = String(e.message || e); el("landMsg").textContent = m.includes("own") ? "這塊已經是你的了（資料剛更新）" : "購買失敗：" + m; await fetchLands(); renderMap(); }
   });
   if (mine) {
     if (o.listed_price) btn("取消掛牌", async () => { await api("/lands/list", { id, price: null }, true); await fetchLands(); renderMap(); openLand(id); });
