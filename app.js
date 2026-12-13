@@ -4187,7 +4187,7 @@ function renderTrade() {
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
   const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if (S.mode === "crypto") mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
   const sw = el("swapBtn"); if (sw) sw.classList.toggle("hidden", S.mode === "futures");
-  el("pnlMaint").textContent = maintText;
+  if (S.mode === "crypto") { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 0.9 / lev) : avg * (1 + 0.9 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
   renderTrendInfo();
