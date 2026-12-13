@@ -5117,7 +5117,8 @@ function renderMap() {
     const mine = o && cloudUser && o.owner_id === cloudUser.id;
     const price = o && o.listed_price ? o.listed_price : p.price;
     const icon = o && o.built && p.type === "land" ? "🏠" : p.icon;
-    return '<div class="map-plot' + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
+    const tier = p.type === "landmark" ? " plot-landmark" : p.type === "land" ? " plot-land" : p.price >= 1e10 ? " plot-lux" : " plot-house";
+    return '<div class="map-plot' + tier + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
   }).join("");
   w.innerHTML = html;
 }

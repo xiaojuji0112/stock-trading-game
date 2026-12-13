@@ -1504,3 +1504,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .rec-table tbody tr:nth-child(even){background:rgba(255,255,255,.04)}
 .rec-stock{color:#6ea8ff;font-weight:700;line-height:1.25}
 .rec-stock span{font-size:11px;font-weight:400}
+
+.map-plot.plot-landmark{background:rgba(90,64,8,.92);border:2px solid #ffd54a;box-shadow:0 0 10px rgba(255,213,74,.55)}
+.map-plot.plot-lux{background:rgba(58,32,96,.9);border-color:#a78bfa}
+.map-plot.plot-house{background:rgba(16,42,84,.9);border-color:#3b82f6}
+.map-plot.plot-land{background:rgba(14,58,36,.9);border-color:#22c55e}
