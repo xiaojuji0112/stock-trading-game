@@ -5208,6 +5208,7 @@ function openLand(id) {
     "<br>地主：" + (o ? escapeHtml(o.owner_name || "") : "無（系統出售）") + "</p>";
   const act = el("landActions"); act.innerHTML = ""; el("landMsg").textContent = "";
   const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "primary-btn"; b.style.margin = "4px"; b.textContent = label; b.addEventListener("click", fn); act.appendChild(b); };
+  if (o && !o.listed_price && !mine) btn("強制收購（2倍 " + fmtWan(price * 2) + "）", async () => { const p2 = price * 2; if (save.run.capital < p2) { el("landMsg").textContent = "資產不足"; return; } try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price: p2 }, true); save.run.capital -= p2; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "強制收購成功！"; } catch (e) { el("landMsg").textContent = "收購失敗：" + (e.message || e); } });
   if (!o || (o.listed_price && !mine)) btn("購買（" + fmtWan(price) + "）", async () => {
     if (save.run.capital < price) { el("landMsg").textContent = "資產不足"; return; }
     try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price }, true); save.run.capital -= price; save.stats.landBuys = (save.stats.landBuys || 0) + 1; if (price > (save.stats.landMaxPrice || 0)) save.stats.landMaxPrice = price; const _p = PLOTS.find(x => x.id === id); if (_p && _p.name.includes("101")) save.stats.land101 = 1; checkAchievements(); persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
