@@ -2684,7 +2684,7 @@ function genSwingBars(stock, seed) {
       ret += shock;
       event = (shock > 0 ? "🔴 " : "🟢 ") + ev.t;
     }
-    ret = clamp(ret, stock.us ? -0.35 : stock.emerging ? -0.5 : -0.099, stock.us ? 0.35 : stock.emerging ? 0.5 : 0.099);
+    ret = clamp(ret, stock.id === "TXF" ? -0.03 : stock.us ? -0.35 : stock.emerging ? -0.5 : -0.099, stock.id === "TXF" ? 0.03 : stock.us ? 0.35 : stock.emerging ? 0.5 : 0.099);
     const prevClose = price;
     const gap = clamp(gauss(rng) * stock.vol * 0.35 * (pat.gap ?? 1) + ret * 0.35, stock.us ? -0.2 : stock.emerging ? -0.15 : -0.06, stock.us ? 0.2 : stock.emerging ? 0.15 : 0.06);
     const open = roundTick(prevClose * (1 + gap));
