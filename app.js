@@ -2485,6 +2485,7 @@ function ensureMarket() {
 const SHOP_ITEMS = [
   { id: "foresight", name: "遮天蔽日", coins: 500, consumable: true, desc: "交易中預知後十根K線（不限次數）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
+  { id: "customtitle", name: "自訂稱號", coins: 1000, consumable: true, desc: "自訂專屬稱號（限 8 字），顯示在名字旁" },
   { id: "cutticket", name: "割韭菜券", coins: 999999, consumable: true, desc: "挑戰場抽獎限定：讓排行榜任一玩家資產 -25%（不可購買）" },
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
   { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" },
@@ -4470,6 +4471,7 @@ function tierBadge(capital, rank) { const t = rankTier(capital, rank); return '<
 const SHOP_TITLES = { title_rich: "💸老子有錢", title_dad: "👨我爸會養我", title_money: "💎錢多到花不完", title_number: "🤑帳戶只是數字", title_bank: "🏦銀行是我家開的", title_car: "🚗超跑當代步車", title_jet: "✈️私人飛機通勤中", title_mom: "👩我媽說我最棒", title_mine: "🏠家裡有礦", title_landlord: "🔑房東是我爸", title_card: "💳副卡無上限", title_leek: "🥬天選韭菜", title_down: "📉買什麼跌什麼", title_roller: "🎢雲霄飛車股東", title_knife: "🧨接刀俠", title_stuck: "🌧️套牢專業戶", title_spend: "💸散財童子", title_king: "👑股海之王", title_wolf: "🐉華爾街之狼（台版）", title_short: "⚔️空軍總司令", title_limit: "🔥漲停獵人" };
 function achTitle() {
   if (!save) return "";
+  if (save.customTitle) return save.customTitle;
   if (SHOP_TITLES[save.titleId] && save.entitlements[save.titleId]) return SHOP_TITLES[save.titleId];
   if (!save.titleId) return "";
   const a = ACHIEVEMENTS.find(x => x.id === save.titleId);
@@ -4736,6 +4738,12 @@ function renderShop() {
   }
 }
 async function buyItem(item) {
+  if (item.id === "customtitle") {
+    if (save.coins < 1000) { el("shopMsg").textContent = "韭菜幣不足。"; return; }
+    const t = prompt("輸入自訂稱號（限 8 字）："); if (!t) return;
+    save.coins -= 1000; save.customTitle = t.slice(0, 8); persist(); cloudSync(); renderShop(); renderLobby();
+    el("shopMsg").textContent = "稱號已設定：" + save.customTitle; return;
+  }
   if (item.id === "cutticket") {
     if ((save.entitlements.cutticket || 0) <= 0) { el("shopMsg").textContent = "沒有割韭菜券，挑戰場抽獎獲得。"; return; }
     const name = prompt("輸入要割的玩家名字（資產 -25%）："); if (!name) return;
