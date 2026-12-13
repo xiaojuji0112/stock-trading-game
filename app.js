@@ -2939,7 +2939,7 @@ async function api(path, body, auth, _retry) {
   return data;
 }
 function setCloudAuth(token, uid) { cloudToken = token; cloudUser = { id: uid }; try { localStorage.setItem("leek-token", token); localStorage.setItem("leek-uid", uid); } catch (e) {} }
-function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const t2 = el("onlineTop"); if (t2) t2.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN); const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
+function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const t2 = el("onlineTop"); if (t2) t2.textContent = "在線 " + (window.__onlineN == null ? "…" : window.__onlineN); const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
 let cloudInited = false;
 function cloudInit() {
   if (cloudInited) return; cloudInited = true;
