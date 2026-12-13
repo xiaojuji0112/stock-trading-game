@@ -3169,7 +3169,7 @@ function renderLobby() {
   renderLeaderboard();
   const run = save.run;
   const totalPlays = (save.stats.swingPlayed || 0) + (save.stats.dayPlayed || 0) + (save.stats.futPlayed || 0) + (save.stats.usPlayed || 0);
-  const winRate = totalPlays ? Math.round((save.stats.wins || 0) / totalPlays * 100) : 0;
+  const winRate = totalPlays ? Math.min(100, Math.round((save.stats.wins || 0) / totalPlays * 100)) : 0;
   el("runInfo").innerHTML = run.finished
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
     : '<span class="ri-main">個人資產 <strong>' + fmtWan(run.capital) + '</strong> · 最高 ' + fmtWan(run.best) + '</span>'
@@ -3178,8 +3178,8 @@ function renderLobby() {
       + '<span class="ri-stat"><em>歷史最高</em><b>' + fmtWan(run.best) + '</b></span>'
       + '<span class="ri-stat"><em>總場次</em><b>' + totalPlays + '</b></span>'
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
-      + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing === null ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
-      + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay === null ? "-" : pct(save.stats.bestDay)) + '</b></span>'
+      + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing == null || isNaN(save.stats.bestSwing) ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
+      + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay == null || isNaN(save.stats.bestDay) ? "-" : pct(save.stats.bestDay)) + '</b></span>'
       + '<span class="ri-stat"><em>期貨最佳</em><b>' + (save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures)) + '</b></span>'
       + '<span class="ri-stat"><em>美股最佳</em><b>' + (save.stats.bestUs == null ? "-" : pct(save.stats.bestUs)) + '</b></span>'
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
