@@ -2483,7 +2483,6 @@ function ensureMarket() {
 
 
 const SHOP_ITEMS = [
-  { id: "lifesave", name: "免死金牌", coins: 2000, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
   { id: "foresight", name: "遮天蔽日", coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
   { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
@@ -3165,7 +3164,7 @@ function renderLobby() {
     ? '<span class="ri-main">已破產（最高 ' + fmt(run.best) + '），點「重置資產」回到 100 萬。</span>'
     : '<span class="ri-main">個人資產 <strong>' + fmtWan(run.capital) + '</strong> · 最高 ' + fmtWan(run.best) + '</span>'
       + '<span class="ri-grid">'
-      + '<span class="ri-stat"><em>個人資產</em><b>' + fmtWan(run.capital) + '</b></span>'
+      + '<span class="ri-stat"><em>個人資產</em><b>' + fmtWan(run.capital) + (run.capital < 1000000 ? ' <button id="assetResetBtn" type="button" style="font-size:11px;padding:1px 6px;border-radius:6px">資產重置</button>' : '') + '</b></span>'
       + '<span class="ri-stat"><em>歷史最高</em><b>' + fmtWan(run.best) + '</b></span>'
       + '<span class="ri-stat"><em>總場次</em><b>' + totalPlays + '</b></span>'
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
@@ -3185,6 +3184,7 @@ function renderLobby() {
   el("modeSwingBtn").classList.toggle("active", lobbyMode === "swing");
   el("modeDayBtn").classList.toggle("active", lobbyMode === "day");
   renderMissions();
+  const arb = el("assetResetBtn"); if (arb) arb.addEventListener("click", () => { if (confirm("你確定要重置資產嗎？重置後資產回到 100 萬。") && confirm("再次確認：真的要重置嗎？此動作無法復原。")) { save.run.capital = 1000000; persist(); cloudSync(); renderLobby(); } });
 }
 function missionDone(id) {
   const st = save.stats;
@@ -3682,10 +3682,9 @@ function checkMaintenance(acc, isMe) {
   }
   if (m === Infinity) return;
   if ((acc.loan > 0 || acc.qty < 0) && (m < MAINT_FORCE || equityOf(acc, price) <= 0)) {
-    flatAll(acc, price, isMe);
-    const who = "你的";
-    logLine(progressLabel() + " ⚠ " + who + "維持率 " + m.toFixed(1) + "% 低於 120%，強制平倉。");
-    if (isMe) { showEvent("⚠ 維持率 " + m.toFixed(1) + "% 低於 120%，融資斷頭！直接判定破產。"); S.marginBankrupt = true; setTimeout(() => { if (S && !S.finished) finishSession(); }, 800); }
+    const cashBefore = acc.cash; flatAll(acc, price, isMe); acc.cash = Math.max(0, Math.min(acc.cash, cashBefore)); acc.loan = 0;
+    logLine(progressLabel() + " ⚠ 維持率 " + m.toFixed(1) + "% 低於 120%，爆倉強制平倉，自備款全數賠掉。");
+    if (isMe) showEvent("💥 爆倉！融資部位強制平倉，自備款全數賠掉，剩餘現金保留。");
   } else if (m < MAINT_CALL && isMe) {
     showEvent("⚠ 追繳警告：維持率 " + m.toFixed(1) + "% 低於 130%，請補保證金、償還融資或減碼，跌破 120% 將強制平倉。");
   }
