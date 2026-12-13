@@ -2555,6 +2555,7 @@ function escapeHtml(t) {
   return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function fmt(n) {
+  if (Math.abs(n) >= 100000000) return fmtWan(n);
   return "$" + Math.round(n).toLocaleString("en-US");
 }
 function fmtWan(n) {
@@ -4697,7 +4698,7 @@ function updateForesightBtn() {
   const ls = el("lifesaveInfo");
   if (ls) { const ln = save.entitlements.lifesave || 0; ls.classList.toggle("hidden", ln <= 0); ls.textContent = "🛡️ 免死金牌×" + ln; }
   const bar = el("itemBar");
-  if (bar) bar.classList.toggle("hidden", !((n > 0 || (S && S.foresightUntil > S.idx)) || canSwap || (save.entitlements.lifesave || 0) > 0));
+  if (bar) bar.classList.toggle("hidden", (S && (S.mode === "crypto" || S.mode === "fx")) || !((n > 0 || (S && S.foresightUntil > S.idx)) || canSwap || (save.entitlements.lifesave || 0) > 0));
 }
 
 /* ---------- 商店與戰績 ---------- */

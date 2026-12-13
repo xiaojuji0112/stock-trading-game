@@ -1555,3 +1555,5 @@ body.page-rank .board-list{max-height:none}
 .etf-line1{display:flex;justify-content:space-between;font-size:16px}
 .etf-line1 b{color:#ffd54a}
 .etf-line2{display:block;color:#93a4c4;font-size:13px;margin-top:3px}
+
+.result-actions{position:sticky;bottom:0;background:rgba(10,16,34,.95);padding:8px 0;z-index:5}
