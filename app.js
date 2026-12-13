@@ -3230,7 +3230,7 @@ let marginOn = false;
 
 const MARGIN_RATIO = 0.6; function marginRatio(){ return (typeof S!=="undefined" && S && S.mode==="crypto" && S.lev>1) ? 1-1/S.lev : MARGIN_RATIO; }      // 融資成數 60%（自備 40%）
 const MARGIN_RATE_DAILY = 0.065 / 360; // 融資年息約 6.5%
-const SHORT_MARGIN_RATIO = 0.9; // 融券保證金 90%
+const SHORT_MARGIN_RATIO = 0.9; function shortMarginRatio(){ return (typeof S!=="undefined" && S && S.mode==="crypto" && S.lev>1) ? 1/S.lev : SHORT_MARGIN_RATIO; } // 融券保證金 90%
 const BORROW_FEE_DAILY = 0.0003; // 波段融券借券費（每日）
 const BORROW_FEE_DAY = 0.001;    // 當沖融券借券費（每場）
 const MAINT_CALL = 130;
@@ -3429,7 +3429,7 @@ function execute(acc, side, qty, price, isMe) {
     if (acc.qty > 0) return { ok: false, msg: "你有多單，請先賣出再融券。" };
     const tax = sellTax(amount, S.mode);
     const borrowFee = S.mode === "day" ? Math.round(amount * BORROW_FEE_DAY) : 0;
-    const marginNeed = amount * SHORT_MARGIN_RATIO;
+    const marginNeed = amount * shortMarginRatio();
     if (marginNeed + fee + tax + borrowFee > acc.cash) {
       return { ok: false, msg: "融券保證金不足，最多可放空 " + maxShortQty(acc, price) + " 股。" };
     }
@@ -3469,11 +3469,11 @@ function maxMarginQty(acc, price) {
   return Math.max(0, q);
 }
 function maxShortQty(acc, price) {
-  const per = price * (SHORT_MARGIN_RATIO + feeRate() + (S.mode === "day" ? 0.0015 + BORROW_FEE_DAY : 0.003));
+  const per = price * (shortMarginRatio() + feeRate() + (S.mode === "day" ? 0.0015 + BORROW_FEE_DAY : 0.003));
   let q = Math.floor(acc.cash / per);
   while (q > 0) {
     const amt = q * price;
-    const need = amt * SHORT_MARGIN_RATIO + tradeFee(amt) + sellTax(amt, S.mode) + (S.mode === "day" ? amt * BORROW_FEE_DAY : 0);
+    const need = amt * shortMarginRatio() + tradeFee(amt) + sellTax(amt, S.mode) + (S.mode === "day" ? amt * BORROW_FEE_DAY : 0);
     if (need <= acc.cash) break;
     q = Math.floor(q * (acc.cash / need) * (1 - 1e-9));
   }
