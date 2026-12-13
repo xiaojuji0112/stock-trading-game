@@ -4446,6 +4446,7 @@ function checkAchievements() {
     const lm = el("lobbyMsg"); if (lm) { lm.textContent = msg; setTimeout(() => { if (lm.textContent === msg) lm.textContent = ""; }, 4500); }
     if (S && S._extraNotes) S._extraNotes.push(msg);
     const tm = el("tradeMsg"); if (tm) { tm.textContent = msg; setTimeout(() => { if (tm.textContent === msg) tm.textContent = ""; }, 4500); }
+    persist();
   }
 }
 function renderAchievements() {
