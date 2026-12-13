@@ -2787,7 +2787,7 @@ function sellTax(amount, mode) { return Math.round(amount * (mode === "day" ? 0.
 /* ---------- 畫面切換 ---------- */
 function show(id) {
   document.body.classList.toggle("playing", id === "tradeScreen");
-  for (const s of ["createScreen", "lobbyScreen", "tradeScreen", "resultScreen"]) {
+  for (const s of ["createScreen", "lobbyScreen", "tradeScreen", "resultScreen", "mapScreen"]) {
     el(s).classList.toggle("hidden", s !== id);
   }
   window.scrollTo(0, 0);
@@ -2895,7 +2895,7 @@ function showDanmaku(text) {
   clearTimeout(danmakuTimer);
   danmakuTimer = setTimeout(() => d.classList.add("hidden"), 10000);
 }
-function enterLobby() { api("/top5-online", {}, true).catch(() => {}); if (localStorage.getItem("leek-update-seen") !== "20261212c") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
+function enterLobby() { settleLandIncome(); api("/top5-online", {}, true).catch(() => {}); if (localStorage.getItem("leek-update-seen") !== "20261212c") setTimeout(() => el("updateModal").classList.remove("hidden"), 600);
   const _lm = el("lobbyMsg"); if (_lm) _lm.textContent = "";
   if (save && save.entitlements && save.entitlements.analysis) { save.entitlements.analysis = false; save.coins += 300; persist(); setTimeout(() => { const lm = el("lobbyMsg"); if (lm) lm.textContent = "進階分析包已下架，退還 300 韭菜幣。"; }, 300); }
   stopPlay();
@@ -4659,7 +4659,7 @@ function bindEvents() {
     b.addEventListener("click", () => {
       const nav = b.dataset.nav;
       if (nav === "shop") { renderShop(); el("shopModal").classList.remove("hidden"); return; }
-      if (nav === "records") { renderRecords(); el("recordsModal").classList.remove("hidden"); return; }
+      if (nav === "map") { openMap(); return; }
       if (nav === "ach") { checkAchievements(); renderAchievements(); el("achModal").classList.remove("hidden"); return; }
       document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
       el("lobbyBoardPage").classList.toggle("hidden", nav !== "board");
@@ -4668,6 +4668,8 @@ function bindEvents() {
     });
   });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));
+  el("playerAvatar").addEventListener("click", () => { renderRecords(); el("recordsModal").classList.remove("hidden"); });
+  initMap();
   el("closeRecordsBtn").addEventListener("click", () => el("recordsModal").classList.add("hidden"));
 
   el("modeSwingBtn").addEventListener("click", () => startSession("swing"));
@@ -4991,3 +4993,127 @@ if (window.visualViewport) {
 fitAppHeight();
 
 document.addEventListener("DOMContentLoaded", init);
+
+/* ---------- 房地產地圖（信義區） ---------- */
+const LANDMARKS = [
+  { name: "台北101", x: 820, y: 620, price: 1e12, icon: "🗼" },
+  { name: "陶朱隱園", x: 700, y: 520, price: 8e11, icon: "🏢" },
+  { name: "南山廣場", x: 950, y: 560, price: 6e11, icon: "🏙️" },
+  { name: "新光三越A11", x: 880, y: 430, price: 3e11, icon: "🏬" },
+  { name: "信義威秀", x: 760, y: 400, price: 2e11, icon: "🎬" },
+  { name: "國父紀念館", x: 520, y: 300, price: 5e11, icon: "🏛️" },
+  { name: "台北市政府", x: 1050, y: 330, price: 4e11, icon: "🏛️" },
+  { name: "統一時代百貨", x: 1150, y: 480, price: 2.5e11, icon: "🏬" },
+];
+const ROADS = [
+  { name: "信義路", x: 0, y: 680, w: 1600, h: 26 }, { name: "松高路", x: 0, y: 380, w: 1600, h: 22 },
+  { name: "松仁路", x: 980, y: 0, w: 24, h: 1200 }, { name: "松智路", x: 640, y: 0, w: 22, h: 1200 },
+  { name: "基隆路", x: 300, y: 0, w: 26, h: 1200 }, { name: "忠孝東路", x: 0, y: 180, w: 1600, h: 26 },
+  { name: "市府路", x: 1080, y: 180, w: 20, h: 500 },
+];
+const HOUSE_NAMES = ["信義華廈","松仁大樓","市府公寓","光復大樓","忠孝華廈","基隆路大樓","松高大樓","逸仙大樓","仁愛華廈","莊敬大樓"];
+const PLOTS = (() => {
+  const rng = mulberry32(20261213); const arr = [];
+  LANDMARKS.forEach((L, i) => arr.push({ id: i, type: "landmark", name: L.name, x: L.x, y: L.y, price: L.price, icon: L.icon, rent: 0.015 }));
+  for (let i = 0; i < 92; i++) {
+    const x = 80 + rng() * 1440, y = 80 + rng() * 1040;
+    const d = Math.hypot(x - 820, y - 620) / 900;
+    const price = Math.round(5e7 * Math.pow(10, rng() * 2.6) * Math.max(0.3, 1.6 - d) / 1e6) * 1e6;
+    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x, y, price: Math.min(price, 5e11), icon: price > 5e9 ? "🏢" : "🏠", rent: 0.008 });
+  }
+  for (let i = 0; i < 50; i++) {
+    const x = 80 + rng() * 1440, y = 80 + rng() * 1040;
+    const price = Math.round(1e7 * Math.pow(10, rng() * 3) / 1e6) * 1e6;
+    arr.push({ id: 100 + i, type: "land", name: "信義空地" + (i + 1) + "號", x, y, price: Math.min(price, 1e10), icon: "🌱", rent: 0.005 });
+  }
+  return arr;
+})();
+let landOwners = {}, mapView = { x: -400, y: -300, k: 0.7 };
+function plotRent(p, o) { return (o && o.built && p.type === "land") ? 0.008 : p.rent; }
+async function fetchLands() { try { const rows = await api("/lands"); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
+function renderMap() {
+  el("mapAssets").textContent = "資產 " + fmtWan(save.run.capital) + " · 🪙 " + save.coins + " 韭菜幣";
+  const w = el("mapWorld");
+  w.style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")";
+  let html = ROADS.map(r => '<div class="map-road" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px"><span style="left:8px;top:2px">' + r.name + '</span></div>').join("");
+  html += PLOTS.map(p => {
+    const o = landOwners[p.id];
+    const mine = o && cloudUser && o.owner_id === cloudUser.id;
+    const price = o && o.listed_price ? o.listed_price : p.price;
+    const icon = o && o.built && p.type === "land" ? "🏠" : p.icon;
+    return '<div class="map-plot' + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
+  }).join("");
+  w.innerHTML = html;
+}
+async function openMap() { show("mapScreen"); await fetchLands(); renderMap(); }
+function openLand(id) {
+  const p = PLOTS[id], o = landOwners[id];
+  const mine = o && cloudUser && o.owner_id === cloudUser.id;
+  const price = o && o.listed_price ? o.listed_price : p.price;
+  el("landTitle").textContent = p.icon + " " + p.name;
+  el("landInfo").innerHTML = "<p>類型：" + (p.type === "landmark" ? "地標" : p.type === "house" ? "房子" : "土地" + (o && o.built ? "（已蓋房）" : "")) +
+    "<br>價格：" + fmtWan(price) + (o && o.listed_price ? "（掛牌售價）" : "") +
+    "<br>租金：" + (plotRent(p, o) * 100).toFixed(1) + "%/日（約 " + fmtWan(price * plotRent(p, o)) + "/日）" +
+    "<br>地主：" + (o ? escapeHtml(o.owner_name || "") : "無（系統出售）") + "</p>";
+  const act = el("landActions"); act.innerHTML = ""; el("landMsg").textContent = "";
+  const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "primary-btn"; b.style.margin = "4px"; b.textContent = label; b.addEventListener("click", fn); act.appendChild(b); };
+  if (!o || (o.listed_price && !mine)) btn("購買（" + fmtWan(price) + "）", async () => {
+    if (save.run.capital < price) { el("landMsg").textContent = "資產不足"; return; }
+    try { await api("/lands/buy", { id, price }, true); save.run.capital -= price; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
+    catch (e) { el("landMsg").textContent = "購買失敗：" + (e.message || e); }
+  });
+  if (mine) {
+    if (o.listed_price) btn("取消掛牌", async () => { await api("/lands/list", { id, price: null }, true); await fetchLands(); renderMap(); openLand(id); });
+    else btn("掛牌出售（自訂售價）", async () => {
+      const v = prompt("輸入售價（元）", Math.round(p.price * 1.2)); const lp = Number(v);
+      if (!(lp > 0)) return;
+      await api("/lands/list", { id, price: lp }, true); await fetchLands(); renderMap(); openLand(id);
+    });
+    if (p.type === "land" && !o.built) btn("蓋房（" + fmtWan(p.price * 0.5) + "，租金升至0.8%）", async () => {
+      const cost = p.price * 0.5;
+      if (save.run.capital < cost) { el("landMsg").textContent = "資產不足"; return; }
+      await api("/lands/build", { id }, true); save.run.capital -= cost; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id);
+    });
+  }
+  el("landModal").classList.remove("hidden");
+}
+async function settleLandIncome() {
+  if (!cloudUser) return;
+  try {
+    const earn = await api("/lands/earnings", {}, true);
+    if (earn && earn.amount > 0) { save.run.capital += earn.amount; persist(); cloudSync(); const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 房地產售出入帳 " + fmtWan(earn.amount); }
+    await fetchLands();
+    const mine = PLOTS.filter(p => landOwners[p.id] && landOwners[p.id].owner_id === cloudUser.id);
+    if (!mine.length) return;
+    const today = Math.floor(Date.now() / 86400000);
+    const last = save.landRentDay || today;
+    const days = Math.min(7, today - last);
+    if (days > 0) {
+      const rent = mine.reduce((s, p) => s + (landOwners[p.id].price || p.price) * plotRent(p, landOwners[p.id]) * days, 0);
+      save.run.capital += Math.round(rent); save.landRentDay = today; persist(); cloudSync();
+      const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 租金入帳 " + fmtWan(rent) + "（" + days + " 天）";
+    } else if (!save.landRentDay) { save.landRentDay = today; persist(); }
+  } catch (e) {}
+}
+function initMap() {
+  const vp = el("mapViewport"); if (!vp) return;
+  let drag = null, pinch = null;
+  vp.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y, moved: false }; });
+  vp.addEventListener("pointermove", e => { if (!drag || pinch) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; mapView.x = drag.vx + dx; mapView.y = drag.vy + dy; el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; });
+  vp.addEventListener("pointerup", e => {
+    if (drag && !drag.moved) { const t = e.target.closest("[data-plot]"); if (t) openLand(Number(t.dataset.plot)); }
+    drag = null;
+  });
+  vp.addEventListener("wheel", e => { e.preventDefault(); mapView.k = Math.min(2, Math.max(0.3, mapView.k * (e.deltaY < 0 ? 1.1 : 0.9))); renderMap(); }, { passive: false });
+  vp.addEventListener("touchmove", e => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (pinch) { mapView.k = Math.min(2, Math.max(0.3, mapView.k * d / pinch)); el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; }
+      pinch = d;
+    }
+  }, { passive: false });
+  vp.addEventListener("touchend", () => { pinch = null; });
+  el("mapBackBtn").addEventListener("click", enterLobby);
+  el("closeLandBtn").addEventListener("click", () => el("landModal").classList.add("hidden"));
+}

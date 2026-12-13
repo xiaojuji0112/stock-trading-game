@@ -1472,3 +1472,26 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .player-name .small-btn { flex: 1 1 22%; text-align: center; padding: 6px 4px !important; font-size: 13px !important; white-space: nowrap; }
 #soundBtn { flex: 0 0 44px; }
+
+/* 房地產地圖 */
+#mapScreen{display:flex;flex-direction:column;height:var(--app-h,100dvh)}
+#mapScreen.hidden{display:none!important}
+.map-topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#101a30;border-bottom:1px solid #2a3a5f}
+.map-topbar h2{margin:0;font-size:18px;color:#ffd54a;flex:none}
+.map-assets{margin-left:auto;color:#e8ecf5;font-size:13px;text-align:right}
+#mapViewport{flex:1;overflow:hidden;position:relative;background:#0b1220;touch-action:none;cursor:grab}
+#mapWorld{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0;background:
+  repeating-linear-gradient(0deg,transparent 0 79px,#1c2a47 79px 81px),
+  repeating-linear-gradient(90deg,transparent 0 79px,#1c2a47 79px 81px),#0e1628}
+.map-road{position:absolute;background:#24365c;border-radius:4px}
+.map-road span{position:absolute;color:#8fa8d0;font-size:13px;white-space:nowrap}
+.map-landmark{position:absolute;color:#ffd54a;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+.map-plot{position:absolute;width:64px;margin-left:-32px;text-align:center;cursor:pointer;background:rgba(16,26,48,.85);border:1px solid #2a3a5f;border-radius:8px;padding:2px 0 3px}
+.map-plot .mp-icon{font-size:22px;line-height:1.1}
+.map-plot .mp-price{font-size:10px;color:#ffd54a;white-space:nowrap}
+.map-plot.owned{border-color:#ffd54a}
+.map-plot.mine{border-color:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6)}
+.map-plot .mp-owner{font-size:10px;color:#e8ecf5;white-space:nowrap;overflow:hidden}
+.map-hint{margin:0;padding:6px 12px;color:#8fa8d0;font-size:12px;background:#101a30}
+#bottomNav .nav-home{color:#ffd54a;font-weight:700}
+#playerAvatar{cursor:pointer}
