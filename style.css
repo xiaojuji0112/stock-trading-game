@@ -1586,3 +1586,7 @@ footer{margin-bottom:0}
  .player-card{padding:6px!important}
  .ri-grid{gap:2px!important}
 }
+.map-plot .mp-icon{height:calc(100% - 66px)!important;flex:none!important}
+.map-plot .mp-name{height:20px;font-size:16px}
+.map-plot .mp-price{height:24px}
+.map-plot .mp-owner{height:22px}
