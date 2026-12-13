@@ -1591,3 +1591,7 @@ footer{margin-bottom:0}
 .map-plot .mp-price{height:24px}
 .map-plot .mp-owner{height:22px}
 footer{display:none!important}
+.map-plot .mp-name{font-size:18px!important;height:auto!important;white-space:normal!important;word-break:break-all}
+.map-plot .mp-price{font-size:19px!important;height:auto!important}
+.map-plot .mp-owner{font-size:17px!important;height:auto!important}
+.map-plot .mp-icon{height:calc(100% - 78px)!important}
