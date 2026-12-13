@@ -5036,7 +5036,7 @@ function bindEvents() {
     const r = window.__boardRows[Number(t.dataset.idx)];
     if (r && window.__cutArmed && (save.entitlements.cutticket || 0) > 0) {
       window.__cutArmed = false;
-      api("/cut", { name: r.name }, true).then(() => { save.entitlements.cutticket--; if (r.name === save.profile.name) save.run.capital = Math.round(save.run.capital * 0.75); persist(); cloudSync(); alert("已割 " + r.name + "，資產 -25%！"); cloudFetchBoard(); }).catch(() => alert("使用失敗"));
+      api("/cut", { name: r.name }, true).then(() => { save.entitlements.cutticket--; if (r.name === save.profile.name) save.run.capital = Math.round(save.run.capital * 0.75); persist(); cloudSync(); alert(r.name === save.profile.name ? "🔪 你被自己割韭菜了！資產 -25%" : "已割 " + r.name + "，資產 -25%！"); cloudFetchBoard(); }).catch(() => alert("使用失敗"));
       return;
     }
     if (r) showProfile(r);
