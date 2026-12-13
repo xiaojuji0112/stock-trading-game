@@ -3194,7 +3194,7 @@ function missionDone(id) {
   return false;
 }
 function renderMissions() {
-  const box = el("missionList");
+  const box = el("missionList"); if (!box) return;
   box.innerHTML = "";
   for (const m of MISSIONS) {
     const row = document.createElement("div");
