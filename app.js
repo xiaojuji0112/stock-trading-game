@@ -3818,7 +3818,7 @@ function finishSession() {
   if ((save.xpBoostLeft || 0) <= 0 && (save.entitlements.xpboost || 0) > 0) { save.entitlements.xpboost--; save.xpBoostLeft = 3; }
   if ((save.xpBoostLeft || 0) > 0) { xp *= 2; save.xpBoostLeft--; S._extraNotes.push("經驗加倍卡生效（剩 " + save.xpBoostLeft + " 場）。"); }
   save.coins += coins;
-  if (S.isChallenge && meRet >= 1 && !S._lotteryDone) { S._lotteryDone = true; setTimeout(() => runLottery(), 600); }
+  if (S.isChallenge && meRet >= 0.7 && !S._lotteryDone) { S._lotteryDone = true; setTimeout(() => runLottery(), 600); }
   save.xp += xp;
   if (S.mode === "swing") {
     save.stats.swingPlayed++;
@@ -5295,5 +5295,5 @@ function runLottery() {
   let r = Math.random(), win = prizes[0];
   for (const p of prizes) { if (r < p[1]) { win = p; break; } r -= p[1]; }
   win[2](); persist(); cloudSync();
-  alert("🎰 挑戰達成 +100%！抽獎結果：" + win[0]);
+  alert("🎰 挑戰達成 +70%！抽獎結果：" + win[0]);
 }
