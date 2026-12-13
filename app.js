@@ -3447,12 +3447,12 @@ function execute(acc, side, qty, price, isMe) {
 }
 function maxBuyQty(acc, price) {
   let q = Math.floor(acc.cash / (price * (1 + feeRate())));
-  while (q > 0 && q * price + tradeFee(q * price) > acc.cash) q--;
+  while (q > 0 && q * price + tradeFee(q * price) > acc.cash) q = Math.floor(q * (acc.cash / (q * price + tradeFee(q * price))) * (1 - 1e-9));
   return Math.max(0, q);
 }
 function maxMarginQty(acc, price) {
   let q = Math.floor(acc.cash / (price * ((1 - MARGIN_RATIO) + feeRate())));
-  while (q > 0 && q * price * (1 - MARGIN_RATIO) + tradeFee(q * price) > acc.cash) q--;
+  while (q > 0 && q * price * (1 - MARGIN_RATIO) + tradeFee(q * price) > acc.cash) q = Math.floor(q * (acc.cash / (q * price * (1 - MARGIN_RATIO) + tradeFee(q * price))) * (1 - 1e-9));
   return Math.max(0, q);
 }
 function maxShortQty(acc, price) {
@@ -3462,7 +3462,7 @@ function maxShortQty(acc, price) {
     const amt = q * price;
     const need = amt * SHORT_MARGIN_RATIO + tradeFee(amt) + sellTax(amt, S.mode) + (S.mode === "day" ? amt * BORROW_FEE_DAY : 0);
     if (need <= acc.cash) break;
-    q--;
+    q = Math.floor(q * (acc.cash / need) * (1 - 1e-9));
   }
   return Math.max(0, q);
 }
