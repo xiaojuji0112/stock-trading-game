@@ -2483,7 +2483,7 @@ function ensureMarket() {
 
 
 const SHOP_ITEMS = [
-  { id: "foresight", name: "遮天蔽日", coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
+  { id: "foresight", name: "遮天蔽日", coins: 500, consumable: true, desc: "交易中預知後十根K線（不限次數）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
   { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
@@ -4674,10 +4674,8 @@ function useForesight() {
   if (!S || S.finished) return;
   if ((save.entitlements.foresight || 0) <= 0) { el("tradeMsg").textContent = "沒有遮天蔽日，先到商店購買。"; return; }
   if (S.idx >= S.bars.length - 1) { el("tradeMsg").textContent = "已是最後一根，無法預知。"; return; }
-  if (S.foresightUsed) { el("tradeMsg").textContent = "遮天蔽日每場限用 1 次。"; return; }
   const today = new Date().toISOString().slice(0, 10);
   if (save.foresightDate !== today) { save.foresightDate = today; save.foresightToday = 0; }
-  if ((save.foresightToday || 0) >= 3) { el("tradeMsg").textContent = "遮天蔽日每日上限 3 次，明天再用。"; return; }
   S.foresightUsed = true; save.foresightToday = (save.foresightToday || 0) + 1;
   save.entitlements.foresight--;
   S.foresightUntil = Math.min(S.bars.length - 1, S.idx + 10); save.stats.foresightUses = (save.stats.foresightUses || 0) + 1;
