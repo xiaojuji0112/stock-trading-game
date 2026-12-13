@@ -1540,3 +1540,4 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .mp-img{flex:none;height:calc(100% - 30px);width:100%}
 .map-plot .mp-price{height:15px;font-size:11px;overflow:hidden;white-space:nowrap}
 .map-plot .mp-owner{height:14px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.map-plot .mp-img{width:auto!important;max-width:100%;height:calc(100% - 30px)!important;object-fit:contain!important;margin:0 auto}
