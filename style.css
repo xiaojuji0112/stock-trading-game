@@ -1577,3 +1577,4 @@ footer{margin-bottom:0}
 .map-plot{display:flex!important;flex-direction:column}
 .mp-icon{flex:1 1 auto;min-height:0;overflow:hidden}
 .mp-name,.mp-price,.mp-owner{flex:none;line-height:1.15}
+@media (max-height:900px){footer{display:none!important}}
