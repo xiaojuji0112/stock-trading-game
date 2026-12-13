@@ -5221,7 +5221,7 @@ function renderMap() {
     const spr = typeof MAP_SPRITES !== "undefined" ? (p.type === "landmark" ? MAP_SPRITES["lm" + p.id] : p.type === "land" ? (o && o.built ? MAP_SPRITES.house0 : MAP_SPRITES["land" + (p.id % 2)]) : p.price >= 1e12 ? MAP_SPRITES.tower : p.price >= 1e10 ? MAP_SPRITES.villa : p.price >= 1e9 ? MAP_SPRITES.apt : MAP_SPRITES["house" + (p.id % 2)]) : null;
     const icon = spr ? '<img class="mp-img" src="' + spr + '" alt="">' : p.icon;
     const tier = p.type === "landmark" ? " plot-landmark" : p.type === "land" ? " plot-land" : p.price >= 1e10 ? " plot-lux" : " plot-house";
-    return '<div class="map-plot' + tier + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + (p.gw * 80 - 4) + 'px;height:' + (p.gh * 80 - 4) + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
+    return '<div class="map-plot' + tier + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + (p.gw * 80 - 4) + 'px;height:' + (p.gh * 80 - 4) + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-name">' + escapeHtml(p.name) + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
   }).join("");
   w.innerHTML = html;
 }
