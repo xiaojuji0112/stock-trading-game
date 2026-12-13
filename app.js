@@ -2569,7 +2569,7 @@ function fmtWan(n) {
   return fmt(n).replace("$-", "-$");
 }
 function fmtPrice(n) {
-  if (typeof S !== "undefined" && S && S.mode === "us") n = n / 33;
+  if (typeof S !== "undefined" && S && (S.mode === "us" || S.mode === "crypto")) n = n / 33;
   return n >= 100 ? n.toFixed(0) : n.toFixed(2);
 }
 function pct(n) {
