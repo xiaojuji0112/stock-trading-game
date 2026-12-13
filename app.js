@@ -5173,7 +5173,7 @@ const ROADS = [
   { name: "松廉路", x: 0, y: 1660, w: 3200, h: 30 }, { name: "光復南路", x: 900, y: 0, w: 34, h: 2400 },
   { name: "逸仙路", x: 2600, y: 0, w: 30, h: 2400 }, { name: "仁愛路", x: 0, y: 1960, w: 3200, h: 36 },
 ];
-const HOUSE_NAMES = ["信義華廈","松仁大樓","市府公寓","光復大樓","忠孝華廈","基隆路大樓","松高大樓","逸仙大樓","仁愛華廈","莊敬大樓"];
+const HOUSE_NAMES = ["陶朱隱園","琢白","信義首席公館","冠德信義","皇翔御琚","信義富邦","聯合大於","信義之星","松濤苑","信義國寶","帝璽","文心信義","國泰信義經貿大樓","南山廣場","台北101","新光三越A11","微風信義","統一時代百貨","信義威秀","市政府大樓"];
 const PLOTS = (() => {
   const rng = mulberry32(20261213); const arr = [];
   const CELL = 80, COLS = 40, ROWS = 30, used = new Set();
@@ -5188,7 +5188,7 @@ const PLOTS = (() => {
     const price = Math.min(Math.max(price0, 3e7), 9e18);
     const [gw, gh] = price >= 1e12 ? [2, 2] : price >= 1e10 ? [2, 1] : [1, 1];
     const pos = place(gw, gh) || place(1, 1); if (!pos) continue;
-    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x: pos[0] * CELL, y: pos[1] * CELL, gw: pos && gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
+    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % HOUSE_NAMES.length], x: pos[0] * CELL, y: pos[1] * CELL, gw: pos && gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
   }
   for (let i = 0; i < 100; i++) {
     const price = Math.min(Math.max(Math.round(3e7 * Math.pow(10, rng() * 5) / 1e6) * 1e6, 3e7), 3e12);
