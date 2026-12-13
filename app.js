@@ -2463,20 +2463,22 @@ function generateMarket(seed) {
   return out;
 }
 const TW_EMERGING = new Set(TW_STOCKS.filter(t => t.emerging).map(t => t.id));
-let __marketCache = null;
 function currentStocks() {
-  const list = __marketCache || STOCKS;
+  const list = (typeof save !== "undefined" && save && Array.isArray(save.market) && save.market.length) ? save.market : STOCKS;
   for (const s of list) if (s.emerging === undefined) s.emerging = TW_EMERGING.has(s.id);
   return list;
 }
 function ensureMarket() {
-  if (!save.marketSeed) {
-    save.marketSeed = (Math.floor(Math.random() * 2147483647) ^ hashSeed((save.profile && save.profile.name) || "guest")) >>> 0;
+  if (save.market && save.market.length && save.marketSeed && (save.market.length < TW_STOCKS.length || !/^\d+$/.test(save.market[0].id))) {
+    save.market = generateMarket(save.marketSeed);
     persist();
   }
-  if (!__marketCache) __marketCache = generateMarket(save.marketSeed);
-  if (save.market) { delete save.market; persist(); }
-  if (!__marketCache.some(s => s.id === lobbyStockId)) lobbyStockId = __marketCache[0].id;
+  if (!save.market || !save.market.length) {
+    save.marketSeed = (Math.floor(Math.random() * 2147483647) ^ hashSeed((save.profile && save.profile.name) || "guest")) >>> 0;
+    save.market = generateMarket(save.marketSeed);
+    persist();
+  }
+  if (!save.market.some(s => s.id === lobbyStockId)) lobbyStockId = save.market[0].id;
 }
 
 
@@ -2766,7 +2768,7 @@ function loadSave() {
 }
 function persist() {
   if (save) save.savedAt = Date.now();
-  try { const slim = Object.assign({}, save); delete slim.market; localStorage.setItem(SAVE_KEY, JSON.stringify(slim)); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
   cloudSavePush();
 }
 function tierOf(xp) {
