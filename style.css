@@ -1544,3 +1544,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .map-plot .mp-price{height:26px;font-size:20px;font-weight:700}
 .map-plot .mp-owner{height:22px;font-size:17px}
 .map-plot .mp-img{height:calc(100% - 50px)!important}
+.map-plot .mp-icon{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.map-plot .mp-img{height:100%!important;max-height:100%}
+.map-plot .mp-price,.map-plot .mp-owner{flex:none}
