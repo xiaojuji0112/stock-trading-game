@@ -2635,6 +2635,9 @@ const US_EVENTS = [
   { t:"先進封裝產能吃緊", s:[0.04,0.09] }
 ];
 let pendingUsStock = null;
+const ETF_LIST=[{id:"0050",name:"元大台灣50",base:185,div:3.6,yld:2.0,desc:"台股市值前50大"},{id:"0056",name:"元大高股息",base:38,div:2.4,yld:6.3,desc:"高股息成分股"},{id:"00878",name:"國泰永續高股息",base:22,div:1.4,yld:6.4,desc:"ESG高股息"},{id:"00919",name:"群益台灣精選高息",base:23,div:1.8,yld:7.8,desc:"精選高息"},{id:"00929",name:"復華台灣科技優息",base:19,div:1.2,yld:6.3,desc:"科技高息"},{id:"006208",name:"富邦台50",base:105,div:2.2,yld:2.1,desc:"台50指數"},{id:"00713",name:"元大台灣高息低波",base:55,div:3.2,yld:5.8,desc:"高息低波動"},{id:"00940",name:"元大台灣價值高息",base:10,div:0.6,yld:6.0,desc:"價值高息"},{id:"00881",name:"國泰台灣5G+",base:28,div:0.9,yld:3.2,desc:"5G主題"},{id:"00692",name:"富邦公司治理",base:42,div:1.6,yld:3.8,desc:"公司治理"},{id:"00900",name:"富邦特選高股息30",base:14,div:1.0,yld:7.1,desc:"特選高息30"},{id:"00757",name:"統一FANG+",base:95,div:0,yld:0,desc:"美股科技巨頭"}];
+let pendingEtf=null;
+
 function usStockObj(u) { return { id: u.id, name: u.name, sector: "美股半導體", base: u.base * 33, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
 
 function genSwingBars(stock, seed) {
@@ -3297,6 +3300,10 @@ function startSession(mode) {
     stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.035, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
     const g = genDayBars(stock, seed);
     bars = g.bars; prevClose = g.prevClose; startIdx = 0;
+  } else if (lobbyMode === "etf") {
+    const e = pendingEtf || ETF_LIST[0];
+    stock = { id: e.id, name: e.name, sector: "ETF", base: e.base, vol: 0.014, drift: 0, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) };
+    const g = genSwingBars(stock, seed); bars = g.bars; events = g.events; startIdx = g.startIdx; prevClose = bars[startIdx - 1].c;
   } else if (lobbyMode === "us") {
     stock = usStockObj(pendingUsStock || US_STOCKS[Math.floor(Math.random() * US_STOCKS.length)]);
     const g = genSwingBars(stock, seed);
@@ -4758,6 +4765,12 @@ function bindEvents() {
     }).join("");
     el("usModal").classList.remove("hidden");
   });
+  el("modeEtfBtn").addEventListener("click", () => {
+    el("etfChoices").innerHTML = ETF_LIST.map((e, i) => '<button type="button" class="us-row" data-etf="' + i + '"><span class="us-code">' + e.id + '</span><span class="us-name">' + e.name + '</span><span class="us-price">$' + e.base + '</span><span class="us-chg">配息 ' + e.div + '</span><span class="us-chg">殖利率 ' + e.yld + '%</span></button><p class="muted small" style="margin:0 4px 6px">' + e.desc + '</p>').join("");
+    el("etfModal").classList.remove("hidden");
+    el("etfChoices").querySelectorAll("[data-etf]").forEach(b => b.addEventListener("click", () => { pendingEtf = ETF_LIST[Number(b.dataset.etf)]; el("etfModal").classList.add("hidden"); startSession("etf"); }));
+  });
+  el("closeEtfBtn").addEventListener("click", () => el("etfModal").classList.add("hidden"));
   el("closeUsBtn").addEventListener("click", () => el("usModal").classList.add("hidden"));
   el("usChoices").addEventListener("click", e => {
     const b = e.target.closest("[data-us]"); if (!b) return;
