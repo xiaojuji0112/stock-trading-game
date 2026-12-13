@@ -5262,7 +5262,7 @@ async function settleLandIncome() {
   if (!cloudUser) return;
   try {
     const earn = await api("/lands/earnings", {}, true);
-    if (earn && earn.amount > 0) { save.stats.landSells = (save.stats.landSells || 0) + 1; save.run.capital += earn.amount; persist(); cloudSync(); const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 房地產售出入帳 " + fmtWan(earn.amount); }
+    if (earn && earn.amount > 0) { save.stats.landSells = (save.stats.landSells || 0) + 1; save.run.capital += earn.amount; persist(); cloudSync(); const lm = el("lobbyMsg"); if (lm) { const m = "🏠 房地產售出入帳 " + fmtWan(earn.amount); lm.textContent = m; setTimeout(() => { if (lm.textContent === m) lm.textContent = ""; }, 4000); } }
     await fetchLands();
     const mine = PLOTS.filter(p => landOwners[p.id] && landOwners[p.id].owner_id === cloudUser.id);
     if (!mine.length) return;
@@ -5272,7 +5272,7 @@ async function settleLandIncome() {
     if (days > 0) {
       const rent = mine.reduce((s, p) => s + (landOwners[p.id].price || p.price) * plotRent(p, landOwners[p.id]) * days, 0);
       save.run.capital += Math.round(rent); save.stats.rentCount = (save.stats.rentCount || 0) + 1; save.stats.rentTotal = (save.stats.rentTotal || 0) + Math.round(rent); if (mine.length > (save.stats.landMax || 0)) save.stats.landMax = mine.length; checkAchievements(); save.landRentDay = today; persist(); cloudSync();
-      const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 租金入帳 " + fmtWan(rent) + "（" + days + " 天）";
+      const lm = el("lobbyMsg"); if (lm) { const m = "🏠 租金入帳 " + fmtWan(rent) + "（" + days + " 天）"; lm.textContent = m; setTimeout(() => { if (lm.textContent === m) lm.textContent = ""; }, 4000); }
     } else if (!save.landRentDay) { save.landRentDay = today; persist(); }
   } catch (e) {}
 }
