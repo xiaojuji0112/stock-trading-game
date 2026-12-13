@@ -2986,7 +2986,7 @@ async function cloudSavePull() {
       save = d.save;
       if (!save.market && keepMarket) save.market = keepMarket;
       persist();
-      if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); syncFromServer(); }
+      if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); syncFromServer(); api("/cut-events", {}, true).then(rows => { (rows || []).forEach(r => alert("🔪 你被 " + r.cutter + " 割韭菜了！資產 -25%")); }).catch(() => {}); }
     }
   } catch (e) {}
 }
