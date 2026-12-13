@@ -1607,3 +1607,5 @@ footer{display:none!important}
 }
 
 @media (max-height:950px){.mode-tab{font-size:15px!important;min-height:38px!important}}
+.mode-tab{min-height:64px!important}
+@media (max-height:950px){.mode-tab{min-height:52px!important}}
