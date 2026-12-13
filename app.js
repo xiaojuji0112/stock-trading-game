@@ -3171,7 +3171,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
       + '</span>';
   const ds = dailySetup();
-  el("dailyInfo").innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
+  const _di=el("dailyInfo"); if(_di) _di.innerHTML = "今日題目：" + ds.key + " · 盲測波段（股票結算揭曉）" +
     (save.daily.date === ds.key && save.daily.ret !== null
       ? " · 今日已記錄成績 <strong class=\"" + (save.daily.ret >= 0 ? "up" : "down") + "\">" + pct(save.daily.ret) + "</strong>，可重玩練習"
       : " · 今日尚未挑戰");
@@ -4782,7 +4782,7 @@ function bindEvents() {
   lobbyCash = 1000000; // 起始資金固定 100 萬
 
 
-  el("dailyBtn").addEventListener("click", () => {
+  el("dailyBtn") && el("dailyBtn").addEventListener("click", () => {
     const ds = dailySetup();
     if (save.daily.date === ds.key && save.daily.ret !== null) {
       if ((save.entitlements.dailyretry || 0) > 0) { save.entitlements.dailyretry--; persist(); }
