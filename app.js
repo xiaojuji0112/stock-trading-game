@@ -3670,13 +3670,31 @@ function checkMaintenance(acc, isMe) {
   const price = curPrice();
   const m = maintenanceOf(acc, price);
   if (S && S.mode === "futures") {
-    if (m === Infinity) return;
+    if (S && S.mode === "crypto" && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
+    const liq = acc.qty > 0 ? acc.avgCost * (1 - 1 / S.lev) : acc.avgCost * (1 + 1 / S.lev);
+    if ((acc.qty > 0 && price <= liq) || (acc.qty < 0 && price >= liq)) {
+      const cashBefore = acc.cash; flatAll(acc, price, isMe); acc.cash = Math.max(0, Math.min(acc.cash, cashBefore)); acc.loan = 0;
+      if (isMe) showEvent("💥 爆倉！價格觸及強制平倉價，部位已平倉，自備款全數賠掉。");
+      return;
+    }
+    return;
+  }
+  if (m === Infinity) return;
     if (m < 25 || equityOf(acc, price) <= 0) {
       flatAll(acc, price, isMe);
       logLine(progressLabel() + " ⚠ 權益低於保證金 25%，強制平倉（斷頭）。");
       if (isMe) showEvent("⚠ 保證金不足：權益低於保證金 25%，已強制平倉。");
     } else if (m < 50 && isMe) {
       showEvent("⚠ 追繳警告：權益僅剩保證金的 " + m.toFixed(1) + "%，跌破 25% 將強制平倉。");
+    }
+    return;
+  }
+  if (S && S.mode === "crypto" && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
+    const liq = acc.qty > 0 ? acc.avgCost * (1 - 1 / S.lev) : acc.avgCost * (1 + 1 / S.lev);
+    if ((acc.qty > 0 && price <= liq) || (acc.qty < 0 && price >= liq)) {
+      const cashBefore = acc.cash; flatAll(acc, price, isMe); acc.cash = Math.max(0, Math.min(acc.cash, cashBefore)); acc.loan = 0;
+      if (isMe) showEvent("💥 爆倉！價格觸及強制平倉價，部位已平倉，自備款全數賠掉。");
+      return;
     }
     return;
   }
@@ -4185,7 +4203,7 @@ function renderTrade() {
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
   const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if (S.mode === "crypto") mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
   const sw = el("swapBtn"); if (sw) sw.classList.add("hidden");
-  if (S.mode === "crypto") { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = q > 0 && S.me.loan > 0 ? fmtPrice(1.2 * S.me.loan / q) : q < 0 ? fmtPrice((S.me.shortMargin + S.me.shortProceeds) / (1.2 * -q)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
+  if (S.mode === "crypto") { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 1 / lev) : avg * (1 + 1 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
   renderTrendInfo();
