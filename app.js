@@ -2485,7 +2485,6 @@ function ensureMarket() {
 const SHOP_ITEMS = [
   { id: "lifesave", name: "免死金牌", coins: 2000, consumable: true, desc: "破產時自動發動：資產回溯到該場開始前的進度（一次性）" },
   { id: "foresight", name: "遮天蔽日", coins: 150, consumable: true, desc: "交易中預知後十根K線（每場限用 1 次、每日上限 3 次）" },
-  { id: "swapstock", name: "換股券", coins: 100, consumable: true, desc: "開局尚未交易前，可換一檔隨機股票（一次性）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
   { id: "dailyretry", name: "每日挑戰重玩券", coins: 80, consumable: true, desc: "今日每日挑戰可再打一次，取較好成績" },
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
@@ -4186,7 +4185,7 @@ function renderTrade() {
     : "空手";
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
   const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if (S.mode === "crypto") mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
-  const sw = el("swapBtn"); if (sw) sw.classList.toggle("hidden", S.mode === "futures");
+  const sw = el("swapBtn"); if (sw) sw.classList.add("hidden");
   if (S.mode === "crypto") { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 0.9 / lev) : avg * (1 + 0.9 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
