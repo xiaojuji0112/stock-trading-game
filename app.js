@@ -5188,7 +5188,7 @@ const PLOTS = (() => {
     const price = Math.min(Math.max(price0, 3e7), 9e18);
     const [gw, gh] = price >= 1e12 ? [2, 2] : price >= 1e10 ? [2, 1] : [1, 1];
     const pos = place(gw, gh) || place(1, 1); if (!pos) continue;
-    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % HOUSE_NAMES.length], x: pos[0] * CELL, y: pos[1] * CELL, gw: pos && gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
+    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % HOUSE_NAMES.length] + ["","二期","三期","東棟","西棟","南棟","北棟","A棟","B棟","C棟"][Math.floor(i / HOUSE_NAMES.length)], x: pos[0] * CELL, y: pos[1] * CELL, gw: pos && gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
   }
   for (let i = 0; i < 100; i++) {
     const price = Math.min(Math.max(Math.round(3e7 * Math.pow(10, rng() * 5) / 1e6) * 1e6, 3e7), 3e12);
