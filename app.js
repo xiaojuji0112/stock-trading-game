@@ -5197,14 +5197,75 @@ const PLOTS = (() => {
   }
   return arr;
 })();
+/* ---------- 地圖擴區：大安/松山/中正/大同/南港（舊信義 300 地塊不動，新地塊 id 自 300 起） ---------- */
+const MAP_W = 9600, MAP_H = 4800;
+const DISTRICT_LABELS = [
+  { name: "信義區", x: 60, y: 40 }, { name: "大安區", x: 3260, y: 40 }, { name: "松山區", x: 6460, y: 40 },
+  { name: "中正區", x: 60, y: 2440 }, { name: "大同區", x: 3260, y: 2440 }, { name: "南港區", x: 6460, y: 2440 },
+];
+(() => {
+  const CELL = 80;
+  // 信義新增地標（id 300/301，位置選舊地圖空格，不移動舊地塊）
+  PLOTS.push({ id: 300, type: "landmark", name: "微風信義", x: 22 * CELL, y: 16 * CELL, gw: 2, gh: 2, price: 7e18, icon: "🏬", rent: 0.015, district: "信義區" });
+  PLOTS.push({ id: 301, type: "landmark", name: "象山", x: 33 * CELL, y: 24 * CELL, gw: 2, gh: 2, price: 4e18, icon: "⛰️", rent: 0.015, district: "信義區" });
+  const DISTRICTS = [
+    { name: "大安區", ox: 3200, oy: 0, factor: 0.6, seed: 20261214,
+      landmarks: [["大安森林公園", 1.5e19, "🌳"], ["帝寶", 1.2e19, "🏰"], ["師大", 4e18, "🎓"], ["永康街", 5e18, "🍜"], ["東區商圈", 9e18, "🛍️"], ["忠孝敦化", 8e18, "🚇"], ["仁愛圓環", 7e18, "⭕"], ["台大", 6e18, "🎓"]],
+      roads: [["仁愛路", 0, 720, 3200, 36], ["信義路", 0, 1360, 3200, 40], ["忠孝東路", 0, 360, 3200, 40], ["敦化南路", 1960, 0, 40, 2400], ["建國南路", 760, 0, 38, 2400], ["復興南路", 1400, 0, 36, 2400], ["和平東路", 0, 1960, 3200, 36], ["新生南路", 320, 0, 36, 2400]],
+      pre: ["敦南", "仁愛", "永康", "青田", "麗水", "金華", "瑞安", "溫州", "龍泉", "錦安", "福住", "通化"],
+      suf: ["華廈", "公館", "大樓", "名邸", "苑", "庭"] },
+    { name: "松山區", ox: 6400, oy: 0, factor: 0.25, seed: 20261215,
+      landmarks: [["松山機場", 5e18, "✈️"], ["饒河夜市", 3e18, "🏮"], ["松山文創", 3.5e18, "🎨"], ["五分埔", 2.5e18, "👕"], ["民生社區", 4e18, "🌳"], ["小巨蛋", 4.5e18, "🥚"], ["松山車站", 3.8e18, "🚉"], ["南京東路商圈", 4.2e18, "🏙️"]],
+      roads: [["南京東路", 0, 720, 3200, 38], ["民生東路", 0, 360, 3200, 36], ["八德路", 0, 1360, 3200, 36], ["敦化北路", 640, 0, 40, 2400], ["復興北路", 1320, 0, 38, 2400], ["光復北路", 2040, 0, 36, 2400], ["塔悠路", 2720, 0, 34, 2400], ["健康路", 0, 1960, 3200, 34]],
+      pre: ["民生", "南京", "敦北", "復北", "光復", "健康", "延壽", "新東", "富錦", "三民", "塔悠", "饒河"],
+      suf: ["華廈", "公寓", "大樓", "名邸", "苑", "居"] },
+    { name: "中正區", ox: 0, oy: 2400, factor: 0.12, seed: 20261216,
+      landmarks: [["中正紀念堂", 3e18, "🏛️"], ["總統府", 2.8e18, "🏛️"], ["台大醫院", 2e18, "🏥"], ["台北車站", 2.6e18, "🚉"], ["西門町", 2.2e18, "🎬"], ["植物園", 1.2e18, "🌿"], ["公館", 1.8e18, "📚"], ["華山", 1.5e18, "🎨"]],
+      roads: [["忠孝西路", 0, 560, 3200, 40], ["羅斯福路", 1180, 0, 42, 2400], ["中山南路", 1720, 0, 38, 2400], ["重慶南路", 820, 0, 36, 2400], ["和平西路", 0, 1760, 3200, 36], ["愛國西路", 0, 1240, 3200, 34], ["中華路", 420, 0, 38, 2400], ["汀州路", 0, 2080, 3200, 32]],
+      pre: ["羅斯福", "中山", "重慶", "愛國", "和平", "汀州", "牯嶺", "南昌", "寧波", "廈門", "詔安", "水源"],
+      suf: ["華廈", "公寓", "大樓", "名邸", "苑", "居"] },
+    { name: "大同區", ox: 3200, oy: 2400, factor: 0.08, seed: 20261217,
+      landmarks: [["大稻埕", 1.5e18, "🏮"], ["迪化街", 1.4e18, "🧧"], ["寧夏夜市", 1.1e18, "🍢"], ["延平北路", 8e17, "🛣️"], ["圓環", 9e17, "⭕"], ["保安宮", 7e17, "⛩️"], ["孔廟", 7.5e17, "📜"], ["台北橋", 6e17, "🌉"]],
+      roads: [["延平北路", 980, 0, 38, 2400], ["迪化街", 620, 0, 32, 2400], ["承德路", 1720, 0, 40, 2400], ["重慶北路", 2240, 0, 38, 2400], ["民生西路", 0, 920, 3200, 36], ["南京西路", 0, 1440, 3200, 36], ["酒泉街", 0, 480, 3200, 30], ["哈密街", 0, 1960, 3200, 30]],
+      pre: ["大稻埕", "迪化", "延平", "承德", "重慶北", "雙連", "寧夏", "酒泉", "哈密", "保安", "涼州", "歸綏"],
+      suf: ["華廈", "公寓", "大樓", "名邸", "苑", "居"] },
+    { name: "南港區", ox: 6400, oy: 2400, factor: 0.2, seed: 20261218,
+      landmarks: [["南港展覽館", 4e18, "🏢"], ["軟體園區", 3.6e18, "💻"], ["南港車站", 3.2e18, "🚉"], ["昆陽", 2e18, "🚇"], ["中央研究院", 2.4e18, "🔬"], ["瓶蓋工廠", 1.2e18, "🏭"], ["流行音樂中心", 2.8e18, "🎵"], ["東新街", 1.5e18, "🛣️"]],
+      roads: [["忠孝東路", 0, 920, 3200, 40], ["研究院路", 2380, 0, 38, 2400], ["南港路", 0, 560, 3200, 36], ["經貿二路", 1960, 0, 34, 2400], ["三重路", 1180, 0, 34, 2400], ["東新街", 720, 0, 32, 2400], ["昆陽街", 1640, 0, 32, 2400], ["市民大道", 0, 1800, 3200, 36]],
+      pre: ["經貿", "南港", "昆陽", "東新", "研究院", "三重", "重陽", "玉成", "成福", "福德", "中坡", "合成"],
+      suf: ["華廈", "公寓", "大樓", "名邸", "苑", "居"] },
+  ];
+  const LM_POS = [[6, 4], [16, 3], [27, 4], [4, 12], [15, 11], [26, 12], [8, 21], [22, 21]];
+  let nextId = 302;
+  DISTRICTS.forEach(D => {
+    D.roads.forEach(r => ROADS.push({ name: r[0], x: D.ox + r[1], y: D.oy + r[2], w: r[3], h: r[4] }));
+    const rng = mulberry32(D.seed), used = new Set();
+    const claim = (gx, gy, gw, gh) => { for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) used.add(x + "," + y); };
+    const free = (gx, gy, gw, gh) => { if (gx < 0 || gy < 0 || gx + gw > 40 || gy + gh > 30) return false; for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) if (used.has(x + "," + y)) return false; return true; };
+    const place = (gw, gh) => { for (let t = 0; t < 800; t++) { const gx = Math.floor(rng() * (40 - gw)), gy = Math.floor(rng() * (30 - gh)); if (free(gx, gy, gw, gh)) { claim(gx, gy, gw, gh); return [gx, gy]; } } return null; };
+    D.landmarks.forEach((L, i) => { const [gx, gy] = LM_POS[i]; const gw = i % 3 === 0 ? 3 : 2, gh = 2; claim(gx, gy, gw, gh);
+      PLOTS.push({ id: nextId++, type: "landmark", name: L[0], x: D.ox + gx * CELL, y: D.oy + gy * CELL, gw, gh, price: L[1], icon: L[2], rent: 0.015, district: D.name }); });
+    for (let i = 0; i < 72; i++) {
+      const price = Math.min(Math.max(Math.round(3e7 * D.factor * Math.pow(10, rng() * 6.5) / 1e6) * 1e6, 2e7), 9e18 * D.factor);
+      const [gw, gh] = price >= 1e12 ? [2, 2] : price >= 1e10 ? [2, 1] : [1, 1];
+      const pos = place(gw, gh) || place(1, 1); if (!pos) continue;
+      PLOTS.push({ id: nextId++, type: "house", name: D.pre[i % 12] + D.suf[Math.floor(i / 12)], x: D.ox + pos[0] * CELL, y: D.oy + pos[1] * CELL, gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008, district: D.name });
+    }
+    for (let i = 0; i < 40; i++) {
+      const price = Math.min(Math.max(Math.round(3e7 * D.factor * Math.pow(10, rng() * 5) / 1e6) * 1e6, 2e7), 3e12 * D.factor);
+      const pos = place(1, 1); if (!pos) continue;
+      PLOTS.push({ id: nextId++, type: "land", name: D.name.replace("區", "") + "空地" + ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"][i % 10] + ["東", "西", "南", "北"][Math.floor(i / 10)], x: D.ox + pos[0] * CELL, y: D.oy + pos[1] * CELL, gw: 1, gh: 1, price, icon: "🌱", rent: 0.005, district: D.name });
+    }
+  });
+})();
 let landOwners = {}, mapView = { x: -800, y: -600, k: 0.45 };
 function clampMapView() {
   const vp = el("mapViewport"); if (!vp) return;
   const vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
-  const minK = Math.max(vw / 3200, vh / 2400);
+  const minK = Math.max(vw / MAP_W, vh / MAP_H);
   mapView.k = Math.min(2, Math.max(minK, mapView.k));
-  mapView.x = Math.min(0, Math.max(vw - 3200 * mapView.k, mapView.x));
-  mapView.y = Math.min(0, Math.max(vh - 2400 * mapView.k, mapView.y));
+  mapView.x = Math.min(0, Math.max(vw - MAP_W * mapView.k, mapView.x));
+  mapView.y = Math.min(0, Math.max(vh - MAP_H * mapView.k, mapView.y));
 }
 function plotRent(p, o) { return (o && o.built && p.type === "land") ? 0.008 : p.rent; }
 async function fetchLands() { try { const rows = await api("/lands?t=" + Date.now()); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
@@ -5213,7 +5274,7 @@ function renderMap() {
   clampMapView();
   const w = el("mapWorld");
   w.style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")";
-  let html = ROADS.map(r => '<div class="map-road" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px"><span style="left:8px;top:2px">' + r.name + '</span></div>').join("");
+  let html = DISTRICT_LABELS.map(d => '<div class="map-district" style="left:' + d.x + 'px;top:' + d.y + 'px">' + d.name + '</div>').join("") + ROADS.map(r => '<div class="map-road" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px"><span style="left:8px;top:2px">' + r.name + '</span></div>').join("");
   html += PLOTS.map(p => {
     const o = landOwners[p.id];
     const mine = o && cloudUser && o.owner_id === cloudUser.id;
