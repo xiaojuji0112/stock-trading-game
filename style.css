@@ -1550,3 +1550,8 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 
 body.page-rank .player-bar,body.page-rank .mode-tabs,body.page-rank .pick-stock{display:none!important}
 body.page-rank .board-list{max-height:none}
+
+.etf-row{display:block;width:100%;text-align:left;background:rgba(20,30,55,.8);border:1px solid #2a3a5f;border-radius:10px;padding:10px 12px;margin:6px 0;color:#e8ecf5;cursor:pointer}
+.etf-line1{display:flex;justify-content:space-between;font-size:16px}
+.etf-line1 b{color:#ffd54a}
+.etf-line2{display:block;color:#93a4c4;font-size:13px;margin-top:3px}

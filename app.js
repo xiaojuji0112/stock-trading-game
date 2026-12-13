@@ -4766,7 +4766,7 @@ function bindEvents() {
     el("usModal").classList.remove("hidden");
   });
   el("modeEtfBtn").addEventListener("click", () => {
-    el("etfChoices").innerHTML = ETF_LIST.map((e, i) => '<button type="button" class="us-row" data-etf="' + i + '"><span class="us-code">' + e.id + '</span><span class="us-name">' + e.name + '</span><span class="us-price">$' + e.base + '</span><span class="us-chg">配息 ' + e.div + '</span><span class="us-chg">殖利率 ' + e.yld + '%</span></button><p class="muted small" style="margin:0 4px 6px">' + e.desc + '</p>').join("");
+    el("etfChoices").innerHTML = ETF_LIST.map((e, i) => '<button type="button" class="etf-row" data-etf="' + i + '"><span class="etf-line1"><b>' + e.id + ' ' + e.name + '</b><span>$' + e.base + '</span></span><span class="etf-line2">配息 ' + e.div + ' · 殖利率 ' + e.yld + '% · ' + e.desc + '</span></button>').join("");
     el("etfModal").classList.remove("hidden");
     el("etfChoices").querySelectorAll("[data-etf]").forEach(b => b.addEventListener("click", () => { pendingEtf = ETF_LIST[Number(b.dataset.etf)]; el("etfModal").classList.add("hidden"); startSession("etf"); }));
   });
