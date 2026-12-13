@@ -3292,7 +3292,7 @@ function startSession(mode) {
   const isChallenge = pendingChallenge;
   pendingDaily = false; pendingChallenge = false;
   if (isChallenge) {
-    blind = true; lobbyMode = "swing"; sessionCash = 10000000;
+    blind = false; lobbyMode = "swing"; sessionCash = 10000000;
   } else if (isDaily) {
     const ds = dailySetup();
     stock = ds.stock;
@@ -4815,7 +4815,9 @@ function bindEvents() {
     }).join("");
     el("usModal").classList.remove("hidden");
   });
-  el("modeChallengeBtn").addEventListener("click", () => { pendingChallenge = true; startSession("swing"); });
+  el("modeChallengeBtn").addEventListener("click", () => {
+    if (confirm("🎰 挑戰場\n固定資金 1,000 萬，120 根 K 線，無融資無道具。\n報酬率達 +40% 即可抽獎！\n\n獎項：資產 +100萬/+500萬/+1,000萬/+5,000萬/+1億、韭菜幣 50/100/200、割韭菜券（讓任一玩家資產 -25%）\n\n開始挑戰？")) { pendingChallenge = true; startSession("swing"); }
+  });
   el("modeFxBtn").addEventListener("click", () => {
     el("fxChoices").innerHTML = FX_LIST.map((c, i) => '<button type="button" class="etf-row" data-fx="' + i + '"><span class="etf-line1"><b>' + c.name + '</b><span>' + c.base + '</span></span><span class="etf-line2">槓桿最高 200 倍 · 無漲跌停</span></button>').join("");
     el("fxModal").classList.remove("hidden");
