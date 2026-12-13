@@ -1541,3 +1541,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .map-plot .mp-price{height:15px;font-size:11px;overflow:hidden;white-space:nowrap}
 .map-plot .mp-owner{height:14px;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .map-plot .mp-img{width:auto!important;max-width:100%;height:calc(100% - 30px)!important;object-fit:contain!important;margin:0 auto}
+.map-plot .mp-price{height:26px;font-size:20px;font-weight:700}
+.map-plot .mp-owner{height:22px;font-size:17px}
+.map-plot .mp-img{height:calc(100% - 50px)!important}
