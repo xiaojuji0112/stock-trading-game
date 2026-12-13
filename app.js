@@ -5000,39 +5000,41 @@ document.addEventListener("DOMContentLoaded", init);
 
 /* ---------- 房地產地圖（信義區） ---------- */
 const LANDMARKS = [
-  { name: "台北101", x: 820, y: 620, price: 1e12, icon: "🗼" },
-  { name: "陶朱隱園", x: 700, y: 520, price: 8e11, icon: "🏢" },
-  { name: "南山廣場", x: 950, y: 560, price: 6e11, icon: "🏙️" },
-  { name: "新光三越A11", x: 880, y: 430, price: 3e11, icon: "🏬" },
-  { name: "信義威秀", x: 760, y: 400, price: 2e11, icon: "🎬" },
-  { name: "國父紀念館", x: 520, y: 300, price: 5e11, icon: "🏛️" },
-  { name: "台北市政府", x: 1050, y: 330, price: 4e11, icon: "🏛️" },
-  { name: "統一時代百貨", x: 1150, y: 480, price: 2.5e11, icon: "🏬" },
+  { name: "台北101", x: 1640, y: 1240, price: 5e19, icon: "🗼" },
+  { name: "陶朱隱園", x: 1400, y: 1040, price: 3e19, icon: "🏢" },
+  { name: "南山廣場", x: 1900, y: 1120, price: 2e19, icon: "🏙️" },
+  { name: "新光三越A11", x: 1760, y: 860, price: 8e18, icon: "🏬" },
+  { name: "信義威秀", x: 1520, y: 800, price: 5e18, icon: "🎬" },
+  { name: "國父紀念館", x: 1040, y: 600, price: 1e19, icon: "🏛️" },
+  { name: "台北市政府", x: 2100, y: 660, price: 1.5e19, icon: "🏛️" },
+  { name: "統一時代百貨", x: 2300, y: 960, price: 6e18, icon: "🏬" },
 ];
 const ROADS = [
-  { name: "信義路", x: 0, y: 680, w: 1600, h: 26 }, { name: "松高路", x: 0, y: 380, w: 1600, h: 22 },
-  { name: "松仁路", x: 980, y: 0, w: 24, h: 1200 }, { name: "松智路", x: 640, y: 0, w: 22, h: 1200 },
-  { name: "基隆路", x: 300, y: 0, w: 26, h: 1200 }, { name: "忠孝東路", x: 0, y: 180, w: 1600, h: 26 },
-  { name: "市府路", x: 1080, y: 180, w: 20, h: 500 },
+  { name: "信義路", x: 0, y: 1360, w: 3200, h: 40 }, { name: "松高路", x: 0, y: 760, w: 3200, h: 34 },
+  { name: "松仁路", x: 1960, y: 0, w: 38, h: 2400 }, { name: "松智路", x: 1280, y: 0, w: 34, h: 2400 },
+  { name: "基隆路", x: 600, y: 0, w: 40, h: 2400 }, { name: "忠孝東路", x: 0, y: 360, w: 3200, h: 40 },
+  { name: "市府路", x: 2160, y: 360, w: 32, h: 1000 }, { name: "松壽路", x: 0, y: 1060, w: 3200, h: 30 },
+  { name: "松廉路", x: 0, y: 1660, w: 3200, h: 30 }, { name: "光復南路", x: 900, y: 0, w: 34, h: 2400 },
+  { name: "逸仙路", x: 2600, y: 0, w: 30, h: 2400 }, { name: "仁愛路", x: 0, y: 1960, w: 3200, h: 36 },
 ];
 const HOUSE_NAMES = ["信義華廈","松仁大樓","市府公寓","光復大樓","忠孝華廈","基隆路大樓","松高大樓","逸仙大樓","仁愛華廈","莊敬大樓"];
 const PLOTS = (() => {
   const rng = mulberry32(20261213); const arr = [];
   LANDMARKS.forEach((L, i) => arr.push({ id: i, type: "landmark", name: L.name, x: L.x, y: L.y, price: L.price, icon: L.icon, rent: 0.015 }));
-  for (let i = 0; i < 92; i++) {
-    const x = 80 + rng() * 1440, y = 80 + rng() * 1040;
-    const d = Math.hypot(x - 820, y - 620) / 900;
-    const price = Math.round(5e7 * Math.pow(10, rng() * 2.6) * Math.max(0.3, 1.6 - d) / 1e6) * 1e6;
-    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x, y, price: Math.min(price, 5e11), icon: price > 5e9 ? "🏢" : "🏠", rent: 0.008 });
+  for (let i = 0; i < 192; i++) {
+    const x = 120 + rng() * 2960, y = 120 + rng() * 2160;
+    const d = Math.hypot(x - 1640, y - 1240) / 1800;
+    const price = Math.round(3e7 * Math.pow(10, rng() * 6.5) * Math.max(0.3, 1.8 - d) / 1e6) * 1e6;
+    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x, y, price: Math.min(Math.max(price, 3e7), 9e18), icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
   }
-  for (let i = 0; i < 50; i++) {
-    const x = 80 + rng() * 1440, y = 80 + rng() * 1040;
-    const price = Math.round(1e7 * Math.pow(10, rng() * 3) / 1e6) * 1e6;
-    arr.push({ id: 100 + i, type: "land", name: "信義空地" + (i + 1) + "號", x, y, price: Math.min(price, 1e10), icon: "🌱", rent: 0.005 });
+  for (let i = 0; i < 100; i++) {
+    const x = 120 + rng() * 2960, y = 120 + rng() * 2160;
+    const price = Math.round(3e7 * Math.pow(10, rng() * 5) / 1e6) * 1e6;
+    arr.push({ id: 200 + i, type: "land", name: "信義空地" + (i + 1) + "號", x, y, price: Math.min(Math.max(price, 3e7), 3e12), icon: "🌱", rent: 0.005 });
   }
   return arr;
 })();
-let landOwners = {}, mapView = { x: -400, y: -300, k: 0.7 };
+let landOwners = {}, mapView = { x: -800, y: -600, k: 0.45 };
 function plotRent(p, o) { return (o && o.built && p.type === "land") ? 0.008 : p.rent; }
 async function fetchLands() { try { const rows = await api("/lands"); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
 function renderMap() {
@@ -5063,7 +5065,7 @@ function openLand(id) {
   const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "primary-btn"; b.style.margin = "4px"; b.textContent = label; b.addEventListener("click", fn); act.appendChild(b); };
   if (!o || (o.listed_price && !mine)) btn("購買（" + fmtWan(price) + "）", async () => {
     if (save.run.capital < price) { el("landMsg").textContent = "資產不足"; return; }
-    try { await api("/lands/buy", { id, price }, true); save.run.capital -= price; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
+    try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price }, true); save.run.capital -= price; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
     catch (e) { el("landMsg").textContent = "購買失敗：" + (e.message || e); }
   });
   if (mine) {

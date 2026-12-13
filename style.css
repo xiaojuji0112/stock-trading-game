@@ -1476,11 +1476,13 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 /* 房地產地圖 */
 #mapScreen{display:flex;flex-direction:column;height:var(--app-h,100dvh)}
 #mapScreen.hidden{display:none!important}
-.map-topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#101a30;border-bottom:1px solid #2a3a5f}
+.map-topbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#101a30;border-bottom:1px solid #2a3a5f;flex-wrap:wrap}
 .map-topbar h2{margin:0;font-size:18px;color:#ffd54a;flex:none}
-.map-assets{margin-left:auto;color:#e8ecf5;font-size:13px;text-align:right}
+.map-assets{margin-left:auto;color:#e8ecf5;font-size:13px;text-align:right;white-space:nowrap}
+#mapBackBtn{white-space:nowrap;flex:none}
+.map-topbar h2{white-space:nowrap}
 #mapViewport{flex:1;overflow:hidden;position:relative;background:#0b1220;touch-action:none;cursor:grab}
-#mapWorld{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0;background:
+#mapWorld{position:absolute;left:0;top:0;width:3200px;height:2400px;transform-origin:0 0;background:
   repeating-linear-gradient(0deg,transparent 0 79px,#1c2a47 79px 81px),
   repeating-linear-gradient(90deg,transparent 0 79px,#1c2a47 79px 81px),#0e1628}
 .map-road{position:absolute;background:#24365c;border-radius:4px}
