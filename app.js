@@ -2936,7 +2936,7 @@ async function api(path, body, auth, _retry) {
   return data;
 }
 function setCloudAuth(token, uid) { cloudToken = token; cloudUser = { id: uid }; try { localStorage.setItem("leek-token", token); localStorage.setItem("leek-uid", uid); } catch (e) {} }
-function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
+function updateOnlineBadge() { if (window.__totalPlayers == null) { try { const t = parseInt(localStorage.getItem("muji-total-players"), 10); if (t > 0) window.__totalPlayers = t; } catch (e) {} } const t2 = el("onlineTop"); if (t2) t2.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN); const b = el("onlineBadge"); if (b) b.textContent = "👥 在線 " + (window.__onlineN == null ? "…" : window.__onlineN) + " / 總人數 " + (window.__totalPlayers == null ? "…" : window.__totalPlayers); }
 let cloudInited = false;
 function cloudInit() {
   if (cloudInited) return; cloudInited = true;
@@ -4737,9 +4737,8 @@ function bindEvents() {
       if (nav === "map") { openMap(); return; }
       if (nav === "ach") { checkAchievements(); renderAchievements(); el("achModal").classList.remove("hidden"); return; }
       document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
-      el("lobbyBoardPage").classList.toggle("hidden", nav !== "board");
-      el("lobbyChallengePage").classList.toggle("hidden", nav !== "challenge");
-      el("lobbyScreen").classList.toggle("page-challenge", nav === "challenge");
+      el("lobbyBoardPage").classList.toggle("hidden", nav !== "rank");
+      el("lobbyHomePage").classList.toggle("hidden", nav !== "home");
     });
   });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));

@@ -20,7 +20,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="韭菜逆襲">
-<link rel="stylesheet" href="style.css?v=20261211-450">
+<link rel="stylesheet" href="style.css?v=20261211-451">
 </head>
 <body>
 <header class="topbar">
@@ -31,7 +31,7 @@
       <p>K線交易訓練 · 波段場 / 當沖場</p>
     </div>
   </div>
-  <button id="donateBtn" type="button">❤️ 抖內</button>
+  <span id="onlineTop" style="color:#9fd8a8;font-size:13px;white-space:nowrap">👥 在線 …</span><button id="donateBtn" type="button">❤️ 抖內</button>
 </header>
 <div id="donateModal" class="modal hidden">
   <div class="modal-card">
@@ -111,7 +111,7 @@
 
 
     <div class="lobby-scroll">
-    <div id="lobbyBoardPage" class="lobby-page">
+    <div id="lobbyBoardPage" class="lobby-page hidden">
     <div class="card board-card">
       <h3>排行榜 <span id="onlineBadge">👥 在線 … / 總人數 …</span></h3>
       <div class="board-tabs">
@@ -127,25 +127,15 @@
     </div>
     </div>
 
-    <div id="lobbyChallengePage" class="lobby-page hidden">
-    <div class="card">
-      <h3>每日挑戰</h3>
-      <div id="dailyInfo" class="run-info"></div>
-      <button id="dailyBtn" class="primary-btn big" type="button">挑戰今日題目</button>
-    </div>
-
-    <div class="card">
-      <h3>任務</h3>
-      <div id="missionList"></div>
-    </div>
+    <div id="lobbyHomePage" class="lobby-page"><div class="card"><h3>每日挑戰</h3><div id="dailyInfo" class="run-info"></div><button id="dailyBtn" class="primary-btn big" type="button">挑戰今日題目</button></div></div>
     </div>
     </div>
 
     <p id="lobbyMsg" class="trade-msg lobby-msg"></p>
     <nav class="bottom-nav" id="bottomNav">
-      <button type="button" data-nav="challenge"><span>🎯</span>任務</button>
+      <button type="button" data-nav="rank"><span>🏆</span>排行榜</button>
       <button type="button" data-nav="shop"><span>🛒</span>商店</button>
-      <button type="button" data-nav="board" class="active nav-home"><span>🏠</span>主頁</button>
+      <button type="button" data-nav="home" class="active nav-home"><span>🏠</span>主頁</button>
       <button type="button" data-nav="map"><span>🗺️</span>地圖</button>
       <button type="button" data-nav="ach"><span>🏅</span>成就</button>
     </nav>
@@ -386,9 +376,9 @@
 <!-- 說明 Modal -->
 
 <footer class="footer">韭菜的逆襲 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-  <script src="avatars-data.js?v=20261211-450"></script>
-<script src="mascots-data.js?v=20261211-450"></script>
-<script src="map-data.js?v=20261211-450"></script>
-<script src="app.js?v=20261211-450"></script>
+  <script src="avatars-data.js?v=20261211-451"></script>
+<script src="mascots-data.js?v=20261211-451"></script>
+<script src="map-data.js?v=20261211-451"></script>
+<script src="app.js?v=20261211-451"></script>
 </body>
 </html>
