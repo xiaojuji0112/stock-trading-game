@@ -1517,3 +1517,10 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 
 .topbar{display:flex;align-items:center;justify-content:space-between;padding-left:16px;padding-right:16px;box-sizing:border-box}
 #donateBtn{flex:none;margin-left:12px;padding:7px 14px;border-radius:999px;border:1px solid #f472b6;background:rgba(244,114,182,.15);color:#f9a8d4;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* Safari perf: reduce blur/glow repaint */
+@supports (-webkit-touch-callout: none) {
+  *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .limit-up,.limit-down{text-shadow:none!important;box-shadow:none!important}
+  .modal-card,.card{box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+}

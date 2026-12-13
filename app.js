@@ -3809,7 +3809,7 @@ function finishSession() {
 
 /* ---------- 圖表 ---------- */
 function setupCanvas(cv, h) {
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = cv.clientWidth || 720;
   cv.width = w * dpr;
   cv.height = h * dpr;
@@ -4492,7 +4492,7 @@ function reviewLine(meRet) {
 
 function drawReview() {
   const cv = el("reviewChart"); if (!cv) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = cv.clientWidth || 340, h = 170;
   cv.width = w * dpr; cv.height = h * dpr;
   const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
