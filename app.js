@@ -4738,7 +4738,7 @@ function bindEvents() {
       if (nav === "ach") { checkAchievements(); renderAchievements(); el("achModal").classList.remove("hidden"); return; }
       document.querySelectorAll("#bottomNav button").forEach(x => x.classList.toggle("active", x === b));
       el("lobbyBoardPage").classList.toggle("hidden", nav !== "rank");
-      el("lobbyHomePage").classList.toggle("hidden", nav !== "home");
+      el("lobbyHomePage").classList.toggle("hidden", nav !== "home"); document.body.classList.toggle("page-rank", nav === "rank");
     });
   });
   el("closeShopBtn").addEventListener("click", () => el("shopModal").classList.add("hidden"));

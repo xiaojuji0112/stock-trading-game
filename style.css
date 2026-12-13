@@ -1547,3 +1547,6 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .map-plot .mp-icon{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .map-plot .mp-img{height:100%!important;max-height:100%}
 .map-plot .mp-price,.map-plot .mp-owner{flex:none}
+
+body.page-rank .player-bar,body.page-rank .mode-tabs,body.page-rank .pick-stock{display:none!important}
+body.page-rank .board-list{max-height:none}
