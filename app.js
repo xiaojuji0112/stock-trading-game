@@ -3152,7 +3152,7 @@ function finishTutorial() {
 
 async function syncFromServer() {
   try { if (!cloudToken) return; const r = await api("/save", null, true);
-    if (r && r.save && r.save.run && Math.abs(r.save.run.capital - save.run.capital) > 0 && r.save.run.capital < save.run.capital) { save.run.capital = r.save.run.capital; persist(); renderLobby(); }
+    if (r && r.save && r.save.run && Math.abs(r.save.run.capital - save.run.capital) > 0 && r.save.run.capital < save.run.capital) { save.run.capital = r.save.run.capital; if (r.save.entitlements) save.entitlements = r.save.entitlements; if (r.save.coins != null) save.coins = r.save.coins; persist(); renderLobby(); }
   } catch (e) {}
 }
 function renderLobby() {
