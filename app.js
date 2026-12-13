@@ -2922,10 +2922,17 @@ let sb = true, cloudUser = null, cloudRows = null, cloudToken = null;
 try { const bc = JSON.parse(localStorage.getItem("muji-board-cache") || "null"); if (Array.isArray(bc) && bc.length) cloudRows = bc; } catch (e) {}
 try { cloudToken = localStorage.getItem("leek-token"); const uid = localStorage.getItem("leek-uid"); if (cloudToken && uid) cloudUser = { id: uid }; } catch (e) {}
 function cloudReady() { return true; }
-async function api(path, body, auth) {
+async function api(path, body, auth, _retry) {
   const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: Object.assign({ "Content-Type": "application/json" }, auth && cloudToken ? { Authorization: "Bearer " + cloudToken } : {}), body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw new Error((data && data.error) || ("http " + r.status));
+  if (!r.ok) {
+    if (auth && !_retry && data && data.error === "unauthorized") {
+      cloudToken = null; cloudUser = null;
+      await cloudEnsureGuest();
+      if (cloudToken) return api(path, body, auth, true);
+    }
+    throw new Error((data && data.error) || ("http " + r.status));
+  }
   return data;
 }
 function setCloudAuth(token, uid) { cloudToken = token; cloudUser = { id: uid }; try { localStorage.setItem("leek-token", token); localStorage.setItem("leek-uid", uid); } catch (e) {} }
