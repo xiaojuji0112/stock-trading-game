@@ -3302,9 +3302,9 @@ function startSession(mode) {
   let fut = null;
   if (lobbyMode === "futures") {
     fut = Object.assign({ type: pendingFutType }, FUTURES[pendingFutType]);
-    stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.035, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
-    const g = genDayBars(stock, seed);
-    bars = g.bars; prevClose = g.prevClose; startIdx = 0;
+    stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.02, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
+    const g = genSwingBars(stock, seed);
+    bars = g.bars; events = g.events; startIdx = g.startIdx; prevClose = bars[startIdx - 1].c;
   } else if (lobbyMode === "fx") {
     const c = pendingFx || FX_LIST[0];
     stock = { id: c.id, name: c.name, sector: "外匯", base: c.base * 33, vol: 0.008, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
