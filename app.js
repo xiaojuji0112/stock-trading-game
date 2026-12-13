@@ -5106,10 +5106,19 @@ const PLOTS = (() => {
   return arr;
 })();
 let landOwners = {}, mapView = { x: -800, y: -600, k: 0.45 };
+function clampMapView() {
+  const vp = el("mapViewport"); if (!vp) return;
+  const vw = vp.clientWidth || 390, vh = vp.clientHeight || 600;
+  const minK = Math.max(vw / 3200, vh / 2400);
+  mapView.k = Math.min(2, Math.max(minK, mapView.k));
+  mapView.x = Math.min(0, Math.max(vw - 3200 * mapView.k, mapView.x));
+  mapView.y = Math.min(0, Math.max(vh - 2400 * mapView.k, mapView.y));
+}
 function plotRent(p, o) { return (o && o.built && p.type === "land") ? 0.008 : p.rent; }
 async function fetchLands() { try { const rows = await api("/lands"); landOwners = {}; (rows || []).forEach(r => landOwners[r.id] = r); } catch (e) {} }
 function renderMap() {
   el("mapAssets").textContent = "資產 " + fmtWan(save.run.capital) + " · 🪙 " + save.coins + " 韭菜幣";
+  clampMapView();
   const w = el("mapWorld");
   w.style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")";
   let html = ROADS.map(r => '<div class="map-road" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px"><span style="left:8px;top:2px">' + r.name + '</span></div>').join("");
@@ -5177,17 +5186,17 @@ function initMap() {
   const vp = el("mapViewport"); if (!vp) return;
   let drag = null, pinch = null;
   vp.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y, moved: false }; });
-  vp.addEventListener("pointermove", e => { if (!drag || pinch) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; mapView.x = drag.vx + dx; mapView.y = drag.vy + dy; el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; });
+  vp.addEventListener("pointermove", e => { if (!drag || pinch) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; mapView.x = drag.vx + dx; mapView.y = drag.vy + dy; clampMapView(); el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; });
   vp.addEventListener("pointerup", e => {
     if (drag && !drag.moved) { const t = e.target.closest("[data-plot]"); if (t) openLand(Number(t.dataset.plot)); }
     drag = null;
   });
-  vp.addEventListener("wheel", e => { e.preventDefault(); mapView.k = Math.min(2, Math.max(0.3, mapView.k * (e.deltaY < 0 ? 1.1 : 0.9))); renderMap(); }, { passive: false });
+  vp.addEventListener("wheel", e => { e.preventDefault(); mapView.k = Math.min(2, Math.max(0.05, mapView.k * (e.deltaY < 0 ? 1.1 : 0.9))); renderMap(); }, { passive: false });
   vp.addEventListener("touchmove", e => {
     if (e.touches.length === 2) {
       e.preventDefault();
       const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      if (pinch) { mapView.k = Math.min(2, Math.max(0.3, mapView.k * d / pinch)); el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; }
+      if (pinch) { mapView.k = Math.min(2, Math.max(0.05, mapView.k * d / pinch)); clampMapView(); el("mapWorld").style.transform = "translate(" + mapView.x + "px," + mapView.y + "px) scale(" + mapView.k + ")"; }
       pinch = d;
     }
   }, { passive: false });
