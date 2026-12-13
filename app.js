@@ -4209,7 +4209,7 @@ function renderTrade() {
     ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : fmtQty(Math.abs(S.me.qty)))
     : "空手";
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
-  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if ((S.mode === "crypto" || S.mode === "fx")) mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
+  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); mt.textContent = (S.mode === "crypto" || S.mode === "fx") ? "槓桿：" + (S.lev || 1) + "倍" : (marginOn ? "融資：開" : "融資：關"); }
   const sw = el("swapBtn"); if (sw) sw.classList.add("hidden");
   if ((S.mode === "crypto" || S.mode === "fx")) { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 1 / lev) : avg * (1 + 1 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
