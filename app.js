@@ -2568,7 +2568,7 @@ function fmtWan(n) {
   return fmt(n).replace("$-", "-$");
 }
 function fmtPrice(n) {
-  if (typeof S !== "undefined" && S && (S.mode === "us" || S.mode === "crypto")) n = n / 33;
+  if (typeof S !== "undefined" && S && (S.mode === "us" || (S.mode === "crypto" || S.mode === "fx"))) n = n / 33;
   return n >= 100 ? n.toFixed(0) : n.toFixed(2);
 }
 function pct(n) {
@@ -2637,6 +2637,9 @@ const ETF_LIST=[{id:"0050",name:"元大台灣50",base:185,div:3.6,yld:2.0,desc:"
 let pendingEtf=null;
 const CRYPTO_LIST=[{id:"BTC",name:"比特幣",base:97000},{id:"ETH",name:"以太幣",base:3400},{id:"SOL",name:"Solana",base:210},{id:"DOGE",name:"狗狗幣",base:0.32},{id:"XRP",name:"瑞波幣",base:2.4},{id:"ADA",name:"Cardano",base:0.95},{id:"AVAX",name:"Avalanche",base:38},{id:"LINK",name:"Chainlink",base:22},{id:"DOT",name:"Polkadot",base:7},{id:"LTC",name:"萊特幣",base:105},{id:"NEAR",name:"NEAR",base:5.2},{id:"PEPE",name:"Pepe",base:0.000018}];
 let pendingCrypto=null;
+const FX_LIST=[{id:"USDTWD",name:"美元/台幣",base:31.5},{id:"USDJPY",name:"美元/日圓",base:155},{id:"EURUSD",name:"歐元/美元",base:1.08},{id:"GBPUSD",name:"英鎊/美元",base:1.27},{id:"AUDUSD",name:"澳幣/美元",base:0.66},{id:"USDCNY",name:"美元/人民幣",base:7.25},{id:"USDHKD",name:"美元/港幣",base:7.8},{id:"EURJPY",name:"歐元/日圓",base:168}];
+let pendingFx=null;
+
 
 
 function usStockObj(u) { return { id: u.id, name: u.name, sector: "美股半導體", base: u.base * 33, us: true, vol: 0.028, drift: 0.0004, bullBias: 0.52, pattern: Math.floor(Math.random() * PATTERNS.length) }; }
@@ -3228,9 +3231,9 @@ let playTimer = null;
 let playSpeed = 1;
 let marginOn = false;
 
-const MARGIN_RATIO = 0.6; function marginRatio(){ return (typeof S!=="undefined" && S && S.mode==="crypto" && S.lev>1) ? 1-1/S.lev : MARGIN_RATIO; }      // 融資成數 60%（自備 40%）
+const MARGIN_RATIO = 0.6; function marginRatio(){ return (typeof S!=="undefined" && S && (S.mode==="crypto"||S.mode==="fx") && S.lev>1) ? 1-1/S.lev : MARGIN_RATIO; }      // 融資成數 60%（自備 40%）
 const MARGIN_RATE_DAILY = 0.065 / 360; // 融資年息約 6.5%
-const SHORT_MARGIN_RATIO = 0.9; function shortMarginRatio(){ return (typeof S!=="undefined" && S && S.mode==="crypto" && S.lev>1) ? 1/S.lev : SHORT_MARGIN_RATIO; } // 融券保證金 90%
+const SHORT_MARGIN_RATIO = 0.9; function shortMarginRatio(){ return (typeof S!=="undefined" && S && (S.mode==="crypto"||S.mode==="fx") && S.lev>1) ? 1/S.lev : SHORT_MARGIN_RATIO; } // 融券保證金 90%
 const BORROW_FEE_DAILY = 0.0003; // 波段融券借券費（每日）
 const BORROW_FEE_DAY = 0.001;    // 當沖融券借券費（每場）
 const MAINT_CALL = 130;
@@ -3302,6 +3305,10 @@ function startSession(mode) {
     stock = { id: "TXF", name: "台指期", sector: "期貨", base: 21000 + Math.random() * 5000, vol: 0.035, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
     const g = genDayBars(stock, seed);
     bars = g.bars; prevClose = g.prevClose; startIdx = 0;
+  } else if (lobbyMode === "fx") {
+    const c = pendingFx || FX_LIST[0];
+    stock = { id: c.id, name: c.name, sector: "外匯", base: c.base * 33, vol: 0.008, drift: 0, bullBias: 0.5, pattern: Math.floor(Math.random() * PATTERNS.length) };
+    const g = genSwingBars(stock, seed); bars = g.bars; events = g.events; startIdx = g.startIdx; prevClose = bars[startIdx - 1].c;
   } else if (lobbyMode === "crypto") {
     const c = pendingCrypto || CRYPTO_LIST[0];
     stock = { id: c.id, name: c.name, sector: "虛擬幣", base: c.base * 33, vol: 0.05, drift: 0, bullBias: 0.5, crypto: true, pattern: Math.floor(Math.random() * PATTERNS.length) };
@@ -3670,7 +3677,7 @@ function checkMaintenance(acc, isMe) {
   const price = curPrice();
   const m = maintenanceOf(acc, price);
   if (S && S.mode === "futures") {
-    if (S && S.mode === "crypto" && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
+    if (S && (S.mode === "crypto" || S.mode === "fx") && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
     const liq = acc.qty > 0 ? acc.avgCost * (1 - 1 / S.lev) : acc.avgCost * (1 + 1 / S.lev);
     if ((acc.qty > 0 && price <= liq) || (acc.qty < 0 && price >= liq)) {
       const cashBefore = acc.cash; flatAll(acc, price, isMe); acc.cash = Math.max(0, Math.min(acc.cash, cashBefore)); acc.loan = 0;
@@ -3689,7 +3696,7 @@ function checkMaintenance(acc, isMe) {
     }
     return;
   }
-  if (S && S.mode === "crypto" && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
+  if (S && (S.mode === "crypto" || S.mode === "fx") && S.lev > 1 && acc.qty !== 0 && acc.avgCost) {
     const liq = acc.qty > 0 ? acc.avgCost * (1 - 1 / S.lev) : acc.avgCost * (1 + 1 / S.lev);
     if ((acc.qty > 0 && price <= liq) || (acc.qty < 0 && price >= liq)) {
       const cashBefore = acc.cash; flatAll(acc, price, isMe); acc.cash = Math.max(0, Math.min(acc.cash, cashBefore)); acc.loan = 0;
@@ -4201,9 +4208,9 @@ function renderTrade() {
     ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : fmtQty(Math.abs(S.me.qty)))
     : "空手";
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
-  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if (S.mode === "crypto") mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
+  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); if ((S.mode === "crypto" || S.mode === "fx")) mt.textContent = "槓桿：" + (S.lev || 1) + "倍"; }
   const sw = el("swapBtn"); if (sw) sw.classList.add("hidden");
-  if (S.mode === "crypto") { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 1 / lev) : avg * (1 + 1 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
+  if ((S.mode === "crypto" || S.mode === "fx")) { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 1 / lev) : avg * (1 + 1 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
   el("repayBtn").classList.toggle("hidden", S.me.loan <= 0);
   renderTrendInfo();
@@ -4788,6 +4795,12 @@ function bindEvents() {
     }).join("");
     el("usModal").classList.remove("hidden");
   });
+  el("modeFxBtn").addEventListener("click", () => {
+    el("fxChoices").innerHTML = FX_LIST.map((c, i) => '<button type="button" class="etf-row" data-fx="' + i + '"><span class="etf-line1"><b>' + c.name + '</b><span>' + c.base + '</span></span><span class="etf-line2">槓桿最高 200 倍 · 無漲跌停</span></button>').join("");
+    el("fxModal").classList.remove("hidden");
+    el("fxChoices").querySelectorAll("[data-fx]").forEach(b => b.addEventListener("click", () => { pendingFx = FX_LIST[Number(b.dataset.fx)]; el("fxModal").classList.add("hidden"); startSession("fx"); }));
+  });
+  el("closeFxBtn").addEventListener("click", () => el("fxModal").classList.add("hidden"));
   el("modeCryptoBtn").addEventListener("click", () => {
     el("cryptoChoices").innerHTML = CRYPTO_LIST.map((c, i) => '<button type="button" class="etf-row" data-crypto="' + i + '"><span class="etf-line1"><b>' + c.id + ' ' + c.name + '</b><span>$' + c.base + '</span></span><span class="etf-line2">合約 · 槓桿最高 200 倍 · 無漲跌停</span></button>').join("");
     el("cryptoModal").classList.remove("hidden");
@@ -4854,7 +4867,7 @@ function bindEvents() {
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
 
   el("marginToggleBtn").addEventListener("click", () => {
-    if (S && S.mode === "crypto") { if (S.me.qty !== 0) { showEvent("持倉中不能調整槓桿，先平倉再改。"); return; } const LEVS=[1,2,5,10,50,100,200]; S.lev = LEVS[(LEVS.indexOf(S.lev||1)+1)%LEVS.length]; marginOn = S.lev>1; el("marginToggleBtn").textContent = "槓桿：" + S.lev + "倍"; el("marginToggleBtn").classList.toggle("on", S.lev>1); renderTrade(); return; }
+    if (S && (S.mode === "crypto" || S.mode === "fx")) { if (S.me.qty !== 0) { showEvent("持倉中不能調整槓桿，先平倉再改。"); return; } const LEVS=[1,2,5,10,50,100,200]; S.lev = LEVS[(LEVS.indexOf(S.lev||1)+1)%LEVS.length]; marginOn = S.lev>1; el("marginToggleBtn").textContent = "槓桿：" + S.lev + "倍"; el("marginToggleBtn").classList.toggle("on", S.lev>1); renderTrade(); return; }
     marginOn = !marginOn;
     el("marginToggleBtn").textContent = marginOn ? "融資：開" : "融資：關";
     el("marginToggleBtn").classList.toggle("on", marginOn);
