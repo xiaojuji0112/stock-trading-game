@@ -1493,5 +1493,12 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 .map-plot.mine{border-color:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6)}
 .map-plot .mp-owner{font-size:10px;color:#e8ecf5;white-space:nowrap;overflow:hidden}
 .map-hint{margin:0;padding:6px 12px;color:#8fa8d0;font-size:12px;background:#101a30}
-#bottomNav .nav-home{color:#ffd54a;font-weight:700}
+#bottomNav .nav-home{font-weight:700}
 #playerAvatar{cursor:pointer}
+
+.rec-table{width:100%;border-collapse:collapse;font-size:13px}
+.rec-table th{color:#9fb3d9;font-weight:600;padding:6px 4px;border-bottom:1px solid #2a3a5f;text-align:center}
+.rec-table td{padding:7px 4px;text-align:center;border-bottom:1px solid #1c2947}
+.rec-table tbody tr:nth-child(even){background:rgba(255,255,255,.04)}
+.rec-stock{color:#6ea8ff;font-weight:700;line-height:1.25}
+.rec-stock span{font-size:11px;font-weight:400}

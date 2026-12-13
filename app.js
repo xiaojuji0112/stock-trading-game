@@ -3789,7 +3789,9 @@ function finishSession() {
     date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }),
     mode: S.mode,
     stock: S.stock.name,
+    code: S.stock.id || "",
     ret: meRet,
+    pnl: Math.round(equityOf(S.me, curPrice()) - S.startCash),
   });
   save.records = save.records.slice(0, 30);
   persist();
@@ -4642,9 +4644,10 @@ function buyItem(item) {
 function renderRecords() {
   const box = el("recordsList");
   if (!save.records.length) { box.innerHTML = "<p class=\"muted\">尚無戰績，完成一場交易後會記錄在這裡。</p>"; return; }
-  box.innerHTML = save.records.map(r =>
-    "<div class=\"record-row\"><span>" + r.date + " · " + (r.mode === "swing" ? "波段" : r.mode === "us" ? "美股" : r.mode === "futures" ? "期貨" : "當沖") + " · " + r.stock + "</span><strong class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</strong></div>"
-  ).join("");
+  const modeName = m => m === "swing" ? "波段" : m === "us" ? "美股" : m === "futures" ? "期貨" : "當沖";
+  box.innerHTML = "<table class=\"rec-table\"><thead><tr><th>日期</th><th>股票</th><th>模式</th><th>報酬率</th><th>損益</th><th>評級</th></tr></thead><tbody>" +
+    save.records.map(r => "<tr><td>" + r.date.slice(5).replace("-", "/") + "</td><td class=\"rec-stock\">" + escapeHtml(r.stock) + (r.code ? "<br><span>" + r.code + "</span>" : "") + "</td><td>" + modeName(r.mode) + "</td><td class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + pct(r.ret) + "</td><td class=\"" + (r.ret >= 0 ? "up" : "down") + "\">" + (r.pnl == null ? "—" : (r.pnl >= 0 ? "+" : "") + r.pnl.toLocaleString()) + "</td><td>" + gradeOf(r.ret) + "</td></tr>").join("") +
+    "</tbody></table>";
 }
 
 /* ---------- 事件綁定 ---------- */
