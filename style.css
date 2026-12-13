@@ -1590,3 +1590,4 @@ footer{margin-bottom:0}
 .map-plot .mp-name{height:20px;font-size:16px}
 .map-plot .mp-price{height:24px}
 .map-plot .mp-owner{height:22px}
+footer{display:none!important}
