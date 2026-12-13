@@ -3152,7 +3152,7 @@ function finishTutorial() {
 
 async function syncFromServer() {
   try { if (!cloudToken) return; const r = await api("/save", null, true);
-    if (r && r.save && r.save.run) { if (r.save.run.capital >= save.run.capital) r.save.run.capital = save.run.capital; save.run.capital = r.save.run.capital; if (r.save.entitlements) save.entitlements = r.save.entitlements; if (r.save.coins != null) save.coins = r.save.coins; persist(); renderLobby(); }
+    if (r && r.save && r.save.run) { if (r.save.run.capital >= save.run.capital) r.save.run.capital = save.run.capital; save.run.capital = r.save.run.capital; if (r.save.entitlements) { const localCut = save.entitlements.cutticket || 0; save.entitlements = r.save.entitlements; save.entitlements.cutticket = Math.max(localCut, r.save.entitlements.cutticket || 0); } if (r.save.coins != null) save.coins = r.save.coins; persist(); renderLobby(); }
   } catch (e) {}
 }
 function renderLobby() {
@@ -4734,7 +4734,7 @@ function renderShop() {
       b.textContent = save.goldFrameOn === false ? "裝上龍框" : "拿掉龍框";
       b.addEventListener("click", () => { save.goldFrameOn = save.goldFrameOn === false ? true : false; persist(); cloudSync(); renderLobby(); renderShop(); });
     } else {
-      b.textContent = owned ? "已開通" : (item.coins + " 韭菜幣" + (have ? "（持有 " + have + "）" : ""));
+      b.textContent = item.id === "cutticket" ? ("使用（持有 " + have + "）") : owned ? "已開通" : (item.coins + " 韭菜幣" + (have ? "（持有 " + have + "）" : ""));
       b.disabled = owned;
       b.addEventListener("click", () => buyItem(item));
     }
