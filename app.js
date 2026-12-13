@@ -2485,6 +2485,7 @@ function ensureMarket() {
 const SHOP_ITEMS = [
   { id: "foresight", name: "遮天蔽日", coins: 500, consumable: true, desc: "交易中預知後十根K線（不限次數）" },
   { id: "xpboost", name: "經驗加倍卡", coins: 120, consumable: true, desc: "接下來 3 場結算經驗值 2 倍" },
+  { id: "cutticket", name: "割韭菜券", coins: 999999, consumable: true, desc: "挑戰場抽獎限定：讓排行榜任一玩家資產 -25%（不可購買）" },
   { id: "goldframe", name: "金色龍框", coins: 500, desc: "永久造型：金龍盤繞頭像框，大廳與排行榜都看得到" },
   { id: "rebirth", name: "重生那年我成為億萬富翁", coins: 300, consumable: true, desc: "使用後資產直接增加 500 萬（一次性）" },
   { id: "title_rich", name: "稱號：老子有錢", coins: 500, desc: "永久稱號，購買後自動裝上，顯示在名字旁邊" },
@@ -2638,7 +2639,7 @@ let pendingEtf=null;
 const CRYPTO_LIST=[{id:"BTC",name:"比特幣",base:97000},{id:"ETH",name:"以太幣",base:3400},{id:"SOL",name:"Solana",base:210},{id:"DOGE",name:"狗狗幣",base:0.32},{id:"XRP",name:"瑞波幣",base:2.4},{id:"ADA",name:"Cardano",base:0.95},{id:"AVAX",name:"Avalanche",base:38},{id:"LINK",name:"Chainlink",base:22},{id:"DOT",name:"Polkadot",base:7},{id:"LTC",name:"萊特幣",base:105},{id:"NEAR",name:"NEAR",base:5.2},{id:"PEPE",name:"Pepe",base:0.000018}];
 let pendingCrypto=null;
 const FX_LIST=[{id:"USDTWD",name:"美元/台幣",base:31.5},{id:"USDJPY",name:"美元/日圓",base:155},{id:"EURUSD",name:"歐元/美元",base:1.08},{id:"GBPUSD",name:"英鎊/美元",base:1.27},{id:"AUDUSD",name:"澳幣/美元",base:0.66},{id:"USDCNY",name:"美元/人民幣",base:7.25},{id:"USDHKD",name:"美元/港幣",base:7.8},{id:"EURJPY",name:"歐元/日圓",base:168}];
-let pendingFx=null;
+let pendingFx=null; let pendingChallenge=false;
 
 
 
@@ -3281,9 +3282,12 @@ function startSession(mode) {
   let seed = seedText ? hashSeed(seedText + stock.id + lobbyMode) : (Date.now() % 2147483647);
   let blind = false;
   let sessionCash = lobbyCash;
-  const isDaily = pendingDaily;
-  pendingDaily = false;
-  if (isDaily) {
+  const isDaily = pendingDaily || pendingChallenge;
+  const isChallenge = pendingChallenge;
+  pendingDaily = false; pendingChallenge = false;
+  if (isChallenge) {
+    blind = true; lobbyMode = "swing"; sessionCash = 10000000;
+  } else if (isDaily) {
     const ds = dailySetup();
     stock = ds.stock;
     if (stock && stock.emerging === undefined) stock.emerging = TW_EMERGING.has(stock.id);
@@ -3345,7 +3349,7 @@ function startSession(mode) {
     total: bars.length,
     startCash: sessionCash,
     isRun: !isDaily,
-    isDaily,
+    isDaily, isChallenge,
     me: newAccount(sessionCash),
     opp: null,
     oppCfg: null,
@@ -3813,6 +3817,7 @@ function finishSession() {
   if ((save.xpBoostLeft || 0) <= 0 && (save.entitlements.xpboost || 0) > 0) { save.entitlements.xpboost--; save.xpBoostLeft = 3; }
   if ((save.xpBoostLeft || 0) > 0) { xp *= 2; save.xpBoostLeft--; S._extraNotes.push("經驗加倍卡生效（剩 " + save.xpBoostLeft + " 場）。"); }
   save.coins += coins;
+  if (S.isChallenge && meRet >= 1 && !S._lotteryDone) { S._lotteryDone = true; setTimeout(() => runLottery(), 600); }
   save.xp += xp;
   if (S.mode === "swing") {
     save.stats.swingPlayed++;
@@ -4208,7 +4213,7 @@ function renderTrade() {
     ? (S.me.qty > 0 ? "多 " : "空 ") + (S.mode === "futures" ? Math.abs(S.me.qty) + "口" : fmtQty(Math.abs(S.me.qty)))
     : "空手";
   el("pnlCash").textContent = S.mode === "futures" ? fmtWan(Math.max(0, eq - futLocked())) : fmtWan(S.me.cash);
-  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures"); mt.textContent = (S.mode === "crypto" || S.mode === "fx") ? "槓桿：" + (S.lev || 1) + "倍" : (marginOn ? "融資：開" : "融資：關"); }
+  const mt = el("marginToggleBtn"); if (mt) { mt.classList.toggle("hidden", S.mode === "futures" || S.isChallenge); mt.textContent = (S.mode === "crypto" || S.mode === "fx") ? "槓桿：" + (S.lev || 1) + "倍" : (marginOn ? "融資：開" : "融資：關"); }
   const sw = el("swapBtn"); if (sw) sw.classList.add("hidden");
   if ((S.mode === "crypto" || S.mode === "fx")) { el("maintLabel").textContent = "強制平倉價"; const q = S.me.qty, avg = S.me.avgCost || 0, lev = S.lev || 1; el("pnlMaint").textContent = (q && lev > 1) ? fmtPrice(q > 0 ? avg * (1 - 1 / lev) : avg * (1 + 1 / lev)) : "—"; } else { el("maintLabel").textContent = "維持率"; el("pnlMaint").textContent = maintText; }
   el("pnlMaint").className = maintCls;
@@ -4793,6 +4798,7 @@ function bindEvents() {
     }).join("");
     el("usModal").classList.remove("hidden");
   });
+  el("modeChallengeBtn").addEventListener("click", () => { pendingChallenge = true; startSession("swing"); });
   el("modeFxBtn").addEventListener("click", () => {
     el("fxChoices").innerHTML = FX_LIST.map((c, i) => '<button type="button" class="etf-row" data-fx="' + i + '"><span class="etf-line1"><b>' + c.name + '</b><span>' + c.base + '</span></span><span class="etf-line2">槓桿最高 200 倍 · 無漲跌停</span></button>').join("");
     el("fxModal").classList.remove("hidden");
@@ -5267,4 +5273,12 @@ function initMap() {
   vp.addEventListener("touchend", () => { pinch = null; });
   el("mapBackBtn").addEventListener("click", enterLobby);
   el("closeLandBtn").addEventListener("click", () => el("landModal").classList.add("hidden"));
+}
+
+function runLottery() {
+  const prizes = [ ["資產 +100 萬", .25, () => save.run.capital += 1000000], ["資產 +500 萬", .20, () => save.run.capital += 5000000], ["資產 +1,000 萬", .15, () => save.run.capital += 10000000], ["資產 +5,000 萬", .08, () => save.run.capital += 50000000], ["資產 +1 億", .02, () => save.run.capital += 100000000], ["韭菜幣 50", .12, () => save.coins += 50], ["韭菜幣 100", .10, () => save.coins += 100], ["韭菜幣 200", .05, () => save.coins += 200], ["割韭菜券 ×1", .03, () => save.entitlements.cutticket = (save.entitlements.cutticket || 0) + 1] ];
+  let r = Math.random(), win = prizes[0];
+  for (const p of prizes) { if (r < p[1]) { win = p; break; } r -= p[1]; }
+  win[2](); persist(); cloudSync();
+  alert("🎰 挑戰達成 +100%！抽獎結果：" + win[0]);
 }
