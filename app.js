@@ -5092,17 +5092,24 @@ const ROADS = [
 const HOUSE_NAMES = ["信義華廈","松仁大樓","市府公寓","光復大樓","忠孝華廈","基隆路大樓","松高大樓","逸仙大樓","仁愛華廈","莊敬大樓"];
 const PLOTS = (() => {
   const rng = mulberry32(20261213); const arr = [];
-  LANDMARKS.forEach((L, i) => arr.push({ id: i, type: "landmark", name: L.name, x: L.x, y: L.y, price: L.price, icon: L.icon, rent: 0.015 }));
+  const CELL = 80, COLS = 40, ROWS = 30, used = new Set();
+  const claim = (gx, gy, gw, gh) => { for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) used.add(x + "," + y); };
+  const free = (gx, gy, gw, gh) => { if (gx < 0 || gy < 0 || gx + gw > COLS || gy + gh > ROWS) return false; for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) if (used.has(x + "," + y)) return false; return true; };
+  const LM_SIZE = [[3,3],[2,3],[2,3],[2,2],[2,2],[3,2],[3,2],[2,2]];
+  LANDMARKS.forEach((L, i) => { const [gw, gh] = LM_SIZE[i]; const gx = Math.round(L.x / CELL - gw / 2), gy = Math.round(L.y / CELL - gh / 2); claim(gx, gy, gw, gh);
+    arr.push({ id: i, type: "landmark", name: L.name, x: gx * CELL, y: gy * CELL, gw, gh, price: L.price, icon: L.icon, rent: 0.015 }); });
+  const place = (gw, gh) => { for (let t = 0; t < 400; t++) { const gx = Math.floor(rng() * (COLS - gw)), gy = Math.floor(rng() * (ROWS - gh)); if (free(gx, gy, gw, gh)) { claim(gx, gy, gw, gh); return [gx, gy]; } } return null; };
   for (let i = 0; i < 192; i++) {
-    const x = 120 + rng() * 2960, y = 120 + rng() * 2160;
-    const d = Math.hypot(x - 1640, y - 1240) / 1800;
-    const price = Math.round(3e7 * Math.pow(10, rng() * 6.5) * Math.max(0.3, 1.8 - d) / 1e6) * 1e6;
-    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x, y, price: Math.min(Math.max(price, 3e7), 9e18), icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
+    const price0 = Math.round(3e7 * Math.pow(10, rng() * 6.5) / 1e6) * 1e6;
+    const price = Math.min(Math.max(price0, 3e7), 9e18);
+    const [gw, gh] = price >= 1e12 ? [2, 2] : price >= 1e10 ? [2, 1] : [1, 1];
+    const pos = place(gw, gh) || place(1, 1); if (!pos) continue;
+    arr.push({ id: 8 + i, type: "house", name: HOUSE_NAMES[i % 10] + (Math.floor(i / 10) + 1) + "號", x: pos[0] * CELL, y: pos[1] * CELL, gw: pos && gw, gh, price, icon: price > 1e11 ? "🏢" : "🏠", rent: 0.008 });
   }
   for (let i = 0; i < 100; i++) {
-    const x = 120 + rng() * 2960, y = 120 + rng() * 2160;
-    const price = Math.round(3e7 * Math.pow(10, rng() * 5) / 1e6) * 1e6;
-    arr.push({ id: 200 + i, type: "land", name: "信義空地" + (i + 1) + "號", x, y, price: Math.min(Math.max(price, 3e7), 3e12), icon: "🌱", rent: 0.005 });
+    const price = Math.min(Math.max(Math.round(3e7 * Math.pow(10, rng() * 5) / 1e6) * 1e6, 3e7), 3e12);
+    const pos = place(1, 1); if (!pos) continue;
+    arr.push({ id: 200 + i, type: "land", name: "信義空地" + (i + 1) + "號", x: pos[0] * CELL, y: pos[1] * CELL, gw: 1, gh: 1, price, icon: "🌱", rent: 0.005 });
   }
   return arr;
 })();
@@ -5130,7 +5137,7 @@ function renderMap() {
     const spr = typeof MAP_SPRITES !== "undefined" ? (p.type === "landmark" ? MAP_SPRITES["lm" + p.id] : p.type === "land" ? (o && o.built ? MAP_SPRITES.house0 : MAP_SPRITES["land" + (p.id % 2)]) : p.price >= 1e12 ? MAP_SPRITES.tower : p.price >= 1e10 ? MAP_SPRITES.villa : p.price >= 1e9 ? MAP_SPRITES.apt : MAP_SPRITES["house" + (p.id % 2)]) : null;
     const icon = spr ? '<img class="mp-img" src="' + spr + '" alt="">' : p.icon;
     const tier = p.type === "landmark" ? " plot-landmark" : p.type === "land" ? " plot-land" : p.price >= 1e10 ? " plot-lux" : " plot-house";
-    return '<div class="map-plot' + tier + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
+    return '<div class="map-plot' + tier + (o ? " owned" : "") + (mine ? " mine" : "") + '" data-plot="' + p.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + (p.gw * 80 - 4) + 'px;height:' + (p.gh * 80 - 4) + 'px"><div class="mp-icon">' + icon + '</div><div class="mp-price">' + fmtWan(price) + '</div>' + (o ? '<div class="mp-owner">' + escapeHtml(o.owner_name || "") + '</div>' : "") + '</div>';
   }).join("");
   w.innerHTML = html;
 }
