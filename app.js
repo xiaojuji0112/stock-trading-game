@@ -2986,7 +2986,7 @@ async function cloudSavePull() {
       save = d.save;
       if (!save.market && keepMarket) save.market = keepMarket;
       persist();
-      if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); }
+      if (!document.body.classList.contains("playing")) { show("lobbyScreen"); renderLobby(); syncFromServer(); }
     }
   } catch (e) {}
 }
@@ -3150,6 +3150,11 @@ function finishTutorial() {
   el("tutorialModal").classList.add("hidden");
 }
 
+async function syncFromServer() {
+  try { if (!cloudToken) return; const r = await api("/save", null, true);
+    if (r && r.save && r.save.run && Math.abs(r.save.run.capital - save.run.capital) > 0 && r.save.run.capital < save.run.capital) { save.run.capital = r.save.run.capital; persist(); renderLobby(); }
+  } catch (e) {}
+}
 function renderLobby() {
   ensureMarket();
   const p = save.profile;
