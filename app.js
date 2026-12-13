@@ -3077,7 +3077,7 @@ function showProfile(r) {
   el("profileModal").classList.remove("hidden");
 }
 function renderLeaderboard() {
-  try { if (cloudRows && cloudRows.length) { const sorted = [...cloudRows].sort((x, y) => y.capital - x.capital); const myIdx = sorted.findIndex(r => r.id === cloudUser.id); if (myIdx >= 0 && myIdx < 10 && !(save.stats.top10)) { save.stats.top10 = 1; checkAchievements(); } } } catch (e) {}
+  try { if (cloudRows && cloudRows.length) { const sorted = [...cloudRows].sort((x, y) => y.capital - x.capital); const myIdx = sorted.findIndex(r => r.id === cloudUser.id); if (myIdx >= 0) { let _ch=false; if (myIdx < 100 && !save.stats.top100) { save.stats.top100 = 1; _ch=true; } if (myIdx < 10 && !save.stats.top10) { save.stats.top10 = 1; _ch=true; } if (myIdx < 3 && !save.stats.top3) { save.stats.top3 = 1; _ch=true; } if (myIdx === 0 && !save.stats.top1) { save.stats.top1 = 1; _ch=true; } if (_ch) checkAchievements(); } } } catch (e) {}
   const note = document.querySelector(".board-note");
   if (note) note.textContent = cloudReady() ? "真人排行榜：所有玩家資產即時同步。" : "依個人資產排名；示範為電腦帳號，真人排名待後端上線。";
   if (cloudReady() && !cloudRows && !window.__boardFailed) { el("leaderboardList").innerHTML = '<div class="board-row"><span class="board-name">排行榜載入中…</span></div>'; return; }
@@ -3792,6 +3792,10 @@ function finishSession() {
   }
   if (meRet >= 0.1) save.stats.profit10 = true;
   save.stats.winStreak = meRet > 0 ? save.stats.winStreak + 1 : 0;
+  save.stats.lossStreak = meRet <= 0 ? (save.stats.lossStreak || 0) + 1 : 0;
+  if (save.stats.lossStreak > (save.stats.bestLossStreak || 0)) save.stats.bestLossStreak = save.stats.lossStreak;
+  if (meRet <= -0.3) save.stats.bigLoss = (save.stats.bigLoss || 0) + 1;
+  if (meRet >= 2) save.stats.bigWin200 = (save.stats.bigWin200 || 0) + 1;
   save.records.unshift({
     date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }),
     mode: S.mode,
@@ -4351,6 +4355,65 @@ const ACHIEVEMENTS = [
   { id:"xp_accel", icon:"⏩", name:"經驗加速", title:"經驗加速者", desc:"購買經驗加倍卡 3 次", coins:8, test:s=>(s.xpBoostUses||0)>=3 },
   { id:"pick_master", icon:"🎲", name:"指定操盤", title:"指定操盤手", desc:"用指定股票開局 5 次", coins:6, test:s=>(s.pickUses||0)>=5 },
   { id:"top10", icon:"🏆", name:"榜上有名", title:"榜上有名", desc:"資產擠進排行榜前 10 名", coins:20, test:s=>(s.top10||0)>=1 },
+  { id:"land1", icon:"🏠", name:"首購族", title:"首購族", desc:"購買第一處房地產", coins:5, test:s=>(s.landBuys||0)>=1 },
+  { id:"land3", icon:"🏘️", name:"包租公", title:"包租公", desc:"累計購買 3 處房地產", coins:12, test:s=>(s.landBuys||0)>=3 },
+  { id:"land5", icon:"🌆", name:"信義區地主", title:"信義區地主", desc:"同時持有 5 處房地產", coins:25, test:s=>(s.landMax||0)>=5 },
+  { id:"land101", icon:"🗼", name:"入主101", title:"101之主", desc:"買下台北101", coins:100, test:s=>(s.land101||0)>=1 },
+  { id:"rent1", icon:"💵", name:"租金入帳", title:"收租新手", desc:"領取第一次租金", coins:3, test:s=>(s.rentCount||0)>=1 },
+  { id:"rent_big", icon:"🏦", name:"租金大戶", title:"租金大戶", desc:"累計租金達 1 億", coins:20, test:s=>(s.rentTotal||0)>=100000000 },
+  { id:"land_sell", icon:"🤝", name:"房產交易員", title:"房產交易員", desc:"賣出一處房地產", coins:8, test:s=>(s.landSells||0)>=1 },
+  { id:"land_build", icon:"🏗️", name:"蓋房達人", title:"蓋房達人", desc:"在土地上蓋房 1 次", coins:8, test:s=>(s.landBuilds||0)>=1 },
+  { id:"land_rich", icon:"👑", name:"地產大亨", title:"地產大亨", desc:"單處房地產價格達 100 億", coins:30, test:s=>(s.landMaxPrice||0)>=10000000000 },
+  { id:"land_jing", icon:"🌌", name:"京級地主", title:"京級地主", desc:"買下京級地標", coins:80, test:s=>(s.landMaxPrice||0)>=1e16 },
+  { id:"trade500", icon:"🔥", name:"五百次操盤", title:"操盤狂人", desc:"累計交易 500 次", coins:30, test:s=>s.trades>=500 },
+  { id:"trade1000", icon:"⚡", name:"千次操盤", title:"千次操盤手", desc:"累計交易 1000 次", coins:50, test:s=>s.trades>=1000 },
+  { id:"win50", icon:"🏆", name:"五十勝", title:"常勝將軍", desc:"累計 50 場獲利", coins:25, test:s=>s.wins>=50 },
+  { id:"win100", icon:"👑", name:"百勝傳說", title:"百勝傳說", desc:"累計 100 場獲利", coins:50, test:s=>s.wins>=100 },
+  { id:"streak15", icon:"🌋", name:"十五連勝", title:"連勝之神", desc:"達成 15 連勝", coins:40, test:s=>s.bestStreak>=15 },
+  { id:"gradeS10", icon:"✨", name:"S級大師", title:"S級大師", desc:"累計 10 次 S 評級", coins:35, test:s=>s.sCount>=10 },
+  { id:"bigwin200", icon:"🚀", name:"三倍傳奇", title:"三倍傳奇", desc:"單場報酬 +200%", coins:60, test:s=>(s.bigWin200||0)>=1 },
+  { id:"profit1e8", icon:"💎", name:"億元獲利", title:"億元獲利", desc:"累計獲利達 1 億", coins:60, test:s=>s.totalProfit>=100000000 },
+  { id:"profit1e10", icon:"🌌", name:"百億獲利", title:"百億獲利", desc:"累計獲利達 100 億", coins:100, test:s=>s.totalProfit>=10000000000 },
+  { id:"play500", icon:"🏛️", name:"五百場老將", title:"五百場老將", desc:"完成 500 場對局", coins:60, test:s=>(s.swingPlayed+s.dayPlayed+(s.futPlayed||0)+(s.usPlayed||0))>=500 },
+  { id:"swing50", icon:"🌊", name:"波段宗師", title:"波段宗師", desc:"完成 50 場波段", coins:20, test:s=>s.swingPlayed>=50 },
+  { id:"swing100", icon:"🏄", name:"波段之神", title:"波段之神", desc:"完成 100 場波段", coins:40, test:s=>s.swingPlayed>=100 },
+  { id:"day50", icon:"⚡", name:"當沖宗師", title:"當沖宗師", desc:"完成 50 場當沖", coins:20, test:s=>s.dayPlayed>=50 },
+  { id:"day100", icon:"🌪️", name:"當沖之神", title:"當沖之神", desc:"完成 100 場當沖", coins:40, test:s=>s.dayPlayed>=100 },
+  { id:"fut10", icon:"📊", name:"期貨玩家", title:"期貨玩家", desc:"完成 10 場期貨", coins:10, test:s=>(s.futPlayed||0)>=10 },
+  { id:"fut30", icon:"🎢", name:"期貨達人", title:"期貨達人", desc:"完成 30 場期貨", coins:20, test:s=>(s.futPlayed||0)>=30 },
+  { id:"futBest100", icon:"💥", name:"期貨翻倍", title:"期貨翻倍王", desc:"期貨單場最佳 +100%", coins:40, test:s=>(s.bestFutures||0)>=1 },
+  { id:"us10", icon:"🇺🇸", name:"美股玩家", title:"美股玩家", desc:"完成 10 場美股場", coins:10, test:s=>(s.usPlayed||0)>=10 },
+  { id:"us30", icon:"🦅", name:"美股達人", title:"美股達人", desc:"完成 30 場美股場", coins:20, test:s=>(s.usPlayed||0)>=30 },
+  { id:"usBest100", icon:"🚀", name:"美股翻倍", title:"美股翻倍王", desc:"美股場單場最佳 +100%", coins:40, test:s=>(s.bestUs||0)>=1 },
+  { id:"bestSwing100", icon:"🎯", name:"波段翻倍", title:"波段翻倍王", desc:"波段單場最佳 +100%", coins:40, test:s=>(s.bestSwing||0)>=1 },
+  { id:"bestDay50", icon:"🎯", name:"當沖半百", title:"當沖半百", desc:"當沖單場最佳 +50%", coins:30, test:s=>(s.bestDay||0)>=0.5 },
+  { id:"cap10e8", icon:"💰", name:"十億身家", title:"十億富豪", desc:"個人資產達 10 億", coins:100, test:(s,sv)=>sv.run.best>=1000000000 },
+  { id:"cap100e8", icon:"💸", name:"百億身家", title:"百億富豪", desc:"個人資產達 100 億", coins:100, test:(s,sv)=>sv.run.best>=10000000000 },
+  { id:"cap1e12", icon:"🏦", name:"兆元身家", title:"兆元富豪", desc:"個人資產達 1 兆", coins:100, test:(s,sv)=>sv.run.best>=1000000000000 },
+  { id:"cap1e14", icon:"🌐", name:"百兆身家", title:"百兆富豪", desc:"個人資產達 100 兆", coins:100, test:(s,sv)=>sv.run.best>=100000000000000 },
+  { id:"cap1e16", icon:"🌌", name:"京級身家", title:"京級富豪", desc:"個人資產達 1 京", coins:100, test:(s,sv)=>sv.run.best>=1e16 },
+  { id:"level30", icon:"🧙", name:"股海宗師", title:"股海宗師", desc:"達到 Lv 30", coins:50, test:(s,sv)=>levelOf(sv.xp)>=30 },
+  { id:"level50", icon:"👑", name:"股海之神", title:"股海之神", desc:"達到 Lv 50", coins:100, test:(s,sv)=>levelOf(sv.xp)>=50 },
+  { id:"coins5000", icon:"🪙", name:"韭菜幣大戶", title:"韭菜幣大戶", desc:"持有韭菜幣 5000 枚", coins:20, test:(s,sv)=>sv.coins>=5000 },
+  { id:"loss_streak3", icon:"🥬", name:"三連虧", title:"天選韭菜", desc:"連續虧損 3 場", coins:3, test:s=>(s.bestLossStreak||0)>=3 },
+  { id:"loss_streak5", icon:"📉", name:"五連虧", title:"套牢專業戶", desc:"連續虧損 5 場", coins:5, test:s=>(s.bestLossStreak||0)>=5 },
+  { id:"big_loss", icon:"🧨", name:"慘賠一場", title:"接刀俠", desc:"單場虧損超過 30%", coins:5, test:s=>(s.bigLoss||0)>=1 },
+  { id:"margin50", icon:"🎢", name:"槓桿狂人", title:"槓桿狂人", desc:"融資買進 50 次", coins:20, test:s=>s.marginTrades>=50 },
+  { id:"short50", icon:"🦅", name:"空軍司令", title:"空軍司令", desc:"融券放空 50 次", coins:20, test:s=>s.shortTrades>=50 },
+  { id:"daily30", icon:"📅", name:"每日堅持", title:"每日堅持者", desc:"完成 30 次每日挑戰", coins:20, test:s=>s.dailyPlays>=30 },
+  { id:"dailyWin20", icon:"🏆", name:"每日王者", title:"每日王者", desc:"每日挑戰獲利 20 次", coins:30, test:s=>s.dailyWins>=20 },
+  { id:"foresight30", icon:"👁️", name:"預知大師", title:"預知大師", desc:"使用遮天蔽日 30 次", coins:30, test:s=>s.foresightUses>=30 },
+  { id:"bankrupt3", icon:"💀", name:"三度破產", title:"不死韭菜", desc:"破產 3 次仍站起來", coins:15, test:(s,sv)=>(sv.run.bankrupt||0)>=3 },
+  { id:"lifesave3", icon:"🛡️", name:"九命怪貓", title:"九命怪貓", desc:"免死金牌發動 3 次", coins:20, test:s=>s.lifesaveUsed>=3 },
+  { id:"top100", icon:"📋", name:"榜上留名", title:"榜上留名", desc:"資產擠進排行榜前 100 名", coins:10, test:s=>(s.top100||0)>=1 },
+  { id:"top3", icon:"🥉", name:"三甲之列", title:"三甲之列", desc:"資產擠進排行榜前 3 名", coins:50, test:s=>(s.top3||0)>=1 },
+  { id:"top1", icon:"👑", name:"登頂股海", title:"股海之巔", desc:"資產登上排行榜第 1 名", coins:100, test:s=>(s.top1||0)>=1 },
+  { id:"shop10", icon:"🛒", name:"購物狂", title:"購物狂", desc:"購買道具 10 次", coins:10, test:s=>(s.shopBuys||0)>=10 },
+  { id:"shop30", icon:"🛍️", name:"商店常客", title:"商店常客", desc:"購買道具 30 次", coins:20, test:s=>(s.shopBuys||0)>=30 },
+  { id:"title_buy", icon:"💸", name:"炫富稱號", title:"炫富玩家", desc:"購買任一商店稱號", coins:8, test:(s,sv)=>Object.keys(sv.entitlements||{}).some(k=>k.startsWith('title_')) },
+  { id:"goldframe_buy", icon:"🐉", name:"金色龍框", title:"龍框玩家", desc:"購買金色龍框", coins:15, test:(s,sv)=>!!(sv.entitlements||{}).goldframe },
+  { id:"ach50", icon:"🏅", name:"成就收藏家", title:"成就收藏家", desc:"解鎖 50 個成就", coins:30, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=50 },
+  { id:"ach100", icon:"🏆", name:"成就大師", title:"成就大師", desc:"解鎖 100 個成就", coins:60, test:(s,sv)=>(sv.achievements?Object.keys(sv.achievements).length:0)>=100 },
 ];
 function rankTier(capital, rank) {
   if (rank != null && rank < 3 && (capital||0) >= 5e11) return { name: "菁英", cls: "elite" };
@@ -5072,7 +5135,7 @@ function openLand(id) {
   const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "primary-btn"; b.style.margin = "4px"; b.textContent = label; b.addEventListener("click", fn); act.appendChild(b); };
   if (!o || (o.listed_price && !mine)) btn("購買（" + fmtWan(price) + "）", async () => {
     if (save.run.capital < price) { el("landMsg").textContent = "資產不足"; return; }
-    try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price }, true); save.run.capital -= price; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
+    try { if (!cloudToken) await cloudEnsureGuest(); await api("/lands/buy", { id, price }, true); save.run.capital -= price; save.stats.landBuys = (save.stats.landBuys || 0) + 1; if (price > (save.stats.landMaxPrice || 0)) save.stats.landMaxPrice = price; const _p = PLOTS.find(x => x.id === id); if (_p && _p.name.includes("101")) save.stats.land101 = 1; checkAchievements(); persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id); el("landMsg").textContent = "購買成功！"; }
     catch (e) { el("landMsg").textContent = "購買失敗：" + (e.message || e); }
   });
   if (mine) {
@@ -5085,7 +5148,7 @@ function openLand(id) {
     if (p.type === "land" && !o.built) btn("蓋房（" + fmtWan(p.price * 0.5) + "，租金升至0.8%）", async () => {
       const cost = p.price * 0.5;
       if (save.run.capital < cost) { el("landMsg").textContent = "資產不足"; return; }
-      await api("/lands/build", { id }, true); save.run.capital -= cost; persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id);
+      await api("/lands/build", { id }, true); save.run.capital -= cost; save.stats.landBuilds = (save.stats.landBuilds || 0) + 1; checkAchievements(); persist(); cloudSync(); await fetchLands(); renderMap(); openLand(id);
     });
   }
   el("landModal").classList.remove("hidden");
@@ -5094,7 +5157,7 @@ async function settleLandIncome() {
   if (!cloudUser) return;
   try {
     const earn = await api("/lands/earnings", {}, true);
-    if (earn && earn.amount > 0) { save.run.capital += earn.amount; persist(); cloudSync(); const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 房地產售出入帳 " + fmtWan(earn.amount); }
+    if (earn && earn.amount > 0) { save.stats.landSells = (save.stats.landSells || 0) + 1; save.run.capital += earn.amount; persist(); cloudSync(); const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 房地產售出入帳 " + fmtWan(earn.amount); }
     await fetchLands();
     const mine = PLOTS.filter(p => landOwners[p.id] && landOwners[p.id].owner_id === cloudUser.id);
     if (!mine.length) return;
@@ -5103,7 +5166,7 @@ async function settleLandIncome() {
     const days = Math.min(7, today - last);
     if (days > 0) {
       const rent = mine.reduce((s, p) => s + (landOwners[p.id].price || p.price) * plotRent(p, landOwners[p.id]) * days, 0);
-      save.run.capital += Math.round(rent); save.landRentDay = today; persist(); cloudSync();
+      save.run.capital += Math.round(rent); save.stats.rentCount = (save.stats.rentCount || 0) + 1; save.stats.rentTotal = (save.stats.rentTotal || 0) + Math.round(rent); if (mine.length > (save.stats.landMax || 0)) save.stats.landMax = mine.length; checkAchievements(); save.landRentDay = today; persist(); cloudSync();
       const lm = el("lobbyMsg"); if (lm) lm.textContent = "🏠 租金入帳 " + fmtWan(rent) + "（" + days + " 天）";
     } else if (!save.landRentDay) { save.landRentDay = today; persist(); }
   } catch (e) {}
