@@ -1605,3 +1605,5 @@ footer{display:none!important}
  .player-card{transform:scale(.92);transform-origin:top center;margin-bottom:-24px}
  header,.brand{padding:2px!important}
 }
+
+@media (max-height:950px){.mode-tab{font-size:15px!important;min-height:38px!important}}

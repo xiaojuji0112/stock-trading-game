@@ -3827,7 +3827,7 @@ function finishSession() {
   save.xp += xp;
   if (S.mode === "swing") {
     save.stats.swingPlayed++;
-    if (save.stats.bestSwing === null || meRet > save.stats.bestSwing) save.stats.bestSwing = meRet;
+    if (save.stats.bestSwing == null || isNaN(save.stats.bestSwing) || meRet > save.stats.bestSwing) save.stats.bestSwing = meRet;
     if (meRet >= 0.2) save.stats.swing20 = true;
   } else if (S.mode === "us") {
     save.stats.usPlayed = (save.stats.usPlayed || 0) + 1;
@@ -3837,7 +3837,7 @@ function finishSession() {
     if (save.stats.bestFutures == null || meRet > save.stats.bestFutures) save.stats.bestFutures = meRet;
   } else {
     save.stats.dayPlayed++;
-    if (save.stats.bestDay === null || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
+    if (save.stats.bestDay == null || isNaN(save.stats.bestDay) || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
   }
   if (meRet >= 0.1) save.stats.profit10 = true;
   save.stats.winStreak = meRet > 0 ? save.stats.winStreak + 1 : 0;
