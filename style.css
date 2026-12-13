@@ -1563,3 +1563,6 @@ body.page-rank .board-list{max-height:none}
 footer{position:static!important;margin-top:8px;padding-bottom:76px}
 .mode-tab{min-height:52px!important}
 footer{padding-bottom:0!important;font-size:11px}
+.bottom-nav{position:fixed!important;left:8px;right:8px;bottom:8px;z-index:50;background:rgba(10,16,34,.97);padding:6px;border-radius:16px}
+#lobbyScreen{padding-bottom:84px!important}
+footer{margin-bottom:84px}
