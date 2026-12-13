@@ -4854,7 +4854,7 @@ function bindEvents() {
   el("finishBtn").addEventListener("click", () => { if (S) finishSession(); });
 
   el("marginToggleBtn").addEventListener("click", () => {
-    if (S && S.mode === "crypto") { const LEVS=[1,2,5,10,50,100,200]; S.lev = LEVS[(LEVS.indexOf(S.lev||1)+1)%LEVS.length]; marginOn = S.lev>1; el("marginToggleBtn").textContent = "槓桿：" + S.lev + "倍"; el("marginToggleBtn").classList.toggle("on", S.lev>1); renderTrade(); return; }
+    if (S && S.mode === "crypto") { if (S.me.qty !== 0) { showEvent("持倉中不能調整槓桿，先平倉再改。"); return; } const LEVS=[1,2,5,10,50,100,200]; S.lev = LEVS[(LEVS.indexOf(S.lev||1)+1)%LEVS.length]; marginOn = S.lev>1; el("marginToggleBtn").textContent = "槓桿：" + S.lev + "倍"; el("marginToggleBtn").classList.toggle("on", S.lev>1); renderTrade(); return; }
     marginOn = !marginOn;
     el("marginToggleBtn").textContent = marginOn ? "融資：開" : "融資：關";
     el("marginToggleBtn").classList.toggle("on", marginOn);
