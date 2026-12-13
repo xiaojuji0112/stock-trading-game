@@ -3446,17 +3446,18 @@ function execute(acc, side, qty, price, isMe) {
   return { ok: true, qty };
 }
 function maxBuyQty(acc, price) {
-  let q = Math.floor(acc.cash / price);
+  let q = Math.floor(acc.cash / (price * (1 + feeRate())));
   while (q > 0 && q * price + tradeFee(q * price) > acc.cash) q--;
   return Math.max(0, q);
 }
 function maxMarginQty(acc, price) {
-  let q = Math.floor(acc.cash / (price * (1 - MARGIN_RATIO)));
+  let q = Math.floor(acc.cash / (price * ((1 - MARGIN_RATIO) + feeRate())));
   while (q > 0 && q * price * (1 - MARGIN_RATIO) + tradeFee(q * price) > acc.cash) q--;
   return Math.max(0, q);
 }
 function maxShortQty(acc, price) {
-  let q = Math.floor(acc.cash / (price * SHORT_MARGIN_RATIO));
+  const per = price * (SHORT_MARGIN_RATIO + feeRate() + (S.mode === "day" ? 0.0015 + BORROW_FEE_DAY : 0.003));
+  let q = Math.floor(acc.cash / per);
   while (q > 0) {
     const amt = q * price;
     const need = amt * SHORT_MARGIN_RATIO + tradeFee(amt) + sellTax(amt, S.mode) + (S.mode === "day" ? amt * BORROW_FEE_DAY : 0);
