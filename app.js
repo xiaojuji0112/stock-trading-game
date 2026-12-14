@@ -2951,7 +2951,7 @@ function cloudInit() {
   if (cloudInited) return; cloudInited = true;
   const presenceKey = localStorage.getItem("muji-presence-key") || ("p" + Math.random().toString(36).slice(2)); localStorage.setItem("muji-presence-key", presenceKey);
   const pollAnn = async () => { if (document.hidden) return; try { const d = await api("/announcements/latest"); if (d && d.id) { if (window.__lastAnnId == null) window.__lastAnnId = d.id; else if (d.id > window.__lastAnnId) { window.__lastAnnId = d.id; showDanmaku(d.text); } } } catch (e) {} };
-  pollAnn(); setInterval(pollAnn, 300000);
+  pollAnn(); setInterval(pollAnn, 10000);
   const fetchTotal = async () => { if (document.hidden) return; try { const d = await api("/count"); if (d && d.count != null) { window.__totalPlayers = d.count; try { localStorage.setItem("muji-total-players", d.count); } catch (e) {} updateOnlineBadge(); } } catch (e) {} };
   fetchTotal(); setInterval(fetchTotal, 300000);
   const beat = async () => { if (document.hidden) return; try { await api("/presence", { key: presenceKey }); const d = await api("/online"); window.__onlineN = d.online; updateOnlineBadge(); } catch (e) {} };
