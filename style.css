@@ -1482,7 +1482,7 @@ body:has(#resultScreen:not(.hidden)) .footer { display: none !important; }
 #mapBackBtn{white-space:nowrap;flex:none}
 .map-topbar h2{white-space:nowrap}
 #mapViewport{flex:1;overflow:hidden;position:relative;background:#0b1220;touch-action:none;cursor:grab}
-#mapWorld{position:absolute;left:0;top:0;width:9600px;height:4800px;transform-origin:0 0;background:
+#mapWorld{position:absolute;left:0;top:0;width:12800px;height:4800px;transform-origin:0 0;background:
   repeating-linear-gradient(0deg,transparent 0 79px,#1c2a47 79px 81px),
   repeating-linear-gradient(90deg,transparent 0 79px,#1c2a47 79px 81px),#0e1628}
 .map-road{position:absolute;background:#24365c;border-radius:4px}
