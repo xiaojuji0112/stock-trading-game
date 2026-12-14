@@ -3179,7 +3179,7 @@ function renderLobby() {
       + '<span class="ri-stat"><em>總場次</em><b>' + totalPlays + '</b></span>'
       + '<span class="ri-stat"><em>勝率</em><b>' + winRate + '%</b></span>'
       + '<span class="ri-stat"><em>波段最佳</em><b>' + (save.stats.bestSwing == null || isNaN(save.stats.bestSwing) ? "-" : pct(save.stats.bestSwing)) + '</b></span>'
-      + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay == null || isNaN(save.stats.bestDay) ? "-" : pct(save.stats.bestDay)) + '</b></span>'
+      + '<span class="ri-stat"><em>當沖最佳</em><b>' + (save.stats.bestDay == null || isNaN(save.stats.bestDay) || save.stats.bestDay > 3 ? "-" : pct(save.stats.bestDay)) + '</b></span>'
       + '<span class="ri-stat"><em>期貨最佳</em><b>' + (save.stats.bestFutures == null ? "-" : pct(save.stats.bestFutures)) + '</b></span>'
       + '<span class="ri-stat"><em>美股最佳</em><b>' + (save.stats.bestUs == null ? "-" : pct(save.stats.bestUs)) + '</b></span>'
       + '<span class="ri-stat"><em>韭菜幣</em><b>' + save.coins + '</b></span>'
@@ -3837,7 +3837,7 @@ function finishSession() {
     if (save.stats.bestFutures == null || meRet > save.stats.bestFutures) save.stats.bestFutures = meRet;
   } else if (S.mode === "day") {
     save.stats.dayPlayed++;
-    if (save.stats.bestDay == null || isNaN(save.stats.bestDay) || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
+    if (save.stats.bestDay == null || isNaN(save.stats.bestDay) || save.stats.bestDay > 3 || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
   } else {
     save.stats.otherPlayed = (save.stats.otherPlayed || 0) + 1;
   }
