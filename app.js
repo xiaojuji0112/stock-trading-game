@@ -3835,9 +3835,11 @@ function finishSession() {
   } else if (S.mode === "futures") {
     save.stats.futPlayed = (save.stats.futPlayed || 0) + 1;
     if (save.stats.bestFutures == null || meRet > save.stats.bestFutures) save.stats.bestFutures = meRet;
-  } else {
+  } else if (S.mode === "day") {
     save.stats.dayPlayed++;
     if (save.stats.bestDay == null || isNaN(save.stats.bestDay) || meRet > save.stats.bestDay) save.stats.bestDay = meRet;
+  } else {
+    save.stats.otherPlayed = (save.stats.otherPlayed || 0) + 1;
   }
   if (meRet >= 0.1) save.stats.profit10 = true;
   save.stats.winStreak = meRet > 0 ? save.stats.winStreak + 1 : 0;
