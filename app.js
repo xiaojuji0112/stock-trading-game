@@ -5334,7 +5334,7 @@ async function openMap() { show("mapScreen"); await fetchLands(); renderMap(); }
 function openLand(id) {
   const p = PLOTS[id], o = landOwners[id];
   const mine = o && cloudUser && o.owner_id === cloudUser.id;
-  const price = o && o.listed_price ? o.listed_price : p.price;
+  const price = o && o.listed_price ? o.listed_price : (o && o.price ? o.price : p.price);
   el("landTitle").textContent = p.icon + " " + p.name;
   el("landInfo").innerHTML = "<p>類型：" + (p.type === "landmark" ? "地標" : p.type === "house" ? "房子" : "土地" + (o && o.built ? "（已蓋房）" : "")) +
     "<br>價格：" + fmtWan(price) + (o && o.listed_price ? "（掛牌售價）" : "") +
