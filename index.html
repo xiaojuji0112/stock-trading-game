@@ -2,386 +2,74 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>韭菜的逆襲｜K線交易遊戲</title>
-<meta name="description" content="台股K線交易遊戲：波段場、當沖場、期貨場、美股費半場，2,362 檔真實台股隨機指派，資產滾存挑戰真人排行榜。">
-<meta property="og:title" content="🥬 韭菜的逆襲｜K線交易遊戲">
-<meta property="og:description" content="台股K線交易遊戲：波段、當沖、期貨、美股費半，資產滾存挑戰真人排行榜，你能從韭菜翻身嗎？">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>《韭菜的逆襲》停止服務公告</title>
+<meta name="description" content="《韭菜的逆襲》已停止服務，歡迎前往第二代《第四法人 THE 4TH INSTITUTION》繼續遊玩。">
+<meta property="og:title" content="《韭菜的逆襲》停止服務公告">
+<meta property="og:description" content="感謝一路陪伴，歡迎前往第二代《第四法人》繼續遊玩。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xiaojuji0112.github.io/stock-trading-game/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="🥬 韭菜的逆襲｜K線交易遊戲">
+<meta name="theme-color" content="#0b0f1a">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0b0f1a">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="韭菜逆襲">
-<link rel="stylesheet" href="style.css?v=20261215-528">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 90% at 50% 0%,#16213d 0%,#0b0f1a 60%);
+    color:#e8ecf5;
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+    text-align:center;
+  }
+  .card{
+    width:min(560px,100%);
+    background:rgba(20,28,48,.72);
+    border:1px solid rgba(212,175,55,.45);
+    border-radius:20px;
+    padding:clamp(24px,6vw,44px) clamp(20px,6vw,40px);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .emoji{font-size:52px;line-height:1}
+  h1{font-size:clamp(24px,6vw,34px);margin:14px 0 6px;color:#f5d67b;letter-spacing:.02em}
+  .date{color:#93a4c7;font-size:14px;margin:0 0 18px}
+  p{line-height:1.9;font-size:16px;margin:0 0 14px;color:#dbe4f7}
+  .slogan{color:#f5d67b;font-weight:700}
+  .btn{
+    display:block;margin-top:22px;padding:16px 20px;
+    background:linear-gradient(180deg,#f0cd6a,#d4af37);
+    color:#231a02;font-size:18px;font-weight:800;
+    border-radius:14px;text-decoration:none;
+  }
+  .btn:active{transform:scale(.98)}
+  .foot{margin-top:18px;font-size:13px;color:#7d8db1;line-height:1.7}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <img class="brand-mascot" id="brandMascot" alt="韭菜吉祥物">
-    <div>
-      <h1>🥬 韭菜的逆襲<span class="brand-note">使用手機版獲取最佳體驗</span></h1>
-      <p>K線交易訓練 · 波段場 / 當沖場</p>
-    </div>
-  </div>
-  <span id="onlineTop" style="color:#9fd8a8;font-size:13px;white-space:nowrap">在線 …</span><button id="donateBtn" type="button">❤️ 抖內</button>
-</header>
-<div id="donateModal" class="modal hidden">
-  <div class="modal-card">
-    <div class="modal-head"><h3>❤️ 感謝支持</h3><button id="closeDonateBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-    <p style="line-height:1.9;color:#e8ecf5">🥬 感謝你玩《韭菜的逆襲》！<br>這款遊戲是我一個人免費做的，沒有廣告、沒有課金。<br>如果你玩得開心，想請我喝杯咖啡，歡迎私訊 Threads 抖內支持，金額隨意。<br>你們的回饋和支持，就是遊戲持續更新下去的最大力量 🙏</p>
-  </div>
-</div>
-
-<main>
-  <!-- 角色創建 -->
-  <section id="createScreen" class="screen">
-    <div class="create-grid">
-      <div class="card">
-        <h2>創建你的交易員角色</h2>
-        <p class="muted">每位玩家都有自己的交易介面。創建角色後，點波段場或當沖場就能開始操作，股票由系統隨機指派。點下方按鈕直接以遊客身分進入，帳號會自動建立並登上真人排行榜；換裝置時可用大廳的「備用碼」把帳號載回來。</p>
-        <label class="field-label" for="playerName">角色名稱</label>
-        <input id="playerName" type="text" maxlength="12">
-        <div class="field-label">選擇頭像</div>
-        <label class="primary-btn" style="display:block;text-align:center;margin-bottom:10px;cursor:pointer">📷 上傳自己的照片<input id="avatarUploadCreate" type="file" accept="image/*" style="display:none"></label>
-        <div id="avatarGrid" class="avatar-grid"></div>
-        <button id="startGameBtn" class="primary-btn big" type="button">開始遊戲，進入大廳</button>
-        <button id="continueBtn" class="ghost-btn big hidden" type="button">繼續上次的角色</button>
-        <p id="createError" class="error"></p>
-        <div class="field-label" style="margin-top:14px">🔑 已有帳號？用備用碼登入</div>
-        <input id="restoreCodeInput" type="text" placeholder="輸入備用碼（例如 AB3K-9XQ2-M7PD）">
-        <button id="restoreBackupBtn" class="ghost-btn big" type="button">用備用碼載入帳號</button>
-        <p id="restoreMsg" class="muted small"></p>
-      </div>
-      <div class="card">
-        <h3>玩法總覽</h3>
-        <ul class="plain-list">
-          <li><strong>波段場</strong>：6 個月日K線（約 120 個交易日），逐日推進，看趨勢、均線與型態做波段。</li>
-          <li><strong>當沖場</strong>：一整天 5 分K線（09:00–13:30，共 54 根），盤中即時決策，可做多也可放空，收盤強制結算。</li>
-          <li><strong>排行榜</strong>：依個人資產排名，資產滾存越高名次越前面。</li>
-          <li><strong>每日挑戰盲測</strong>：每日挑戰隱藏股票名稱，純粹練盤感，結算才揭曉。</li>
-          <li><strong>資產滾存</strong>：個人資產起始 100 萬，每場結算後保存帶入下一場；結算資產低於 1 萬判破產，系統自動補足 100 萬重新開始（免死金牌可回溯到該場開始前）。</li>
-          <li><strong>每日挑戰</strong>：每天同一檔盲測題，中午 12 點換題，只比報酬率。</li>
-          <li><strong>融資融券</strong>：融資買進放大部位（自備 40%）、融券放空做空，維持率跌破 120% 強制平倉。</li>
-        </ul>
-        <h3>擬真規則</h3>
-        <ul class="plain-list">
-          <li>手續費 0.1425%（最低 20 元）；波段賣出證交稅 0.3%，當沖賣出優惠 0.15%。</li>
-          <li>漲跌停 ±10%、台股跳動單位、成交量與均線（MA5/10/20）、當沖加 VWAP。</li>
-          <li>交易在每根K線收盤價成交，下一根走勢未知，和真實看盤一樣。</li>
-          <li>商店道具：免死金牌可在破產時回溯資產；遮天蔽日可預知後十根K線。</li>
-          <li>這是教育娛樂遊戲，所有公司與價格皆為虛構，不構成投資建議。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 大廳 -->
-  <section id="lobbyScreen" class="screen hidden">
-    <div class="player-bar card">
-      <div class="player-chip">
-        <span id="playerAvatar" class="player-avatar">🐂</span>
-        <div>
-          <div class="player-name"><span id="playerNameLabel">玩家</span> <span id="vipBadge" class="vip-badge hidden">VIP</span> <span id="titleBadge" class="title-badge hidden"></span> <button id="soundBtn" class="ghost-btn small-btn" type="button" title="音效開關">🔊</button> <button id="backupBtn" class="ghost-btn small-btn" type="button">備用碼</button> <button id="announceBtn" class="ghost-btn small-btn" type="button">📢 公告</button> <button id="feedbackBtn" class="ghost-btn small-btn fb-btn" type="button">💬 意見反饋</button> <button id="avatarBtn" class="ghost-btn small-btn" type="button">更換頭像</button> <button id="logoutBtn" class="ghost-btn small-btn" type="button">登出</button></div>
-          <div class="tier-row"><div id="playerTier" class="player-tier">青銅交易員 · Lv 1</div></div>
-          <div class="xp-bar-wrap"><div class="xp-bar"><div id="xpFill"></div></div><span id="xpPct" class="xp-pct">0%</span></div>
-        </div>
-      </div>
-      <div id="runInfo" class="run-info"></div>
-    </div>
-
-    <div class="mode-tabs" role="tablist">
-      <button id="modeSwingBtn" class="mode-tab active" type="button">波段場<span>6 個月日K</span><span class="mode-cta">▶ 進入操盤</span></button>
-      <button id="modeDayBtn" class="mode-tab" type="button">當沖場<span>一整天 5 分K</span><span class="mode-cta">▶ 進入操盤</span></button>
-      <button id="modeFutBtn" class="mode-tab" type="button">期貨場<span>大台/小台/微台</span><span class="mode-cta">▶ 選合約</span></button>
-      <button id="modeChallengeBtn" class="mode-tab" type="button">挑戰場<span>固定 1,000 萬</span><span class="mode-cta">▶ 挑戰 +40% 抽獎</span></button>
-      <button id="modeFxBtn" class="mode-tab" type="button">外匯場<span>美元/日圓等</span><span class="mode-cta">▶ 選貨幣對</span></button>
-      <button id="modeCryptoBtn" class="mode-tab" type="button">虛擬幣場<span>BTC/ETH 合約</span><span class="mode-cta">▶ 選幣</span></button>
-      <button id="modeEtfBtn" class="mode-tab" type="button">ETF場<span>熱門 ETF</span><span class="mode-cta">▶ 選 ETF</span></button>
-      <button id="modeUsBtn" class="mode-tab" type="button">美股場<span>費半 30 檔</span><span class="mode-cta">▶ 選股票</span></button>
-    </div>
-    <div class="pick-stock">
-      <label class="pick-toggle"><input type="checkbox" id="pickStockToggle"> 指定股票（不勾選則隨機指派）</label>
-      <input id="pickStockInput" list="stockList" placeholder="輸入代號或名稱，如 2330 / 台積電" class="hidden">
-      <datalist id="stockList"></datalist>
-    </div>
-
-
-    <div class="lobby-scroll">
-    <div id="lobbyBoardPage" class="lobby-page hidden">
-    <div class="card board-card">
-      <h3>排行榜 <span id="onlineBadge">在線 … / 總人數 …</span></h3>
-      <div class="board-tabs">
-        <button type="button" class="board-tab active" data-board="capital">資產排行榜</button>
-        <button type="button" class="board-tab" data-board="swing">波段最佳</button>
-        <button type="button" class="board-tab" data-board="day">當沖最佳</button>
-        <button type="button" class="board-tab" data-board="futures">期貨最佳</button>
-        <button type="button" class="board-tab" data-board="us">美股最佳</button>
-      </div>
-      <div id="leaderboardList" class="board-list"></div>
-      <p class="muted small board-note">依個人資產排名；示範為電腦帳號，真人排名待後端上線。</p>
-      <button id="boardMoreBtn" class="ghost-btn small-btn" type="button">查看完整排行榜（前 50 名）</button>
-    </div>
-    </div>
-
-    <div id="lobbyHomePage" class="lobby-page"></div>
-    </div>
-
-    <p id="lobbyMsg" class="trade-msg lobby-msg"></p>
-    <nav class="bottom-nav" id="bottomNav">
-      <button type="button" data-nav="rank"><span>🏆</span>排行榜</button>
-      <button type="button" data-nav="shop"><span>🛒</span>商店</button>
-      <button type="button" data-nav="home" class="active nav-home"><span>🏠</span>主頁</button>
-      <button type="button" data-nav="map"><span>🗺️</span>地圖</button>
-      <button type="button" data-nav="ach"><span>🏅</span>成就</button>
-    </nav>
-  </section>
-
-
-  <!-- 房地產地圖 -->
-  <section id="mapScreen" class="screen hidden">
-    <div class="map-topbar">
-      <button id="mapBackBtn" class="ghost-btn small-btn" type="button">← 返回</button>
-      <h2>🏠 房地產交易</h2>
-      <span id="mapAssets" class="map-assets"></span>
-    </div>
-    <div id="mapViewport"><div id="mapWorld"></div></div>
-    <p class="map-hint">信義區 · 拖曳平移、雙指/滾輪縮放，點地塊查看詳情</p>
-  </section>
-
-  <!-- 交易畫面 -->
-  <section id="tradeScreen" class="screen hidden">
-    <div class="trade-layout">
-      <section class="card chart-card">
-        <div class="chart-head">
-          <div class="chart-head-main">
-            <div>
-              <h3 id="tradeTitle">韭菜半導體</h3>
-              <p id="tradeMeta" class="muted" style="display:none"></p>
-              <div id="barInfo" class="bar-info-inline"></div>
-            </div>
-            <div class="price-box">
-              <div id="tradePrice" class="big-price">0.00</div>
-              <div id="tradeChange" class="change">0.00%</div>
-            </div>
-          </div>
-          <div class="progress-wrap" style="display:none"><div class="progress-bar"><div id="progressFill"></div></div><div id="progressLabel"></div></div>
-        </div>
-        <div class="chart-wrap">
-          <canvas id="chart"></canvas>
-          <div id="trendInfo" style="display:none"></div>
-          <div id="tradeToast" class="trade-toast"></div>
-          <div id="eventBox" class="chart-overlay event-overlay hidden"></div>
-        </div>
-        <div class="chart-info-row">
-          <span id="patternTag" class="pattern-tag-inline hidden"></span>
-          <span id="tradeMsg" class="trade-msg-inline"></span>
-        </div>
-      </section>
-      <aside class="card unified-panel">
-        <div class="tab-page" id="orderTab">
-          <div class="item-bar" id="itemBar">
-            <span class="item-bar-label">道具</span>
-            <button id="foresightBtn" class="item-btn" type="button">遮天蔽日 ×0</button>
-            <button id="swapBtn" class="item-btn" type="button">換股 ×0</button>
-            <span id="lifesaveInfo" class="item-info"></span>
-          </div>
-          <div class="pnl-strip">
-            <div class="pnl-cell"><span>資產</span><strong id="pnlEquity">$1,000,000</strong></div>
-            <div class="pnl-cell"><span>未實現</span><strong id="pnlUnreal">$0</strong></div>
-            <div class="pnl-cell"><span>倉位</span><strong id="pnlPos">空手</strong></div>
-            <div class="pnl-cell"><span>可用</span><strong id="pnlCash">$1,000,000</strong></div>
-            <div class="pnl-cell"><span id="maintLabel">維持率</span><strong id="pnlMaint">-</strong></div>
-          </div>
-          <div class="qty-row">
-            <button id="qtyMinus" class="qty-btn" type="button">−</button>
-            <input id="qtyInput" type="number" min="1" step="1" value="1">
-            <button id="qtyPlus" class="qty-btn" type="button">+</button>
-            <button id="pct25Btn" class="qty-pct" type="button">25%</button>
-            <button id="pct50Btn" class="qty-pct" type="button">50%</button>
-            <button id="maxBtn" class="qty-pct allin" type="button">全押</button>
-          </div>
-          <div class="margin-row">
-            <button id="marginToggleBtn" class="margin-toggle" type="button">融資：關</button>
-            <button id="repayBtn" class="ghost-btn hidden" type="button">償還融資</button>
-            <span id="tradeEstimate" class="muted small"></span>
-          </div>
-          <div class="big-actions" id="tradeActions">
-            <button id="shortBtn" class="big-btn short-big" type="button">▼ 賣出</button>
-            <button id="flatBtn" class="big-btn flat-big" type="button">平倉</button>
-            <button id="buyBtn" class="big-btn buy-big" type="button">▲ 買進</button>
-          </div>
-        </div>
-        <div class="bottom-controls">
-          <button id="playBtn" class="primary-btn" type="button">▶ 播放</button>
-          <button id="stepBtn" class="ghost-btn" type="button">下一根</button>
-          <button id="speedBtn" class="ghost-btn" type="button">1x</button>
-          <button id="finishBtn" class="ghost-btn danger" type="button">結算本關</button>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-
-  <!-- 結算畫面 -->
-  <section id="resultScreen" class="screen hidden">
-    <div class="card center result-card">
-      <h2 id="resultTitle">結算</h2>
-      <div class="grade-row"><img id="resultMascot" class="result-mascot" alt="韭菜吉祥物"><div id="resultGrade" class="grade">A</div></div>
-      <div id="resultSummary"></div>
-      <div id="resultPnl" class="result-pnl"></div>
-      <canvas id="equityChart"></canvas>
-      <h3 class="review-title">📊 覆盤</h3>
-      <canvas id="reviewChart"></canvas>
-      <div id="reviewStats" class="review-stats"></div>
-      <div id="tradeList" class="trade-list"></div>
-      <div id="resultRewards" class="rewards"></div>
-      <div class="result-actions">
-        <button id="againBtn" class="primary-btn big" type="button">下一關<br><small>（新行情）</small></button>
-        
-        <button id="shareBtn" class="ghost-btn big" type="button">複製戰績分享</button>
-        <button id="backLobbyBtn" class="ghost-btn big" type="button">回大廳</button>
-      </div>
-      <p id="resultMsg" class="trade-msg"></p>
-    </div>
-  </section>
-<div id="boardModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🏆 資產排行榜</h3><button id="boardCloseBtn" class="ghost-btn small-btn" type="button">關閉</button></div>
-      <div id="boardFullList" class="board-full"></div>
-    </div>
-  </div>
-<div id="achModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🏅 成就與稱號</h3><button id="achCloseBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <p id="achCount" class="muted small"></p>
-      <div id="achList" class="ach-list"></div>
-    </div>
-  </div>
-</main>
-
-<!-- 商店 Modal -->
-<div id="backupModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🔑 備用碼</h3><button id="closeBackupBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <p class="muted">這組備用碼代表你的帳號。換手機或換裝置時，在新裝置輸入備用碼，就能把這個帳號的資產與進度載回來。請自己保管好，不要給別人。</p>
-      <div id="backupCodeText" class="backup-code">----</div>
-      <button id="copyBackupBtn" class="primary-btn" type="button">複製備用碼</button>
-      <p id="backupMsg" class="muted small"></p>
-    </div>
-  </div>
-<div id="updateModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🎉《第四法人》正式登場！</h3><button id="closeUpdateBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <div class="update-list"><p><strong>《第四法人 THE 4TH INSTITUTION》正式登場！</strong></p><p>這是《韭菜的逆襲》第二代——三大法人決定方向，第四法人決定命運。市場有風險，第四法人更危險。</p><p>2,362 檔台股、波段／當沖／期貨／美股／虛擬幣／段位挑戰賽六大模式，融資融券做空、槓桿爆倉全還原。188 個成就、法人幣商店、地圖買地蓋房收租、排行榜即時同步。</p><p>我們沒有外資的資金，沒有投信的專業，也沒有自營商的靈活。但我們有一顆不服輸的心，以及永遠解不開的套牢單。</p><p>盈虧自負，套牢隨緣。我們不是韭菜，我們是市場的流動性提供者。</p></div><a class="primary-btn" href="https://xiaojuji0112.github.io/THE-4TH-INSTITUTION/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px">👉 前往第二代《第四法人》</a><label style="display:flex;align-items:center;gap:8px;margin-top:12px;color:#c9d6f2"><input type="checkbox" id="updateNoRemind" style="width:18px;height:18px"> 下次不再提醒</label>
-    </div>
-  </div>
-<div id="danmaku" class="danmaku hidden"><span id="danmakuText"></span></div>
-<div id="announceModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>📢 發送全體公告</h3><button id="closeAnnounceBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <input id="announceKey" type="password" placeholder="管理員金鑰" autocomplete="off">
-      <input id="announceText" type="text" placeholder="公告內容（所有在線玩家都會看到）" maxlength="60">
-      <button id="sendAnnounceBtn" class="primary-btn" type="button">發送彈幕公告</button>
-      <p id="announceMsg" class="muted small"></p>
-    </div>
-  </div>
-<div id="usModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🇺🇸 美股場 · 費半成分股</h3><button id="closeUsBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <p class="muted small">點一檔直接進入操盤 · 無漲跌幅限制 · 股價美金計價，買賣自動以匯率 33 換算台幣</p>
-      <div class="us-row us-head"><span>代碼</span><span>股名</span><span>股價</span><span>漲跌額</span><span>漲跌幅</span></div>
-      <div id="usChoices"></div>
-    </div>
-  </div>
-<div id="fxModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>💱 外匯場</h3><button id="closeFxBtn" class="modal-close" type="button">✕</button></div><p class="muted small">點一檔直接進入操盤 · 槓桿點擊切換 · 無漲跌停</p><div id="fxChoices"></div></div></div>
-<div id="cryptoModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>₿ 虛擬幣場 · 合約</h3><button id="closeCryptoBtn" class="modal-close" type="button">✕</button></div><p class="muted small">點一檔直接進入操盤 · 無漲跌停 · 槓桿 1/2/5/10/50/100/200 倍點擊切換 · 美金計價匯率 33</p><div id="cryptoChoices"></div></div></div>
-<div id="etfModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3>🧺 ETF場 · 熱門 ETF</h3><button id="closeEtfBtn" class="modal-close" type="button">✕</button></div><p class="muted small">點一檔直接進入操盤 · 日K 120 天 · 漲跌停 ±10%</p><div id="etfChoices"></div></div></div>
-<div id="futModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>📊 期貨場 · 選擇合約</h3><button id="closeFutBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <p class="muted small">台指期 5 分K，可做多做空，收盤強制平倉。保證金不足（權益低於保證金 25%）將被強制平倉。</p>
-      <div id="futChoices"></div>
-    </div>
-  </div>
-<div id="profileModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>👤 玩家資料</h3><button id="closeProfileBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <div id="profileBody"></div>
-    </div>
-  </div>
-<div id="feedbackModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>💬 意見反饋</h3><button id="closeFeedbackBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <p class="muted small">有任何建議、bug 或想法都可以寫，作者會看。目前已收到 <strong id="feedbackCount">0</strong> 則反饋。</p>
-      <textarea id="feedbackText" rows="4" maxlength="500" placeholder="寫下你的建議…" style="width:100%;box-sizing:border-box"></textarea>
-      <button id="sendFeedbackBtn" class="primary-btn" type="button" style="width:100%;margin-top:8px">送出反饋</button>
-      <p id="feedbackMsg" class="muted small"></p>
-    </div>
-  </div>
-<div id="avatarModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><h3>🖼️ 更換頭像</h3><button id="closeAvatarBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-      <label class="primary-btn" style="display:block;text-align:center;margin-bottom:10px;cursor:pointer">📷 上傳自己的照片<input id="avatarUpload" type="file" accept="image/*" style="display:none"></label>
-      <button id="goldFrameToggle" class="ghost-btn big" type="button" style="display:none;margin-bottom:10px">🐉 拿掉金色龍框</button>
-      <div id="avatarGrid2" class="avatar-grid"></div>
-    </div>
-  </div>
-<div id="tutorialModal" class="modal hidden">
-    <div class="modal-card tutorial-card">
-      <div class="tutorial-step" id="tutorialStep"></div>
-      <h3 id="tutorialTitle"></h3>
-      <p id="tutorialText"></p>
-      <div class="tutorial-btns">
-        <button id="tutorialSkipBtn" class="ghost-btn" type="button">跳過教學</button>
-        <button id="tutorialNextBtn" class="primary-btn" type="button">下一步</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="shopModal" class="modal hidden">
-  <div class="modal-card">
-    <button id="closeShopBtn" class="modal-close" type="button" aria-label="關閉">✕</button>
-    <h3>商店</h3>
-    <div class="shop-balance">🪙 我的韭菜幣：<strong id="shopCoins">0</strong></div>
-    <div id="shopList"></div>
-    <p id="shopMsg" class="trade-msg"></p>
-
-  </div>
-</div>
-
-<!-- 戰績 Modal -->
-
-<div id="landModal" class="modal hidden">
-  <div class="modal-card">
-    <div class="modal-head"><h3 id="landTitle">地塊</h3><button id="closeLandBtn" class="modal-close" type="button" aria-label="關閉">✕</button></div>
-    <div id="landInfo"></div>
-    <div id="landActions"></div>
-    <p id="landMsg" class="trade-msg"></p>
-  </div>
-</div>
-<div id="recordsModal" class="modal hidden">
-  <div class="modal-card">
-    <button id="closeRecordsBtn" class="modal-close" type="button" aria-label="關閉">✕</button>
-    <h3>我的戰績</h3>
-    <div id="recordsList"></div>
-
-  </div>
-</div>
-
-<!-- 說明 Modal -->
-
-<footer class="footer">韭菜的逆襲 v1.0 正式版 · 虛擬交易教育遊戲，所有公司、價格與事件皆為虛構，不構成任何投資建議。</footer>
-  <script src="avatars-data.js?v=20261215-528"></script>
-<script src="mascots-data.js?v=20261215-528"></script>
-<script src="map-data.js?v=20261215-528"></script>
-<script src="app.js?v=20261215-528"></script>
+  <main class="card">
+    <div class="emoji">🥬</div>
+    <h1>《韭菜的逆襲》停止服務公告</h1>
+    <p class="date">2026 年 12 月 16 日</p>
+    <p>感謝各位玩家一路以來的陪伴與支持。<br>《韭菜的逆襲》即日起停止服務，不再開放遊玩。</p>
+    <p>第二代《第四法人 THE 4TH INSTITUTION》已正式登場，<br>歡迎前往新作繼續你的交易人生。</p>
+    <p class="slogan">三大法人決定方向，第四法人決定命運。<br>市場有風險，第四法人更危險。</p>
+    <a class="btn" href="https://xiaojuji0112.github.io/THE-4TH-INSTITUTION/">👉 前往《第四法人》</a>
+    <p class="foot">盈虧自負，套牢隨緣。<br>我們不是韭菜，我們是市場的流動性提供者。</p>
+  </main>
+<script>
+  // 停止服務：解除舊版 Service Worker 並清掉快取，避免舊頁面繼續輪詢後端
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
+  }
+  if (window.caches) {
+    caches.keys().then(function (keys) {
+      keys.forEach(function (k) { caches.delete(k); });
+    }).catch(function () {});
+  }
+</script>
 </body>
 </html>
